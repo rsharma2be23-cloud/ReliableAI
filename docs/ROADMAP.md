@@ -14,11 +14,12 @@
 - Save a joblib model and metadata locally; keep data and model artifacts out of Git.
 - Record attribution, license, synthetic-data caveats, and measured results in `docs/DATASET.md`.
 
-## Phase 3 — Model inference API (not started)
+## Phase 3 — Model inference API (implemented)
 
-- Add model loading and inference endpoints with input/output validation.
-- Define health/readiness behavior for the loaded model.
-- Keep evaluation and model artifacts separate from API request handling.
+- Load the Phase 2 model and metadata once during FastAPI lifespan.
+- Add a validated `POST /api/v1/predict` endpoint with confidence/fallback output.
+- Tie readiness to successful model loading and keep artifacts out of Git.
+- Document and test model availability, validation, and inference behavior.
 
 ## Phase 4 — Controlled agent and simulated tools
 
