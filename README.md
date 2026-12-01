@@ -26,6 +26,8 @@ uvicorn reliable_ai.main:app --reload --env-file ../.env
 
 Before starting the API, ensure the Phase 2 model and metadata exist under `models/`. If needed, run `reliable-ai-download-data`, `reliable-ai-prepare-data --seed 42`, and `reliable-ai-train --seed 42` from `backend/`. The API loads and validates the saved model once during startup; it does not train during startup. Copy `.env.example` to the untracked `.env` and set `RELIABLEAI_MODEL_PATH`, `RELIABLEAI_MODEL_METADATA_PATH`, or `RELIABLEAI_CONFIDENCE_THRESHOLD` to override defaults. Uvicorn reads these settings using the `--env-file ../.env` option. The default confidence threshold is `0.65`.
 
+Authentication requires a private signing secret. Generate one locally with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and put the output in `RELIABLEAI_AUTH_SECRET` in the untracked root `.env`. Do not publish it. `RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES` defaults to 30 (allowed range: 1–1440). The application refuses to start with a missing or shorter-than-32-byte secret.
+
 The API listens at `http://127.0.0.1:8000`. `GET /health` reports process health. `GET /ready` returns 200 only after the model loads; it returns 503 with `{"status":"not_ready","ready":false}` when the model or metadata is missing or incompatible. Interactive API docs are at `/docs`.
 
 ## Local order and refund tools
@@ -38,6 +40,15 @@ python -m reliable_ai.database.seed
 ```
 
 The default file is `data/reliable_ai_demo.sqlite3` at the repository root; set `RELIABLEAI_DATABASE_PATH` to override it. Database files are ignored by Git. Seed records cover eligible, already-refunded, cancelled, non-eligible, and other-customer orders.
+
+Seed the two fictional authentication users from `backend/` after copying `.env.example` (user seeding itself does not need the signing secret):
+
+```powershell
+python -m reliable_ai.auth.seed
+# or: reliable-ai-seed-auth
+```
+
+This repeatable command stores Argon2 password hashes in the ignored SQLite database and does not replace existing credentials. Local-only demo credentials are `demo-alpha` / `AlphaDemo-2026!` (customer `CUST-DEMO-ALPHA`) and `demo-beta` / `BetaDemo-2026!` (customer `CUST-DEMO-BETA`). These public demo passwords are not suitable for any real account.
 
 Tool functions live in `reliable_ai.tools.order_tools` and accept validated Pydantic inputs. For example:
 
@@ -101,11 +112,11 @@ npm install
 npm run dev
 ```
 
-Vite prints the local development URL. By default its development proxy forwards `/api`, `/health`, and `/ready` to `http://127.0.0.1:8000`, so the browser can call the local API without permissive backend CORS settings. Copy `frontend/.env.example` to `frontend/.env.local` to configure it. Set `RELIABLEAI_BACKEND_PROXY_URL` if FastAPI listens elsewhere, or set `VITE_RELIABLEAI_API_BASE_URL` to use an explicit backend base URL. Vite variables are public build-time configuration; do not put secrets in them. Build with `npm run build` and run the offline frontend suite with `npm test` from `frontend/`.
+Vite prints the local development URL. By default its development proxy forwards `/api`, `/health`, and `/ready` to `http://127.0.0.1:8000`. Copy `frontend/.env.example` to `frontend/.env.local` to configure it. Set `RELIABLEAI_BACKEND_PROXY_URL` if FastAPI listens elsewhere, or set `VITE_RELIABLEAI_API_BASE_URL` to use an explicit backend base URL. Vite variables are public build-time configuration; do not put secrets in them. Build with `npm run build` and run the offline frontend suite with `npm test` from `frontend/`.
 
-The chat starts with the fictional `CUST-DEMO-ALPHA` context. Select another demo customer from the context selector to demonstrate ownership checks. Example prompts cover order lookup, refund eligibility, and a simulated refund for `ORD-DEMO-1001`. For a successful simulated refund, choose Alex Morgan · Alpha and ask “Please request a refund for ORD-DEMO-1001”; a success label appears only when the backend trace reports `REFUND_CREATED` or `IDEMPOTENT_REPLAY`. Select Jamie Rivera · Beta for the same order to demonstrate that a mismatched customer cannot access or refund it. All displayed refunds are local simulated records; no real payment is made.
+Sign in with one of the demo accounts above. The frontend stores the access token in `sessionStorage` for the current browser tab, verifies the saved profile on reload, and sends the token in the `Authorization: Bearer` header. Logout clears the tab's token. Browser storage is accessible to JavaScript running on the page, so this is a local demo convenience rather than a production token-storage design. Example prompts cover order lookup, refund eligibility, and simulated refunds. Sign in as Alpha to look up or request a simulated refund for `ORD-DEMO-1001`; sign in as Beta and try the same order to see the backend deny access. All refunds are local simulated records; no real payment is made.
 
-The demo customer selector supplies a customer ID as request context, not as proof of identity. The application does not authenticate users. Do not connect this UI to real customer or payment data until identity is derived and authorized by a trusted backend.
+The backend derives customer identity from the verified, expiring JWT and current seeded user record. The agent request schema has no `customer_id` field; an extra client-supplied identity is rejected, and tool arguments containing identity are rejected by the existing strict schema. `/api/v1/auth/me` returns only the safe profile for the bearer token. This demo does not include registration, account recovery, rate limiting, revocation lists, or real customer authentication. Do not connect it to real customer or payment data.
 
 ## Configuration
 
@@ -122,18 +133,23 @@ python -m reliable_ai.database.seed
 With no provider API key, the API selects the deterministic fake provider. It is a local test/development double, not a real language model. Start the API as above, then send:
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/agent/chat `
+$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/demo-login `
   -ContentType 'application/json' `
-  -Body '{"text":"What is the status of ORD-DEMO-1001?","customer_id":"CUST-DEMO-ALPHA"}'
+  -Body '{"username":"demo-alpha","password":"AlphaDemo-2026!"}'
+$headers = @{ Authorization = "Bearer $($login.access_token)" }
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/agent/chat `
+  -Headers $headers -ContentType 'application/json' `
+  -Body '{"text":"What is the status of ORD-DEMO-1001?"}'
+Invoke-RestMethod -Method Get -Uri http://127.0.0.1:8000/api/v1/auth/me -Headers $headers
 ```
 
 The response includes `assistant_message`, classifier intent/confidence, `agent_steps`, `tool_calls`, `termination_reason`, and an ordered `execution_trace`. Trace entries contain step number, tool name, redacted validated arguments, result status, duration in milliseconds, and termination reason. Message text, customer IDs, order IDs, idempotency keys, and API keys are not included in traces or logged by default.
 
-The only allowed tools are `lookup_order`, `check_refund_eligibility`, and `request_refund`. The application supplies customer identity and a request idempotency key; model-provided customer IDs and extra arguments are rejected. Each existing tool independently enforces ownership and refund rules. Refund responses are generated from tool results and always state that the record is simulated; no real payment occurs.
+The only allowed tools are `lookup_order`, `check_refund_eligibility`, and `request_refund`. The application supplies customer identity from the verified token and a request idempotency key; model-provided customer IDs and extra arguments are rejected. Each existing tool independently enforces ownership and refund rules. Refund responses are generated from tool results and always state that the record is simulated; no real payment occurs.
 
 Agent limits can be configured with `RELIABLEAI_AGENT_MAX_STEPS` (default 4), `RELIABLEAI_AGENT_MAX_TOOL_CALLS` (default 2), and `RELIABLEAI_AGENT_TIMEOUT_SECONDS` (default 10). Repeated identical tool calls terminate with `repeated_tool_call`; other stop reasons include step/tool limits, invalid or unknown tools, provider failures, rate limiting, and timeouts.
 
-To use the OpenAI-compatible provider, set `RELIABLEAI_LLM_PROVIDER=openai`, `OPENAI_API_KEY` in the local environment, and optionally `RELIABLEAI_LLM_MODEL` and `RELIABLEAI_LLM_BASE_URL`. The key is read only from the environment and is never returned or logged. If the key is missing, the app uses the fake provider. The request's `customer_id` is demo context, not authentication; a real service must derive it from a verified identity before exposing customer tools.
+To use the OpenAI-compatible provider, set `RELIABLEAI_LLM_PROVIDER=openai`, `OPENAI_API_KEY` in the local environment, and optionally `RELIABLEAI_LLM_MODEL` and `RELIABLEAI_LLM_BASE_URL`. The key is read only from the environment and is never returned or logged. If the key is missing, the app uses the fake provider. This demo's signed token is a local trusted identity mechanism; it does not replace a real identity provider, HTTPS deployment, or production account controls.
 
 ## Agent trajectory evaluation
 
@@ -156,4 +172,4 @@ This benchmark uses controlled demo data, a deterministic rule-based fake provid
 
 ## Current status
 
-Phases 1–6 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, and reproducible trajectory evaluation. Phase 7 adds the frontend demo for backend agent integration. PostgreSQL and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
+Phases 1–7 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, trajectory evaluation, and frontend integration. Phase 8 adds local demo authentication and token-derived identity. PostgreSQL and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.

@@ -19,7 +19,7 @@ export type AgentChatResponse = {
 
 export type AgentChatInput = {
   text: string;
-  customer_id: string;
+  accessToken: string;
 };
 
 const terminationReasons = new Set([
@@ -141,6 +141,7 @@ async function responseJson(response: Response): Promise<unknown> {
 }
 
 function safeHttpMessage(status: number): string {
+  if (status === 401) return "Your demo session expired. Please sign in again.";
   if (status === 422) return "Check the message and selected demo customer, then try again.";
   if (status === 429) return "The support service is busy. Please try again shortly.";
   if (status === 503) return "The support agent is not ready. Check backend readiness and model availability.";
@@ -152,7 +153,7 @@ export async function sendAgentChat(
   fetchImplementation: typeof fetch = fetch,
 ): Promise<AgentChatResponse> {
   const text = input.text.trim();
-  if (!text || text.length > 2000) {
+  if (!input.accessToken || !text || text.length > 2000) {
     throw new AgentApiError("Enter a message between 1 and 2,000 characters.");
   }
 
@@ -166,10 +167,13 @@ export async function sendAgentChat(
   try {
     const response = await fetchImplementation(`${apiBaseUrl}/api/v1/agent/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${input.accessToken}`,
+      },
       body: JSON.stringify({
         text,
-        customer_id: input.customer_id,
         idempotency_key: newIdempotencyKey(),
       }),
       signal: controller.signal,

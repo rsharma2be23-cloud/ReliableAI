@@ -8,12 +8,8 @@ import {
   sendAgentChat,
   type AgentChatResponse,
 } from "./api/agent";
+import { AuthApiError, fetchCurrentUser, loginDemo, type AuthenticatedUser } from "./api/auth";
 import "./App.css";
-
-type DemoCustomer = {
-  id: string;
-  label: string;
-};
 
 type ChatMessage = {
   id: string;
@@ -22,12 +18,6 @@ type ChatMessage = {
   response?: AgentChatResponse;
   error?: boolean;
 };
-
-const demoCustomers: DemoCustomer[] = [
-  { id: "CUST-DEMO-ALPHA", label: "Alex Morgan · Alpha" },
-  { id: "CUST-DEMO-BETA", label: "Jamie Rivera · Beta" },
-  { id: "CUST-DEMO-GAMMA", label: "Taylor Quinn · Gamma" },
-];
 
 const examples = [
   {
@@ -51,8 +41,8 @@ function newMessageId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function welcomeForCustomer(label: string): string {
-  const firstName = label.split(" ")[0];
+function welcomeForCustomer(user: AuthenticatedUser): string {
+  const firstName = user.username === "demo-beta" ? "Jamie" : "Alex";
   return `Hi ${firstName}. I can help with demo order questions and simulated refunds. What can I look into?`;
 }
 
@@ -79,12 +69,69 @@ function outcomeLabel(response: AgentChatResponse, refundConfirmed: boolean): st
 export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const [customerId, setCustomerId] = useState(demoCustomers[0].id);
+  const [accessToken, setAccessToken] = useState<string | null>(() => sessionStorage.getItem("reliableai_demo_token"));
+  const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [username, setUsername] = useState("demo-alpha");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [latestResponse, setLatestResponse] = useState<AgentChatResponse | null>(null);
   const [latestRefundConfirmed, setLatestRefundConfirmed] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const selectedCustomer = demoCustomers.find((customer) => customer.id === customerId) ?? demoCustomers[0];
+
+  useEffect(() => {
+    const savedToken = sessionStorage.getItem("reliableai_demo_token");
+    if (!savedToken) {
+      setAuthChecking(false);
+      return;
+    }
+    let cancelled = false;
+    void fetchCurrentUser(savedToken)
+      .then((user) => {
+        if (!cancelled) setCurrentUser(user);
+      })
+      .catch(() => {
+        sessionStorage.removeItem("reliableai_demo_token");
+        if (!cancelled) {
+          setAccessToken(null);
+          setAuthError("Your saved demo session expired. Please sign in again.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAuthChecking(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      const result = await loginDemo(username, password);
+      sessionStorage.setItem("reliableai_demo_token", result.access_token);
+      setAccessToken(result.access_token);
+      setCurrentUser(result.user);
+      setPassword("");
+      setMessages([]);
+    } catch (error) {
+      setAuthError(error instanceof AuthApiError ? error.message : "Could not sign in to the ReliableAI backend.");
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  function logout(message = "") {
+    sessionStorage.removeItem("reliableai_demo_token");
+    setAccessToken(null);
+    setCurrentUser(null);
+    setMessages([]);
+    setLatestResponse(null);
+    setLatestRefundConfirmed(false);
+    setAuthError(message);
+  }
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -92,7 +139,7 @@ export default function App() {
 
   async function submitMessage(text: string) {
     const content = text.trim();
-    if (!content || isLoading) return;
+    if (!content || isLoading || !currentUser || !accessToken) return;
 
     setMessages((current) => [
       ...current,
@@ -104,7 +151,7 @@ export default function App() {
     setLatestRefundConfirmed(false);
 
     try {
-      const response = await sendAgentChat({ text: content, customer_id: customerId });
+      const response = await sendAgentChat({ text: content, accessToken });
       const refundConfirmed = hasConfirmedSimulatedRefund(response);
       setLatestResponse(response);
       setLatestRefundConfirmed(refundConfirmed);
@@ -118,6 +165,10 @@ export default function App() {
         },
       ]);
     } catch (error) {
+      if (error instanceof AgentApiError && error.status === 401) {
+        logout("Your demo session expired. Please sign in again.");
+        return;
+      }
       const message =
         error instanceof AgentApiError
           ? error.message
@@ -163,7 +214,12 @@ export default function App() {
           <span className="topbar-divider">/</span>
           <span className="topbar-muted">Agent playground</span>
         </div>
-        <span className="sandbox-pill"><span /> Sandbox</span>
+        {currentUser ? (
+          <div className="authenticated-controls">
+            <span className="sandbox-pill"><span /> {currentUser.username}</span>
+            <button className="clear-button" type="button" onClick={() => logout()} aria-label="Log out">Log out</button>
+          </div>
+        ) : <span className="sandbox-pill"><span /> Sandbox</span>}
       </header>
 
       <main className="page-shell" id="main-content">
@@ -179,26 +235,35 @@ export default function App() {
           </div>
         </section>
 
-        <div className="demo-context" role="group" aria-label="Demo customer context">
+        <div className="demo-context" role="group" aria-label="Authenticated demo customer context">
           <div className="context-copy">
             <span className="context-avatar" aria-hidden="true"><PersonIcon /></span>
-            <span><strong>Customer context</strong><small>Fictional profile · not authenticated</small></span>
+            <span><strong>Customer identity</strong><small>{currentUser ? "Verified demo profile · authenticated for this session" : "Sign in to establish demo identity"}</small></span>
           </div>
-          <label className="customer-select-label" htmlFor="demo-customer">Demo customer</label>
-          <select
-            id="demo-customer"
-            className="customer-select"
-            value={customerId}
-            disabled={isLoading}
-            onChange={(event) => setCustomerId(event.target.value)}
-          >
-            {demoCustomers.map((customer) => (
-              <option key={customer.id} value={customer.id}>{customer.label} · {customer.id}</option>
-            ))}
-          </select>
-          <span className="context-auth-label"><LockIcon /> Demo only</span>
+          <strong className="authenticated-customer">{currentUser?.customer_id ?? "Not signed in"}</strong>
+          <span className="context-auth-label"><LockIcon /> {currentUser ? "Token verified" : "Demo only"}</span>
         </div>
 
+        {authChecking ? (
+          <div className="login-card" role="status">Checking saved demo session…</div>
+        ) : !currentUser ? (
+          <section className="login-card" aria-labelledby="login-heading">
+            <span className="eyebrow">DEMO ACCESS</span>
+            <h2 id="login-heading">Sign in to continue</h2>
+            <p>Use one of the fictional demo accounts. The backend derives your customer identity from the signed token.</p>
+            <form onSubmit={handleLogin} className="login-form">
+              <label htmlFor="demo-username">Demo username</label>
+              <input id="demo-username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required disabled={authLoading} />
+              <label htmlFor="demo-password">Password</label>
+              <input id="demo-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={authLoading} />
+              {authError && <p className="login-error" role="alert">{authError}</p>}
+              <button className="send-button" type="submit" disabled={authLoading || !username.trim() || !password}>
+                {authLoading ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+            <p className="login-hint">Local demo credentials are listed in the README. This sign-in does not authenticate a real customer.</p>
+          </section>
+        ) : (
         <div className="workspace-grid">
           <section className="chat-card" aria-labelledby="conversation-heading">
             <div className="chat-card-header">
@@ -222,7 +287,7 @@ export default function App() {
                 <div className="welcome-state">
                   <span className="welcome-mark" aria-hidden="true"><BrandMark /></span>
                   <span className="eyebrow">A CLEARER KIND OF SUPPORT</span>
-                  <h3>{welcomeForCustomer(selectedCustomer.label)}</h3>
+                  <h3>{welcomeForCustomer(currentUser)}</h3>
                   <p>Choose a prompt to see how the agent checks the demo order before it answers.</p>
                   <div className="example-prompts" aria-label="Example customer requests">
                     {examples.map((example) => (
@@ -285,12 +350,12 @@ export default function App() {
                 placeholder="Ask about an order or refund…"
                 maxLength={2000}
                 rows={2}
-                disabled={isLoading}
+                disabled={isLoading || !accessToken}
                 aria-describedby="composer-hint"
               />
               <div className="composer-footer">
                 <span id="composer-hint">Enter to send <span>·</span> Shift + Enter for a new line <span>·</span> {draft.length}/2,000</span>
-                <button className="send-button" type="submit" disabled={isLoading || !draft.trim()}>
+                <button className="send-button" type="submit" disabled={isLoading || !draft.trim() || !accessToken}>
                   {isLoading ? <span className="send-spinner" /> : <SendIcon />}
                   <span>{isLoading ? "Sending" : "Send"}</span>
                 </button>
@@ -345,6 +410,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        )}
 
         <footer className="page-footer">
           <span>ReliableAI <span className="footer-separator">·</span> Agent reliability demo</span>

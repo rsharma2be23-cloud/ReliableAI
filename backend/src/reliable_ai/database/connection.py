@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE INDEX IF NOT EXISTS idx_orders_customer_status
     ON orders(customer_id, order_status);
 
+CREATE TABLE IF NOT EXISTS demo_users (
+    username TEXT PRIMARY KEY CHECK(length(username) BETWEEN 1 AND 64),
+    customer_id TEXT NOT NULL UNIQUE CHECK(length(customer_id) BETWEEN 1 AND 64),
+    password_hash TEXT NOT NULL CHECK(length(password_hash) > 0)
+);
+
 CREATE TABLE IF NOT EXISTS refunds (
     refund_id TEXT PRIMARY KEY CHECK(length(refund_id) BETWEEN 1 AND 64),
     order_id TEXT NOT NULL UNIQUE,
@@ -119,5 +125,32 @@ class DemoDatabase:
             with self.transaction() as connection:
                 row = connection.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()
                 return int(row[0])
+        except DatabaseError:
+            raise
+
+    def get_auth_user(self, username: str) -> dict[str, str] | None:
+        """Load an auth record for login/token validation (hash stays internal)."""
+        try:
+            with self.transaction() as connection:
+                row = connection.execute(
+                    "SELECT username, customer_id, password_hash FROM demo_users WHERE username = ?",
+                    (username,),
+                ).fetchone()
+                return dict(row) if row is not None else None
+        except DatabaseError:
+            raise
+
+    def create_auth_user_if_missing(
+        self, *, username: str, customer_id: str, password_hash: str
+    ) -> int:
+        """Insert a hashed demo-user record without changing seeded credentials."""
+        try:
+            with self.transaction(immediate=True) as connection:
+                cursor = connection.execute(
+                    """INSERT INTO demo_users (username, customer_id, password_hash)
+                    VALUES (?, ?, ?) ON CONFLICT(username) DO NOTHING""",
+                    (username, customer_id, password_hash),
+                )
+                return cursor.rowcount
         except DatabaseError:
             raise

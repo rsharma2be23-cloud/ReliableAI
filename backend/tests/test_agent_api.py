@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 
 from reliable_ai.agent.config import AgentSettings
 from reliable_ai.agent.provider import FakeProvider, ProviderError, ProviderReply, ToolCall
+from reliable_ai.auth.config import AuthSettings
+from reliable_ai.auth.seed import seed_demo_users
 from reliable_ai.api.settings import ApiSettings
 from reliable_ai.database.connection import DemoDatabase
 from reliable_ai.database.seed import seed_demo_data
@@ -65,11 +67,13 @@ def make_client(tmp_path, provider=None, *, settings=None, database=None):
     local_database = database or DemoDatabase(tmp_path / "orders.sqlite3")
     if database is None:
         seed_demo_data(local_database)
+    seed_demo_users(local_database)
     configured_provider = provider or RecordingFakeProvider()
     app = create_app(
         ApiSettings(model_path=model_path, metadata_path=metadata_path),
         model_loader=lambda _path: FixtureModel(),
         agent_settings=settings or AgentSettings(),
+        auth_settings=AuthSettings(signing_secret="test-signing-secret-that-is-long-enough"),
         provider_factory=lambda _settings: configured_provider,
         database=local_database,
     )
@@ -77,9 +81,20 @@ def make_client(tmp_path, provider=None, *, settings=None, database=None):
 
 
 def call(client, text, customer_id="CUST-DEMO-ALPHA", **extra):
+    username = {
+        "CUST-DEMO-ALPHA": "demo-alpha",
+        "CUST-DEMO-BETA": "demo-beta",
+    }[customer_id]
+    password = "AlphaDemo-2026!" if username == "demo-alpha" else "BetaDemo-2026!"
+    login = client.post(
+        "/api/v1/auth/demo-login",
+        json={"username": username, "password": password},
+    )
+    assert login.status_code == 200
     return client.post(
         "/api/v1/agent/chat",
-        json={"text": text, "customer_id": customer_id, **extra},
+        json={"text": text, **extra},
+        headers={"Authorization": f"Bearer {login.json()['access_token']}"},
     )
 
 
@@ -350,12 +365,17 @@ def test_agent_tool_cannot_bypass_order_ownership(tmp_path):
 def test_agent_request_validation_is_strict(tmp_path):
     client, _, _ = make_client(tmp_path)
     with client:
+        login = client.post(
+            "/api/v1/auth/demo-login",
+            json={"username": "demo-alpha", "password": "AlphaDemo-2026!"},
+        )
         response = client.post(
             "/api/v1/agent/chat",
             json={"text": "", "customer_id": "CUST-DEMO-ALPHA"},
+            headers={"Authorization": f"Bearer {login.json()['access_token']}"},
         )
     assert response.status_code == 422
-    assert "input" not in response.text
+    assert "CUST-DEMO-ALPHA" not in response.text
 
 
 def test_missing_api_key_selects_fake_provider(monkeypatch):

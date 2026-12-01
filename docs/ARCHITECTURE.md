@@ -3,6 +3,7 @@
 ## Repository layout
 
 - `backend/pyproject.toml` defines the installable Python project, runtime dependencies, development dependencies, and pytest settings.
+- `backend/src/reliable_ai/auth/` contains Argon2 password helpers, signed access-token creation and verification, auth settings, response contracts, and repeatable fictional-user seeding.
 - `backend/src/reliable_ai/main.py` creates the FastAPI application, loads the model during its lifespan, and registers routes.
 - `backend/src/reliable_ai/api/routes/` contains HTTP route definitions for health/readiness and versioned intent prediction.
 - `backend/src/reliable_ai/api/services/model_service.py` validates and loads the saved model plus metadata once at startup and serves predictions.
@@ -13,7 +14,7 @@
 - `backend/src/reliable_ai/agent/` defines the provider interface, deterministic fake provider, OpenAI-compatible provider, strict agent contracts, and bounded orchestration. `backend/src/reliable_ai/api/routes/agent.py` exposes the chat route.
 - `backend/src/reliable_ai/evaluation/` validates the versioned trajectory benchmark, runs each task with an isolated local database and deterministic provider, normalizes trajectories, computes metrics, and writes local reports.
 - `backend/tests/` contains backend tests.
-- `frontend/` is a Vite, React, and TypeScript support demo. `src/api/agent.ts` owns the chat request, response validation, timeout, and safe error messages; `src/components/` renders the run summary and redacted activity trace.
+- `frontend/` is a Vite, React, and TypeScript support demo. `src/api/auth.ts` owns login/profile requests; `src/api/agent.ts` sends the bearer token with chat requests. `src/components/` renders the run summary and redacted activity trace.
 - `docs/` records project scope, architecture, and roadmap.
 
 ## API behavior
@@ -24,11 +25,13 @@
 
 `POST /api/v1/predict` validates message length and whitespace, invokes the loaded scikit-learn Pipeline, and returns the predicted intent with its probability and fallback flag. See `docs/API.md` for the request and response contract.
 
+`POST /api/v1/auth/demo-login` verifies a seeded demo user's Argon2 password hash and returns a short-lived HS256 access token with a safe profile. `GET /api/v1/auth/me` requires a valid bearer token and returns the matching current profile. `RELIABLEAI_AUTH_SECRET` is required and must contain at least 32 bytes; `RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES` defaults to 30 (range 1–1440). Invalid and expired tokens receive a uniform 401. The database stores password hashes, not plaintext passwords.
+
 The API does not train models. It loads local ignored model artifacts using paths from the environment or repository `models/` defaults. Requests with confidence below the configured threshold retain the model's prediction and set `requires_fallback` to true; a later component may decide how to handle that signal.
 
 ## SQLite support tools
 
-`DemoDatabase` uses SQLite's standard library, a connection per operation, foreign-key enforcement, parameterized statements, and explicit transactions. The schema stores orders and simulated refunds. Refund rows have a unique order and idempotency key, and reference an order/customer pair together. Seed data uses fictional IDs and can be applied repeatedly without duplication. The default database path is the repository's ignored `data/reliable_ai_demo.sqlite3`; `RELIABLEAI_DATABASE_PATH` overrides it.
+`DemoDatabase` uses SQLite's standard library, a connection per operation, foreign-key enforcement, parameterized statements, and explicit transactions. The schema stores orders, simulated refunds, and demo-user records with a unique username/customer mapping and password hash. Refund rows have a unique order and idempotency key, and reference an order/customer pair together. Seed data uses fictional IDs and can be applied repeatedly without duplication. The default database path is the repository's ignored `data/reliable_ai_demo.sqlite3`; `RELIABLEAI_DATABASE_PATH` overrides it.
 
 `lookup_order` only returns a matching order/customer pair; missing and unauthorized requests both produce `ORDER_NOT_FOUND`. `check_refund_eligibility` checks ownership, delivered status, the seeded eligibility flag, and existing refunds without mutation. `request_refund` repeats those checks inside an immediate transaction, creates a `simulated` record only when eligible, and returns an existing result on same-key retries. Reusing a key for another order/customer produces `IDEMPOTENCY_KEY_CONFLICT`. Database internals are reduced to stable `DATABASE_ERROR` results.
 
@@ -36,19 +39,19 @@ These functions are deterministic backend tools; no external customer system, pa
 
 ## Agent workflow and provider boundary
 
-`POST /api/v1/agent/chat` validates the message and demo customer ID, invokes the already-loaded intent classifier, and passes the predicted intent and confidence to the provider as context. The provider can return a direct response or one structured call to an allowed tool. The orchestration layer rejects unknown tools and malformed/extra arguments, validates order IDs, and supplies customer identity and the request idempotency key itself. Tool execution delegates only to the Phase 4 functions; the LLM never receives database, SQL, shell, or URL access.
+`POST /api/v1/agent/chat` requires a verified bearer token. Its request accepts message text and an optional idempotency key; `customer_id` is not part of the schema and is rejected as an extra field. Authentication verifies signature and expiration, then resolves the current seeded user and passes that profile's customer ID to the agent. The endpoint invokes the loaded intent classifier and passes predicted intent/confidence to the provider. The orchestration layer rejects unknown tools and malformed/extra arguments, validates order IDs, and supplies token-derived customer identity and the request idempotency key itself. Tool execution delegates only to the Phase 4 functions; the LLM never receives database, SQL, shell, or URL access.
 
 The provider interface is asynchronous. `FakeProvider` is a deterministic local test/development double and is selected when no usable key is configured. `OpenAICompatibleProvider` uses structured chat-completion tool calls; provider name, model, base URL, and limits are configured through environment variables. `OPENAI_API_KEY` is read from the environment only. Provider errors, rate limits, malformed replies, and timeouts produce safe termination codes without returning internal details.
 
 Agent execution is limited by `RELIABLEAI_AGENT_MAX_STEPS`, `RELIABLEAI_AGENT_MAX_TOOL_CALLS`, and `RELIABLEAI_AGENT_TIMEOUT_SECONDS`. Repeated identical tool name/argument pairs are detected before a second execution. The response trace is ordered by provider step and includes `step_number`, `tool_name`, redacted `validated_arguments`, `tool_result_status`, `duration_ms`, and `termination_reason`; messages and identifier values are not logged or returned in the trace.
 
-Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. The request's `customer_id` is demo context and is not authenticated; a deployed service must derive it from a verified identity. See the README for setup and request examples.
+Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. Customer identity comes from the verified token, not request fields or LLM tool arguments. The demo uses fixed fictional local credentials and does not include registration, recovery, rate limiting, revocation lists, or a real identity provider.
 
 ## Frontend agent integration
 
-The frontend posts the backend's exact chat request fields (`text`, `customer_id`, and a generated `idempotency_key`) to `/api/v1/agent/chat` and validates the documented response and trace fields before rendering. In local development, Vite proxies `/api`, `/health`, and `/ready` to `RELIABLEAI_BACKEND_PROXY_URL` (default `http://127.0.0.1:8000`). `VITE_RELIABLEAI_API_BASE_URL` optionally selects a direct API base URL; it is public configuration and must never contain a secret. A direct cross-origin backend must separately allow the frontend origin.
+The frontend sends chat `text` and a generated `idempotency_key` to `/api/v1/agent/chat` with `Authorization: Bearer <token>`. It signs in through `/api/v1/auth/demo-login`, restores the safe profile through `/api/v1/auth/me`, and clears the token on logout or 401. The token lives in tab-scoped `sessionStorage`, which page JavaScript can read; this is a local demo choice. In local development, Vite proxies `/api`, `/health`, and `/ready` to `RELIABLEAI_BACKEND_PROXY_URL` (default `http://127.0.0.1:8000`). `VITE_RELIABLEAI_API_BASE_URL` optionally selects a direct API base URL; it is public configuration and must never contain a secret. A direct cross-origin backend must separately allow the frontend origin.
 
-The chat provides fictional demo-customer context only. It does not authenticate a customer. Tool trace views show step number, tool name, safe status label, duration, and termination reason while hiding argument values. The compact summary shows intent, confidence, step/tool counts, and stop reason. Refund success UI is enabled only by a `request_refund` trace status of `REFUND_CREATED` or `IDEMPOTENT_REPLAY`; every success is labeled simulated. Failed or unavailable responses display a generic safe message and never reveal backend details. The interface is a demo and does not connect to real customers, orders, or payment processing.
+The chat displays the fictional profile authenticated by the backend token. Tool trace views show step number, tool name, safe status label, duration, and termination reason while hiding argument values. The compact summary shows intent, confidence, step/tool counts, and stop reason. Refund success UI is enabled only by a `request_refund` trace status of `REFUND_CREATED` or `IDEMPOTENT_REPLAY`; every success is labeled simulated. Failed or unavailable responses display a generic safe message and never reveal backend details. The interface is a demo and does not connect to real customers, orders, or payment processing.
 
 ## Trajectory evaluation
 

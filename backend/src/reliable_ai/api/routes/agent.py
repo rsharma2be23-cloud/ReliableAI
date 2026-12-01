@@ -2,16 +2,22 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from reliable_ai.agent.schemas import AgentChatRequest, AgentChatResponse
+from reliable_ai.api.routes.auth import get_current_user
+from reliable_ai.auth.schemas import AuthenticatedUser
 
 router = APIRouter(prefix="/api/v1/agent", tags=["agent"])
 logger = logging.getLogger(__name__)
 
 
 @router.post("/chat", response_model=AgentChatResponse)
-async def chat(body: AgentChatRequest, request: Request) -> AgentChatResponse:
+async def chat(
+    body: AgentChatRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> AgentChatResponse:
     """Classify and safely handle a message using only approved local tools."""
     model_service = getattr(request.app.state, "intent_model", None)
     agent_service = getattr(request.app.state, "agent_service", None)
@@ -27,7 +33,7 @@ async def chat(body: AgentChatRequest, request: Request) -> AgentChatResponse:
 
     return await agent_service.run(
         text=body.text,
-        customer_id=body.customer_id,
+        customer_id=user.customer_id,
         idempotency_key=body.idempotency_key,
         intent=intent,
     )

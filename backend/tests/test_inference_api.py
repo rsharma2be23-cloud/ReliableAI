@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from reliable_ai.api.settings import ApiSettings
+from reliable_ai.auth.config import AuthSettings
 from reliable_ai.main import create_app
 
 
@@ -55,7 +56,11 @@ def make_app(tmp_path, *, probabilities=(0.1, 0.9), loader=None, artifacts_exist
         metadata_path=metadata_path,
         confidence_threshold=0.65,
     )
-    return create_app(settings, model_loader=load_model), fixture_model, load_calls
+    return create_app(
+        settings,
+        model_loader=load_model,
+        auth_settings=AuthSettings(signing_secret="inference-test-signing-secret-long"),
+    ), fixture_model, load_calls
 
 
 def test_valid_prediction_uses_model_probability_and_loads_once(tmp_path):

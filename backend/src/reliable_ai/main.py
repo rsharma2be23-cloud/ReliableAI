@@ -12,12 +12,14 @@ from fastapi.responses import JSONResponse
 from reliable_ai.agent.config import AgentSettings
 from reliable_ai.agent.provider import LLMProvider, build_provider
 from reliable_ai.agent.service import AgentOrchestrator
+from reliable_ai.api.routes.auth import router as auth_router
 from reliable_ai.api.routes.agent import router as agent_router
 from reliable_ai.api.routes.health import router as health_router
 from reliable_ai.api.routes.prediction import router as prediction_router
 from reliable_ai.api.services.model_service import ModelArtifactError, ModelService
 from reliable_ai.api.settings import ApiSettings
-from reliable_ai.database.connection import DemoDatabase, default_database_path
+from reliable_ai.auth.config import AuthSettings
+from reliable_ai.database.connection import DatabaseError, DemoDatabase, default_database_path
 
 logger = logging.getLogger(__name__)
 
@@ -27,12 +29,14 @@ def create_app(
     *,
     model_loader: Callable[[str | Path], Any] | None = None,
     agent_settings: AgentSettings | None = None,
+    auth_settings: AuthSettings | None = None,
     provider_factory: Callable[[AgentSettings], LLMProvider] | None = None,
     database: DemoDatabase | None = None,
 ) -> FastAPI:
     """Build the API and load its model once as the app enters its lifespan."""
     app_settings = settings or ApiSettings.from_environment()
     runtime_agent_settings = agent_settings or AgentSettings.from_environment()
+    configured_auth_settings = auth_settings
     runtime_database = database or DemoDatabase(
         default_database_path(),
         timeout_seconds=min(runtime_agent_settings.request_timeout_seconds, 2.0),
@@ -40,6 +44,13 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        runtime_auth_settings = configured_auth_settings or AuthSettings.from_environment()
+        app.state.auth_settings = runtime_auth_settings
+        app.state.demo_database = runtime_database
+        try:
+            runtime_database.initialize()
+        except DatabaseError as error:
+            logger.error("Demo database is unavailable (%s)", type(error).__name__)
         service = ModelService(
             model_path=app_settings.model_path,
             metadata_path=app_settings.metadata_path,
@@ -64,11 +75,12 @@ def create_app(
 
     app = FastAPI(
         title="ReliableAI API",
-        description="Health checks and customer-support intent predictions.",
+        description="Health, intent, authentication, and customer-support agent APIs.",
         version="0.2.0",
         lifespan=lifespan,
     )
     app.include_router(health_router)
+    app.include_router(auth_router)
     app.include_router(prediction_router)
     app.include_router(agent_router)
 

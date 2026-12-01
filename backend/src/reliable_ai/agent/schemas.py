@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from reliable_ai.api.settings import MAX_TEXT_LENGTH
-from reliable_ai.tools.schemas import IdempotencyKey, Identifier
+from reliable_ai.tools.schemas import IdempotencyKey
 
 AgentMessage = Annotated[
     str,
@@ -17,9 +17,6 @@ class AgentChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     text: AgentMessage
-    customer_id: Identifier = Field(
-        description="Demo customer identifier. A production service must derive this from authenticated identity."
-    )
     idempotency_key: IdempotencyKey | None = None
 
 

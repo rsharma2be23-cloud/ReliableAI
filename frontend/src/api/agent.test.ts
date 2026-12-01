@@ -27,22 +27,33 @@ const baseResponse: AgentChatResponse = {
 describe("agent API client", () => {
   it("constructs the chat request using the backend contract", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json(baseResponse));
-    await sendAgentChat({ text: "  Where is my order?  ", customer_id: "CUST-DEMO-ALPHA" }, fetchMock);
+    await sendAgentChat({ text: "  Where is my order?  ", accessToken: "signed-token" }, fetchMock);
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/api/v1/agent/chat");
     expect(init.method).toBe("POST");
-    expect(init.headers).toEqual({ "Content-Type": "application/json", Accept: "application/json" });
+    expect(init.headers).toEqual({
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: "Bearer signed-token",
+    });
     const body = JSON.parse(String(init.body)) as Record<string, string>;
-    expect(body).toMatchObject({ text: "Where is my order?", customer_id: "CUST-DEMO-ALPHA" });
+    expect(body).toMatchObject({ text: "Where is my order?" });
+    expect(body).not.toHaveProperty("customer_id");
     expect(body.idempotency_key).toMatch(/^web-/);
   });
 
   it("does not expose backend error details", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ detail: "sqlite secret path" }, { status: 503 }));
-    await expect(sendAgentChat({ text: "Help", customer_id: "CUST-DEMO-ALPHA" }, fetchMock))
+    await expect(sendAgentChat({ text: "Help", accessToken: "signed-token" }, fetchMock))
       .rejects.toThrow("The support agent is not ready. Check backend readiness and model availability.");
+  });
+
+  it("reports an expired authentication session safely", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ detail: "private token detail" }, { status: 401 }));
+    await expect(sendAgentChat({ text: "Help", accessToken: "expired" }, fetchMock))
+      .rejects.toThrow("Your demo session expired. Please sign in again.");
   });
 
   it("rejects malformed backend responses", () => {
