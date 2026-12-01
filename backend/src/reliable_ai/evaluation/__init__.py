@@ -1,1 +1,1 @@
-"""Reserved for model and agent evaluation components."""
+"""Offline model and agent trajectory evaluation components."""

@@ -34,14 +34,16 @@
 - Enforce strict tool validation, execution limits, timeout handling, loop detection, safe traces, and grounded responses.
 - Cover offline provider, tool, ownership, and reliability paths.
 
-## Phase 6 — Persistent service and product interface
+## Phase 6 — Trajectory evaluation (implemented)
 
-- Replace or extend demo SQLite persistence with PostgreSQL configuration, schema/migrations, and service boundaries.
-- Build frontend workflows against documented API contracts.
-- Add integration and end-to-end evaluation.
+- Add a versioned benchmark with at least 50 controlled support trajectories.
+- Measure task success, tool sequence/selection/argument quality, unnecessary calls, termination, and failures.
+- Run offline with a deterministic fake provider and isolated SQLite state; save local JSON and Markdown reports.
 
-## Phase 7 — Delivery and operations
+## Phase 7 — Product integration and delivery (not started)
 
+- Add frontend workflows against documented API contracts and end-to-end evaluation.
+- Add PostgreSQL configuration, schema/migrations, and persistent service boundaries.
 - Add Docker-based local workflows and CI checks.
 - Define cloud deployment configuration, observability, and operational readiness criteria.
 - Review security, reliability, and evaluation results before any production use.

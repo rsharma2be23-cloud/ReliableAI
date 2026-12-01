@@ -1,11 +1,12 @@
 # ReliableAI
 
-ReliableAI is an engineering project for reliable AI-assisted customer support: intent classification, controlled support tools, and measurable reliability. Phases 1–3 established the monorepo, a scikit-learn intent-classification baseline, and its inference API. Phase 4 adds local SQLite order and simulated refund tools. This remains a research/demo project, not a production system.
+ReliableAI is an engineering project for reliable AI-assisted customer support: intent classification, controlled support tools, and measurable reliability. Phases 1–5 established the monorepo, model baseline/API, local SQLite tools, and bounded agent orchestration. Phase 6 adds a deterministic trajectory-evaluation framework. This remains a research/demo project, not a production system.
 
 ## Architecture
 
 - `backend/`: installable Python package using FastAPI and Pydantic. The ML package prepares and serves the intent baseline; the database and tools packages provide local SQLite order lookup, refund eligibility, and simulated refunds.
 - `backend/src/reliable_ai/agent/`: provider boundary and bounded orchestration that can call only the three existing support tools.
+- `backend/src/reliable_ai/evaluation/`: versioned synthetic benchmark, trajectory normalization, metrics, and offline report runner.
 - `frontend/`: minimal React + TypeScript + Vite starter with no product functionality.
 - `docs/`: scope, architecture, dataset attribution and methodology, and phased roadmap.
 
@@ -130,6 +131,25 @@ Agent limits can be configured with `RELIABLEAI_AGENT_MAX_STEPS` (default 4), `R
 
 To use the OpenAI-compatible provider, set `RELIABLEAI_LLM_PROVIDER=openai`, `OPENAI_API_KEY` in the local environment, and optionally `RELIABLEAI_LLM_MODEL` and `RELIABLEAI_LLM_BASE_URL`. The key is read only from the environment and is never returned or logged. If the key is missing, the app uses the fake provider. The request's `customer_id` is demo context, not authentication; a real service must derive it from a verified identity before exposing customer tools.
 
+## Agent trajectory evaluation
+
+The versioned benchmark is [`backend/src/reliable_ai/evaluation/benchmarks/agent_trajectories_v1.json`](backend/src/reliable_ai/evaluation/benchmarks/agent_trajectories_v1.json), version `1.0.0`, with 50 tasks across order lookup, refund eligibility/creation, already-refunded, unauthorized and missing orders, ambiguous/direct requests, low-confidence context, provider/tool failure, repeated calls, and execution limits. Task records are synthetic; each task runs against a fresh seeded temporary SQLite database.
+
+From `backend/`, install the project and run:
+
+```powershell
+python -m pip install -e ".[dev]"
+reliable-ai-evaluate-agent
+```
+
+The CLI writes timestamped JSON and Markdown reports to the ignored `reports/agent_evaluation/` directory. Change the location with `--output-dir`, or pass a compatible benchmark file with `--benchmark`.
+
+Scores are fractions from 0 to 1. Task success requires the expected tool sequence, argument constraints, termination reason, and semantic tool outcome to match; final wording alone cannot make a task pass. Exact tool-sequence accuracy compares ordered tool selections. Tool-selection accuracy is the fraction of expected positional selections that match, counting missing/extra positions as incorrect (a no-tool task scores 1 when no tool is selected). Tool-argument accuracy compares controlled expected constraints against validated arguments, penalizing missing and extra calls; a no-tool task scores 1 when no tool is selected. Unnecessary-tool-call rate is the share of selected calls beyond or different from the expected sequence, averaged across tasks; it is 0 when no tool was selected. Correct-termination rate compares expected and actual termination reasons. Failure counts are grouped by task category and mismatch reason.
+
+Reports contain task IDs, categories, tool names, statuses, and redacted trace argument values; they omit user messages and customer/order identifiers. To add a task, use a unique `RAT-NNN` ID, a category from the benchmark schema, fictional context, expected tool sequence and one argument-constraint object per selected tool, expected termination, and expected outcome. Extend the category/behavior schema and runner only when a new scenario requires it.
+
+This benchmark uses controlled demo data, a deterministic rule-based fake provider, and fixed classifier-context fixtures. It supports reproducible trajectory regression checks, but does not represent production traffic or measure a live LLM or classifier quality.
+
 ## Current status
 
-Phases 1–4 foundation, model baseline/API, and local order tools are implemented. Phase 5 adds bounded agent orchestration and configurable LLM providers. Trajectory evaluation, frontend workflows, PostgreSQL, and deployment are not implemented. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
+Phases 1–5 foundation, model baseline/API, local order tools, and bounded agent orchestration are implemented. Phase 6 adds reproducible trajectory evaluation. Frontend workflows, PostgreSQL, and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.

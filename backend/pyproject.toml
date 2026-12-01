@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["httpx>=0.27,<1.0", "pytest>=8.0,<9.0"]
+dev = ["pytest>=8.0,<9.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -33,3 +33,7 @@ reliable-ai-download-data = "reliable_ai.ml.download:main"
 reliable-ai-prepare-data = "reliable_ai.ml.prepare:main"
 reliable-ai-train = "reliable_ai.ml.train:main"
 reliable-ai-seed-demo = "reliable_ai.database.seed:main"
+reliable-ai-evaluate-agent = "reliable_ai.evaluation.runner:main"
+
+[tool.setuptools.package-data]
+reliable_ai = ["evaluation/benchmarks/*.json"]

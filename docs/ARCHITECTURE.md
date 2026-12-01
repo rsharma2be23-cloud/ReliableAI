@@ -11,6 +11,7 @@
 - `backend/src/reliable_ai/database/` manages SQLite schema, connections, transactions, and fictional demo seeding.
 - `backend/src/reliable_ai/tools/` validates inputs and implements ownership-checked order lookup, refund eligibility, and simulated refund requests. These functions do not depend on HTTP routes or an LLM.
 - `backend/src/reliable_ai/agent/` defines the provider interface, deterministic fake provider, OpenAI-compatible provider, strict agent contracts, and bounded orchestration. `backend/src/reliable_ai/api/routes/agent.py` exposes the chat route.
+- `backend/src/reliable_ai/evaluation/` validates the versioned trajectory benchmark, runs each task with an isolated local database and deterministic provider, normalizes trajectories, computes metrics, and writes local reports.
 - `backend/tests/` contains backend tests.
 - `frontend/` is a minimal Vite, React, and TypeScript application scaffold.
 - `docs/` records project scope, architecture, and roadmap.
@@ -42,3 +43,15 @@ The provider interface is asynchronous. `FakeProvider` is a deterministic local 
 Agent execution is limited by `RELIABLEAI_AGENT_MAX_STEPS`, `RELIABLEAI_AGENT_MAX_TOOL_CALLS`, and `RELIABLEAI_AGENT_TIMEOUT_SECONDS`. Repeated identical tool name/argument pairs are detected before a second execution. The response trace is ordered by provider step and includes `step_number`, `tool_name`, redacted `validated_arguments`, `tool_result_status`, `duration_ms`, and `termination_reason`; messages and identifier values are not logged or returned in the trace.
 
 Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. The request's `customer_id` is demo context and is not authenticated; a deployed service must derive it from a verified identity. See the README for setup and request examples.
+
+## Trajectory evaluation
+
+The benchmark at `backend/src/reliable_ai/evaluation/benchmarks/agent_trajectories_v1.json` is versioned `1.0.0` and contains 50 fictional tasks. Cases cover lookup, refund decisions and outcomes, authorization/missing data, direct and ambiguous messages, low-confidence classifier context, provider/tool failures, loop detection, and execution limits. Each task runs against a fresh seeded temporary SQLite file, so state-changing refund tasks cannot influence later tasks.
+
+The runner calls the existing `AgentOrchestrator` and reuses its ordered trace. The API trace keeps identifiers redacted; the evaluator joins internally captured deterministic fake-provider arguments for scoring and emits only redacted argument values in reports. It injects fixed classifier context, including low-confidence fixtures, so this benchmark evaluates agent trajectories rather than model quality.
+
+Metrics are fractions from 0 to 1. Task success requires the expected sequence, argument constraints, termination reason, and semantic tool outcome to match. Sequence accuracy compares ordered tool selections; selection accuracy is positional and penalizes missing/extra calls. Argument accuracy checks task-defined constraints and penalizes missing/extra calls. Unnecessary-call rate measures selected calls that exceed or differ from expectation; direct no-tool tasks have zero unnecessary calls. Termination accuracy compares the declared stop reason. Category and failure-reason counts identify trajectory mismatches. Per-category values are macro averages across tasks in that category.
+
+Run `reliable-ai-evaluate-agent` from `backend/`; reports are written under the ignored root `reports/agent_evaluation/`. Each JSON/Markdown report records benchmark version, timestamp, task count, overall/category metrics, and redacted failure summaries. Add tasks using unique `RAT-NNN` IDs and existing schemas; use only fictional context and specify sequence, argument constraints, termination reason, and outcome. Extend the category/behavior enums and deterministic runner only for new scenario types.
+
+The data and provider are synthetic and deliberately deterministic. The scores establish repeatable regression checks, not expected production performance. The fake provider is rule-based, and the runner does not call a live LLM or score the classifier's predictions.

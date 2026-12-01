@@ -38,6 +38,7 @@ data/raw/
 *.sqlite
 *.sqlite3
 *.db
+reports/agent_evaluation/
 
 # IDE and OS
 .vscode/

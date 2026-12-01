@@ -181,7 +181,10 @@ class FakeProvider:
             name = "request_refund"
         elif "refund" in lowered:
             name = "check_refund_eligibility"
-        elif any(word in lowered for word in ("order", "track", "delivery", "shipment", "status")):
+        elif any(
+            word in lowered
+            for word in ("order", "track", "delivery", "shipment", "status", "arrive", "look up", "lookup")
+        ):
             name = "lookup_order"
         else:
             return ProviderReply(text="I can help with order lookup and refund questions.")
