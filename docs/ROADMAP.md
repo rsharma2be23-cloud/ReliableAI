@@ -28,10 +28,11 @@
 - Implement strict, ownership-checked lookup, eligibility, and idempotent simulated refund tools.
 - Cover expected, failure, rollback, and concurrent retry paths with offline tests.
 
-## Phase 5 — Controlled agent
+## Phase 5 — Controlled agent (implemented)
 
-- Add agent orchestration with policy checks, bounded retries, loop detection, and approved tool calling.
-- Exercise agent reliability and evaluation paths.
+- Add provider abstraction with a deterministic fake and configurable structured-call provider.
+- Enforce strict tool validation, execution limits, timeout handling, loop detection, safe traces, and grounded responses.
+- Cover offline provider, tool, ownership, and reliability paths.
 
 ## Phase 6 — Persistent service and product interface
 

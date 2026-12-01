@@ -9,10 +9,15 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from reliable_ai.agent.config import AgentSettings
+from reliable_ai.agent.provider import LLMProvider, build_provider
+from reliable_ai.agent.service import AgentOrchestrator
+from reliable_ai.api.routes.agent import router as agent_router
 from reliable_ai.api.routes.health import router as health_router
 from reliable_ai.api.routes.prediction import router as prediction_router
 from reliable_ai.api.services.model_service import ModelArtifactError, ModelService
 from reliable_ai.api.settings import ApiSettings
+from reliable_ai.database.connection import DemoDatabase, default_database_path
 
 logger = logging.getLogger(__name__)
 
@@ -21,9 +26,17 @@ def create_app(
     settings: ApiSettings | None = None,
     *,
     model_loader: Callable[[str | Path], Any] | None = None,
+    agent_settings: AgentSettings | None = None,
+    provider_factory: Callable[[AgentSettings], LLMProvider] | None = None,
+    database: DemoDatabase | None = None,
 ) -> FastAPI:
     """Build the API and load its model once as the app enters its lifespan."""
     app_settings = settings or ApiSettings.from_environment()
+    runtime_agent_settings = agent_settings or AgentSettings.from_environment()
+    runtime_database = database or DemoDatabase(
+        default_database_path(),
+        timeout_seconds=min(runtime_agent_settings.request_timeout_seconds, 2.0),
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -34,6 +47,12 @@ def create_app(
             model_loader=model_loader,
         )
         app.state.intent_model = service
+        provider = (provider_factory or build_provider)(runtime_agent_settings)
+        app.state.agent_service = AgentOrchestrator(
+            provider=provider,
+            database=runtime_database,
+            settings=runtime_agent_settings,
+        )
         try:
             service.load()
         except ModelArtifactError as error:
@@ -51,6 +70,7 @@ def create_app(
     )
     app.include_router(health_router)
     app.include_router(prediction_router)
+    app.include_router(agent_router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
