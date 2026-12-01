@@ -13,7 +13,7 @@
 - `backend/src/reliable_ai/agent/` defines the provider interface, deterministic fake provider, OpenAI-compatible provider, strict agent contracts, and bounded orchestration. `backend/src/reliable_ai/api/routes/agent.py` exposes the chat route.
 - `backend/src/reliable_ai/evaluation/` validates the versioned trajectory benchmark, runs each task with an isolated local database and deterministic provider, normalizes trajectories, computes metrics, and writes local reports.
 - `backend/tests/` contains backend tests.
-- `frontend/` is a minimal Vite, React, and TypeScript application scaffold.
+- `frontend/` is a Vite, React, and TypeScript support demo. `src/api/agent.ts` owns the chat request, response validation, timeout, and safe error messages; `src/components/` renders the run summary and redacted activity trace.
 - `docs/` records project scope, architecture, and roadmap.
 
 ## API behavior
@@ -43,6 +43,12 @@ The provider interface is asynchronous. `FakeProvider` is a deterministic local 
 Agent execution is limited by `RELIABLEAI_AGENT_MAX_STEPS`, `RELIABLEAI_AGENT_MAX_TOOL_CALLS`, and `RELIABLEAI_AGENT_TIMEOUT_SECONDS`. Repeated identical tool name/argument pairs are detected before a second execution. The response trace is ordered by provider step and includes `step_number`, `tool_name`, redacted `validated_arguments`, `tool_result_status`, `duration_ms`, and `termination_reason`; messages and identifier values are not logged or returned in the trace.
 
 Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. The request's `customer_id` is demo context and is not authenticated; a deployed service must derive it from a verified identity. See the README for setup and request examples.
+
+## Frontend agent integration
+
+The frontend posts the backend's exact chat request fields (`text`, `customer_id`, and a generated `idempotency_key`) to `/api/v1/agent/chat` and validates the documented response and trace fields before rendering. In local development, Vite proxies `/api`, `/health`, and `/ready` to `RELIABLEAI_BACKEND_PROXY_URL` (default `http://127.0.0.1:8000`). `VITE_RELIABLEAI_API_BASE_URL` optionally selects a direct API base URL; it is public configuration and must never contain a secret. A direct cross-origin backend must separately allow the frontend origin.
+
+The chat provides fictional demo-customer context only. It does not authenticate a customer. Tool trace views show step number, tool name, safe status label, duration, and termination reason while hiding argument values. The compact summary shows intent, confidence, step/tool counts, and stop reason. Refund success UI is enabled only by a `request_refund` trace status of `REFUND_CREATED` or `IDEMPOTENT_REPLAY`; every success is labeled simulated. Failed or unavailable responses display a generic safe message and never reveal backend details. The interface is a demo and does not connect to real customers, orders, or payment processing.
 
 ## Trajectory evaluation
 

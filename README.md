@@ -7,7 +7,7 @@ ReliableAI is an engineering project for reliable AI-assisted customer support: 
 - `backend/`: installable Python package using FastAPI and Pydantic. The ML package prepares and serves the intent baseline; the database and tools packages provide local SQLite order lookup, refund eligibility, and simulated refunds.
 - `backend/src/reliable_ai/agent/`: provider boundary and bounded orchestration that can call only the three existing support tools.
 - `backend/src/reliable_ai/evaluation/`: versioned synthetic benchmark, trajectory normalization, metrics, and offline report runner.
-- `frontend/`: minimal React + TypeScript + Vite starter with no product functionality.
+- `frontend/`: React + TypeScript + Vite customer-support demo with a centralized agent API client, chat, safe run summary, and redacted tool trace.
 - `docs/`: scope, architecture, dataset attribution and methodology, and phased roadmap.
 
 ## Prerequisites
@@ -101,7 +101,11 @@ npm install
 npm run dev
 ```
 
-Vite prints the local development URL. Build the scaffold with `npm run build` from `frontend/`.
+Vite prints the local development URL. By default its development proxy forwards `/api`, `/health`, and `/ready` to `http://127.0.0.1:8000`, so the browser can call the local API without permissive backend CORS settings. Copy `frontend/.env.example` to `frontend/.env.local` to configure it. Set `RELIABLEAI_BACKEND_PROXY_URL` if FastAPI listens elsewhere, or set `VITE_RELIABLEAI_API_BASE_URL` to use an explicit backend base URL. Vite variables are public build-time configuration; do not put secrets in them. Build with `npm run build` and run the offline frontend suite with `npm test` from `frontend/`.
+
+The chat starts with the fictional `CUST-DEMO-ALPHA` context. Select another demo customer from the context selector to demonstrate ownership checks. Example prompts cover order lookup, refund eligibility, and a simulated refund for `ORD-DEMO-1001`. For a successful simulated refund, choose Alex Morgan · Alpha and ask “Please request a refund for ORD-DEMO-1001”; a success label appears only when the backend trace reports `REFUND_CREATED` or `IDEMPOTENT_REPLAY`. Select Jamie Rivera · Beta for the same order to demonstrate that a mismatched customer cannot access or refund it. All displayed refunds are local simulated records; no real payment is made.
+
+The demo customer selector supplies a customer ID as request context, not as proof of identity. The application does not authenticate users. Do not connect this UI to real customer or payment data until identity is derived and authorized by a trusted backend.
 
 ## Configuration
 
@@ -152,4 +156,4 @@ This benchmark uses controlled demo data, a deterministic rule-based fake provid
 
 ## Current status
 
-Phases 1–5 foundation, model baseline/API, local order tools, and bounded agent orchestration are implemented. Phase 6 adds reproducible trajectory evaluation. Frontend workflows, PostgreSQL, and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
+Phases 1–6 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, and reproducible trajectory evaluation. Phase 7 adds the frontend demo for backend agent integration. PostgreSQL and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
