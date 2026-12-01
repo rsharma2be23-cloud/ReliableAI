@@ -9,7 +9,9 @@ description = "Foundation for ReliableAI model serving and agent reliability pla
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.110,<1.0",
+    "joblib>=1.4,<2.0",
     "pydantic>=2.6,<3.0",
+    "scikit-learn>=1.5,<2.0",
     "uvicorn[standard]>=0.27,<1.0",
 ]
 
@@ -24,3 +26,8 @@ minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+
+[project.scripts]
+reliable-ai-download-data = "reliable_ai.ml.download:main"
+reliable-ai-prepare-data = "reliable_ai.ml.prepare:main"
+reliable-ai-train = "reliable_ai.ml.train:main"
