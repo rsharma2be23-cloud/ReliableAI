@@ -35,6 +35,9 @@ artifacts/
 models/
 data/processed/
 data/raw/
+*.sqlite
+*.sqlite3
+*.db
 
 # IDE and OS
 .vscode/

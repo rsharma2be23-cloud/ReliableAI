@@ -1,1 +1,1 @@
-"""Reserved for explicitly controlled business tool interfaces."""
+"""Deterministic customer-support tools with explicit typed contracts."""

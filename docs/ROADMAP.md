@@ -21,19 +21,25 @@
 - Tie readiness to successful model loading and keep artifacts out of Git.
 - Document and test model availability, validation, and inference behavior.
 
-## Phase 4 — Controlled agent and simulated tools
+## Phase 4 — SQLite support tools (implemented)
 
-- Define explicit tool interfaces for simulated order lookup and refund workflows.
-- Add agent orchestration with policy checks, bounded retries, loop detection, and idempotency.
-- Cover expected and failure paths with tests.
+- Add SQLite orders and simulated refund records with constraints and transactions.
+- Seed reproducible fictional order cases.
+- Implement strict, ownership-checked lookup, eligibility, and idempotent simulated refund tools.
+- Cover expected, failure, rollback, and concurrent retry paths with offline tests.
 
-## Phase 5 — Persistence and product interface
+## Phase 5 — Controlled agent
 
-- Add PostgreSQL configuration, schema/migrations, and persistence boundaries.
+- Add agent orchestration with policy checks, bounded retries, loop detection, and approved tool calling.
+- Exercise agent reliability and evaluation paths.
+
+## Phase 6 — Persistent service and product interface
+
+- Replace or extend demo SQLite persistence with PostgreSQL configuration, schema/migrations, and service boundaries.
 - Build frontend workflows against documented API contracts.
 - Add integration and end-to-end evaluation.
 
-## Phase 6 — Delivery and operations
+## Phase 7 — Delivery and operations
 
 - Add Docker-based local workflows and CI checks.
 - Define cloud deployment configuration, observability, and operational readiness criteria.
