@@ -50,6 +50,19 @@ class ModelToolArguments(StrictToolModel):
     ]
 
 logger = logging.getLogger(__name__)
+_REFUND_COMMAND = re.compile(
+    r"(?:please\s+|i want to\s+|can you\s+|could you\s+)?"
+    r"(?:request|issue|process|start)\s+(?:a\s+)?(?:simulated\s+)?refund(?:\s+request)?"
+    r"\s+(?:for\s+)?(?:order\s+)?(ORD-[\w-]+)[.!?]?", re.IGNORECASE
+)
+
+
+def _unique_arguments(pairs):
+    if len(pairs) != len(dict(pairs)):
+        raise ValueError("Duplicate argument")
+    return dict(pairs)
+
+
 _ORDER_ID = re.compile(r"\bORD-[A-Za-z0-9_-]{1,58}\b", re.IGNORECASE)
 _UNSUPPORTED_REFUND_CLAIM = re.compile(
     r"\b(refund|money)\b.{0,80}\b(created|processed|issued|sent|transferred|completed)\b",
@@ -217,7 +230,7 @@ class AgentOrchestrator:
                             self._trace(
                                 step,
                                 started,
-                                tool_name=call.name,
+                                tool_name="unknown_tool",
                                 status="rejected_unknown_tool",
                                 termination_reason="unknown_tool",
                             )
@@ -233,16 +246,22 @@ class AgentOrchestrator:
                     try:
                         raw_arguments = call.arguments
                         if isinstance(raw_arguments, str):
-                            raw_arguments = json.loads(raw_arguments)
+                            raw_arguments = json.loads(raw_arguments, object_pairs_hook=_unique_arguments)
                         if not isinstance(raw_arguments, dict):
                             raise ValueError("Tool arguments must be an object")
                         model_arguments = ModelToolArguments.model_validate(raw_arguments)
+                        if model_arguments.order_id.upper() not in {v.upper() for v in _ORDER_ID.findall(text)}:
+                            raise ValueError("Order must be supplied by the user")
+                        if call.name == "request_refund":
+                            command = _REFUND_COMMAND.fullmatch(text.strip())
+                            if not command or command[1].upper() != model_arguments.order_id.upper():
+                                raise ValueError("Explicit refund command required")
                         # The model cannot supply the customer identity or refund idempotency key.
                         safe_input = {"order_id": model_arguments.order_id, "customer_id": customer_id}
                         if call.name == "request_refund":
                             safe_input["idempotency_key"] = request_key
                         validated = _TOOL_ARGUMENT_MODELS[call.name].model_validate(safe_input)
-                    except (ValidationError, ValueError, TypeError):
+                    except (ValidationError, ValueError, TypeError, RecursionError):
                         trace.append(
                             self._trace(
                                 step,
@@ -344,7 +363,7 @@ class AgentOrchestrator:
                             "role": "tool",
                             "tool_call_id": call.call_id,
                             "name": call.name,
-                            "content": json.dumps(tool_result, separators=(",", ":")),
+                            "content": json.dumps({"reason_code": tool_result["reason_code"]}),
                         }
                     )
 
@@ -501,15 +520,23 @@ class AgentOrchestrator:
             return messages.get(reason, "I couldn't complete the simulated refund request.")
         return "I couldn't safely complete that request. Please try again."
 
-    @staticmethod
     def _response(
+        self,
         intent: dict[str, Any],
         message: str,
         trace: list[ExecutionTraceItem],
         tool_calls: int,
         reason: str,
     ) -> AgentChatResponse:
+        fallback = "missing_credentials" if self.settings.missing_credentials else None
+        if reason != "completed":
+            fallback = reason
+        elif any(step.tool_result_status == "DATABASE_ERROR" for step in trace):
+            fallback = "tool_failure"
         return AgentChatResponse(
+            provider=self.settings.provider,
+            fallback_reason=fallback,
+            requires_fallback=intent["requires_fallback"],
             assistant_message=message[:4000],
             predicted_intent=str(intent["predicted_intent"]),
             confidence=float(intent["confidence"]),

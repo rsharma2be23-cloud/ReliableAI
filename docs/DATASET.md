@@ -69,3 +69,19 @@ The verified run used the pinned CSV above and seed 42:
 | TF-IDF + Logistic Regression | 0.9912 | 0.9903 | 0.9912 |
 
 The saved joblib artifact was loaded successfully and predicted an intent for a held-out example. Per-intent metrics and the full confusion matrix are in the ignored local `models/metadata.json`; they are not committed. These scores describe this generated dataset and split, not expected production performance.
+
+## Confidence diagnostic
+
+From the editable backend environment run `python -m reliable_ai.ml.calibration` after training.
+On the existing 3,642-row held-out test split the saved pipeline had 99.12% accuracy,
+87.47% mean top probability, 0.1166 top-label expected calibration error (ten equal-width
+bins, weighted by count), and 0.03565 binary Brier score for top-label correctness.
+At 0.65, 3,311 accepted rows had 99.94% accuracy and 331 flagged rows had 90.94%.
+
+“Where is my order?” activated seven mostly generic unigram/bigram features, including
+“my order” and “where is”. Tracking led delivery period by only 11.70% to 10.02%.
+This suggests weak evidence for ranking the 27 classes despite a correct top label.
+Only ten test rows fell in the 10–20% bin and six were correct. The aggregate model
+is underconfident here, but this bin is too small to set a new operating point.
+Keep 0.65 and the fallback flag. Fit any future calibration on separate validation
+predictions and reserve fresh data for evaluation. These figures describe synthetic data.

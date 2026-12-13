@@ -30,6 +30,9 @@ class ExecutionTraceItem(BaseModel):
 
 
 class AgentChatResponse(BaseModel):
+    provider: str = "fake"
+    fallback_reason: str | None = None
+    requires_fallback: bool = False
     assistant_message: str
     predicted_intent: str
     confidence: float = Field(ge=0, le=1)

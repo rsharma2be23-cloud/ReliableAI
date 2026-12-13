@@ -5,6 +5,8 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       API_PORT: "8000"
+      RELIABLEAI_PROVIDER_TIMEOUT_SECONDS: ${RELIABLEAI_PROVIDER_TIMEOUT_SECONDS:-4}
+      RELIABLEAI_PROVIDER_MAX_RETRIES: ${RELIABLEAI_PROVIDER_MAX_RETRIES:-2}
       RELIABLEAI_DATABASE_PATH: /var/lib/reliableai/reliable_ai_demo.sqlite3
       RELIABLEAI_MODEL_PATH: /app/models/intent_classifier.joblib
       RELIABLEAI_MODEL_METADATA_PATH: /app/models/metadata.json

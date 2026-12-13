@@ -14,8 +14,13 @@ class AgentSettings:
     max_steps: int = 4
     max_tool_calls: int = 2
     request_timeout_seconds: float = 10.0
+    provider_timeout_seconds: float = 4.0
+    max_retries: int = 2
+    missing_credentials: bool = False
 
     def __post_init__(self) -> None:
+        if not 0.1 <= self.provider_timeout_seconds <= 60 or not 0 <= self.max_retries <= 4:
+            raise ValueError("Provider timeout must be 0.1–60 seconds and retries 0–4")
         if self.provider not in {"fake", "openai"}:
             raise ValueError("RELIABLEAI_LLM_PROVIDER must be 'fake' or 'openai'")
         if not self.model.strip():
@@ -33,14 +38,11 @@ class AgentSettings:
         if requested_provider and requested_provider not in {"fake", "openai"}:
             raise ValueError("RELIABLEAI_LLM_PROVIDER must be 'fake' or 'openai'")
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
-        if requested_provider == "openai":
-            provider = "openai" if api_key else "fake"
-        elif requested_provider == "fake":
-            provider = "fake"
-        else:
-            provider = "openai" if api_key else "fake"
         return cls(
-            provider=provider,
+            provider="openai" if requested_provider == "openai" and api_key else "fake",
+            missing_credentials=requested_provider == "openai" and not api_key,
+            provider_timeout_seconds=float(os.getenv("RELIABLEAI_PROVIDER_TIMEOUT_SECONDS", "4")),
+            max_retries=int(os.getenv("RELIABLEAI_PROVIDER_MAX_RETRIES", "2")),
             model=os.getenv("RELIABLEAI_LLM_MODEL", "gpt-4o-mini").strip(),
             base_url=os.getenv("RELIABLEAI_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
             max_steps=int(os.getenv("RELIABLEAI_AGENT_MAX_STEPS", "4")),
