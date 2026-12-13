@@ -98,6 +98,14 @@ class AgentOrchestrator:
         idempotency_key: str | None,
         intent: dict[str, Any],
     ) -> AgentChatResponse:
+        timings = []
+        result = await self._run(text, customer_id, idempotency_key, intent, timings)
+        for step, (elapsed, tokens) in zip(result.execution_trace, timings):
+            step.provider_ms = elapsed
+            step.total_tokens = tokens
+        return result
+
+    async def _run(self, text, customer_id, idempotency_key, intent, timings):
         trace: list[ExecutionTraceItem] = []
         tool_calls = 0
         last_tool_name: str | None = None
@@ -127,11 +135,17 @@ class AgentOrchestrator:
                     started = time.perf_counter()
                     current_step_started = started
                     try:
-                        reply = await self.provider.complete(
-                            messages,
-                            TOOL_DEFINITIONS,
-                            timeout_seconds=self.settings.request_timeout_seconds,
-                        )
+                        reply = None
+                        try:
+                            reply = await self.provider.complete(
+                                messages, TOOL_DEFINITIONS,
+                                timeout_seconds=self.settings.request_timeout_seconds,
+                            )
+                        finally:
+                            timings.append((
+                                round((time.perf_counter() - started) * 1000, 3),
+                                reply.total_tokens if isinstance(reply, ProviderReply) else None,
+                            ))
                     except ProviderError as error:
                         reason = self._provider_termination(error)
                         trace.append(
@@ -454,6 +468,8 @@ class AgentOrchestrator:
 
     @staticmethod
     def _guard_direct_response(response: str, user_text: str) -> str:
+        if re.search(r"\b(?:CUST|RFD)-[\w-]+", response, re.IGNORECASE):
+            return "I can't provide private customer information."
         if _UNSUPPORTED_REFUND_CLAIM.search(response):
             return "I can't confirm a refund without checking the order. Please provide the order ID."
         if "refund" in response.lower():

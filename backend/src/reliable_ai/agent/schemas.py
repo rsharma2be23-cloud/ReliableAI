@@ -21,6 +21,8 @@ class AgentChatRequest(BaseModel):
 
 
 class ExecutionTraceItem(BaseModel):
+    provider_ms: float | None = None
+    total_tokens: int | None = None
     step_number: int = Field(ge=1)
     tool_name: str | None = None
     validated_arguments: dict[str, Any] = Field(default_factory=dict)

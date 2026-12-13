@@ -5,4 +5,4 @@ set -eu
 reliable-ai-seed-demo --database "$RELIABLEAI_DATABASE_PATH"
 reliable-ai-seed-auth --database "$RELIABLEAI_DATABASE_PATH"
 
-exec uvicorn reliable_ai.main:app --host 0.0.0.0 --port "${API_PORT:-8000}"
+exec uvicorn reliable_ai.main:app --no-access-log --host 0.0.0.0 --port "${API_PORT:-8000}"

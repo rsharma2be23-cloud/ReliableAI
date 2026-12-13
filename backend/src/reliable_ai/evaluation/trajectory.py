@@ -103,7 +103,7 @@ def score_task(
             "step_number": step.step_number,
             "action": step.action,
             "validated_tool_arguments": {
-                key: "[REDACTED]" for key in step.validated_tool_arguments
+                key: "[REDACTED]" for key in step.validated_tool_arguments if key == "order_id"
             },
             "tool_result_status": step.tool_result_status,
             "termination_reason": step.termination_reason,

@@ -31,6 +31,7 @@ class ToolCall:
 class ProviderReply:
     text: str | None = None
     tool_call: ToolCall | None = None
+    total_tokens: int | None = None
 
 
 class LLMProvider(Protocol):
@@ -163,6 +164,10 @@ class OpenAICompatibleProvider:
     def _parse(response):
         try:
             payload = response.json()
+            usage = payload.get("usage")
+            tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
+            if type(tokens) is not int or tokens < 0:
+                tokens = None
             choices = payload["choices"]
             if not isinstance(choices, list) or len(choices) != 1:
                 raise ProviderError()
@@ -189,6 +194,7 @@ class OpenAICompatibleProvider:
                 ):
                     raise ProviderError()
                 return ProviderReply(
+                    total_tokens=tokens,
                     tool_call=ToolCall(
                         call_id=calls[0]["id"],
                         name=function["name"],
@@ -198,7 +204,7 @@ class OpenAICompatibleProvider:
             content = message.get("content")
             if not isinstance(content, str) or not content.strip():
                 raise ProviderError("provider_error")
-            return ProviderReply(text=content)
+            return ProviderReply(text=content, total_tokens=tokens)
         except (
             AttributeError,
             KeyError,

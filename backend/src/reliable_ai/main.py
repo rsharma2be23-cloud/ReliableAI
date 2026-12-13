@@ -2,6 +2,9 @@
 
 from contextlib import asynccontextmanager
 import logging
+import json
+import uuid
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -83,6 +86,26 @@ def create_app(
     app.include_router(auth_router)
     app.include_router(prediction_router)
     app.include_router(agent_router)
+
+    @app.middleware("http")
+    async def trace_request(request: Request, call_next):
+        request_id = uuid.uuid4().hex
+        started = time.perf_counter()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            response.headers["X-Request-ID"] = request_id
+            return response
+        finally:
+            route = request.scope.get("route")
+            event = {
+                "event": "http_request", "request_id": request_id,
+                "route": getattr(route, "path", "unmatched"), "status": status,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+                "agent": getattr(request.state, "agent_summary", None),
+            }
+            logging.getLogger("uvicorn.error").info(json.dumps(event))
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(

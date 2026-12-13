@@ -31,9 +31,14 @@ async def chat(
         logger.warning("Agent intent classification failed (%s)", type(error).__name__)
         raise HTTPException(status_code=503, detail="Agent service is unavailable") from None
 
-    return await agent_service.run(
+    result = await agent_service.run(
         text=body.text,
         customer_id=user.customer_id,
         idempotency_key=body.idempotency_key,
         intent=intent,
     )
+    request.state.agent_summary = result.model_dump(include={
+        "provider", "agent_steps", "tool_calls", "termination_reason",
+        "fallback_reason", "requires_fallback", "execution_trace",
+    })
+    return result
