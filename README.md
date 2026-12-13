@@ -12,7 +12,7 @@ ReliableAI is an engineering project for reliable AI-assisted customer support: 
 
 ## Prerequisites
 
-Python 3.11 or newer and Node.js 20 or newer with npm. The project was verified with Python 3.12.4.
+Use Python 3.12 and Node.js 22 with npm for the locked development setup. Docker users can skip those installations and follow [the Compose instructions](#run-the-complete-demo-with-docker-compose).
 
 ## Run the backend
 
@@ -20,7 +20,7 @@ Python 3.11 or newer and Node.js 20 or newer with npm. The project was verified 
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
+python -m pip install -c requirements.lock -e ".[dev]"
 uvicorn reliable_ai.main:app --reload --env-file ../.env
 ```
 
@@ -108,7 +108,7 @@ In a second terminal:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -212,7 +212,7 @@ The versioned benchmark is [`backend/src/reliable_ai/evaluation/benchmarks/agent
 From `backend/`, install the project and run:
 
 ```powershell
-python -m pip install -e ".[dev]"
+python -m pip install -c requirements.lock -e ".[dev]"
 reliable-ai-evaluate-agent
 ```
 
@@ -224,6 +224,32 @@ Reports contain task IDs, categories, tool names, statuses, and redacted trace a
 
 This benchmark uses controlled demo data, a deterministic rule-based fake provider, and fixed classifier-context fixtures. It supports reproducible trajectory regression checks, but does not represent production traffic or measure a live LLM or classifier quality.
 
+## Reliability checks and provider selection
+
+From `backend/` with the development environment activated, run the offline gates below.
+They write ignored JSON and Markdown reports under `reports/agent_evaluation/`.
+
+```powershell
+python -m pytest -q
+reliable-ai-evaluate-agent --check
+python -m reliable_ai.evaluation.reliability
+```
+
+The second command gates all 50 original tasks. The third runs 16 additional scripted policy checks, including injection, duplicate JSON keys, limits, data isolation and refund replay after provider failure. Both use temporary databases. Reported latency includes retries. Missing token counts mean usage was unavailable. See [the calibration diagnostic](docs/DATASET.md#confidence-diagnostic) for classifier behavior.
+
+The default provider stays fake even when a key is present. Live mode requires both `RELIABLEAI_LLM_PROVIDER=openai` and `OPENAI_API_KEY`. Only use an endpoint you trust with the key and message text. The CLI reads process environment variables directly. For an explicitly authorized live comparison, set those variables in the shell and run `reliable-ai-evaluate-agent --compare-live`. This can incur charges. It produces separate fake and live reports for the same 44 normal tasks, excluding injected failures and repeats. The classifier context is fixed. CI makes no live calls.
+
+Each provider attempt has a four-second timeout (`RELIABLEAI_PROVIDER_TIMEOUT_SECONDS`, 0.1–60) and up to two retries (`RELIABLEAI_PROVIDER_MAX_RETRIES`, 0–4) within the overall agent deadline. Chat returns `provider`, `fallback_reason` and the classifier flag `requires_fallback`. Use an explicit command such as “Please request a refund for ORD-DEMO-1001” for a simulated write. A question about eligibility cannot authorize a refund.
+
+## CI and troubleshooting
+
+The [CI workflow](.github/workflows/ci.yml) checks pushes to main and pull requests with read-only repository access. It runs Python lint, tests and evaluations, TypeScript checks, frontend tests and build, npm and Python audits, a redacted Git history scan, and a clean Compose smoke test. It has no deployment step.
+
+- Refresh the Python pins from the root with `uv pip compile backend/pyproject.toml --extra dev --universal --python-version 3.12 --output-file backend/requirements.lock`. Review version changes and run the gates. Use `npm ci`, `npm run check`, `npm test`, `npm run build` and `npm audit` inside `frontend/`.
+- If Compose rejects configuration, check the ignored signing secret and run `docker compose config --quiet`. Avoid printing the expanded configuration. For 401 responses sign in again. A missing provider key selects the fake provider with a missing-credentials indication.
+- If readiness fails, inspect `docker compose logs backend` and verify the pinned dataset download during build. Rebuild the model with the same locked environment as inference. Check free space on both the system drive and Docker disk before retrying failed builds.
+- With a running stack, use `Get-Content -Raw scripts/smoke.py | docker compose exec -T backend python -` from the project root. This checks both demo identities without creating a refund. Use the response `X-Request-ID` to find the corresponding backend event.
+
 ## Current status
 
-Phases 1–7 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, trajectory evaluation, and frontend integration. Phase 8 adds local demo authentication and token-derived identity. Phase 9 adds a local Docker Compose deployment using SQLite. PostgreSQL and cloud deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
+Phases 1–9 cover model serving, simulated tools, authenticated chat, evaluation and local Docker deployment. Phases 10–12 add bounded provider retries, policy evaluations, structured tracing and continuous integration. PostgreSQL and cloud deployment remain future work. This is a local engineering demo.

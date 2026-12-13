@@ -65,6 +65,16 @@ Run `reliable-ai-evaluate-agent` from `backend/`; reports are written under the 
 
 The data and provider are synthetic and deliberately deterministic. The scores establish repeatable regression checks, not expected production performance. The fake provider is rule-based, and the runner does not call a live LLM or score the classifier's predictions.
 
+## Provider execution and measurements
+
+The application selects the fake provider by default. The OpenAI-compatible adapter limits each attempt within one overall agent deadline. Network failures, timeouts, 408, 429 and selected 5xx responses can retry with exponential delays starting at 250 ms. A numeric Retry-After of up to five seconds can extend the delay. Longer or unsupported directives stop retries. Malformed completions and invalid tool arguments fail closed. A failed live exchange never triggers a second agent run. The last verified tool result remains available on provider failure.
+
+An order must occur in the request. The write tool also requires a matching explicit refund command. This conservative English grammar can reject paraphrases. The provider receives user text, which may contain identifiers, and only a reason code from the tool. The server supplies authenticated identity and the idempotency key. Reuse a key for retries of the same operation.
+
+FastAPI issues a fresh X-Request-ID and logs a JSON event with a route template, status, duration and bounded agent trace. Compose disables default access logs to avoid recording raw request targets. Provider latency includes backoff and excludes tool execution. Token totals cover only completions with valid usage metadata. The stable scores and per-task results exclude variable measurements. Error tasks count non-completed runs or database failures, including deliberate negative tests. Low classifier confidence is counted separately from execution fallback.
+
+The original benchmark can wrap an injected provider. The paired CLI selects normal cases for both providers. Scripted adversarial probes use fresh seeded databases and check actual write counts. Neither suite measures production traffic.
+
 ## Local Docker Compose deployment
 
 The root `compose.yaml` runs a non-root FastAPI backend and a static React frontend served by Nginx. Nginx proxies browser requests under `/api/`, plus `/health` and `/ready`, to the backend on the Compose-only service network. The browser uses same-origin requests and does not need a Docker service hostname in its build configuration.

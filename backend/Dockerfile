@@ -8,9 +8,9 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
 WORKDIR /build
 
 RUN python -m venv /opt/venv
-COPY backend/pyproject.toml ./pyproject.toml
+COPY backend/pyproject.toml backend/requirements.lock ./
 COPY backend/src ./src
-RUN pip install .
+RUN pip install -c requirements.lock .
 
 RUN mkdir -p /tmp/reliableai/data/raw /tmp/reliableai/data/processed /tmp/reliableai/models \
     && reliable-ai-download-data --output /tmp/reliableai/data/raw/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv \

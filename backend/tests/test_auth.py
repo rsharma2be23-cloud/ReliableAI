@@ -10,7 +10,7 @@ from reliable_ai.agent.config import AgentSettings
 from reliable_ai.agent.provider import FakeProvider, ProviderReply, ToolCall
 from reliable_ai.api.settings import ApiSettings
 from reliable_ai.auth.config import AuthSettings
-from reliable_ai.auth.passwords import hash_password, verify_password
+from reliable_ai.auth.passwords import verify_password
 from reliable_ai.auth.seed import DEMO_USERS, seed_demo_users
 from reliable_ai.database.connection import DemoDatabase
 from reliable_ai.database.seed import seed_demo_data
