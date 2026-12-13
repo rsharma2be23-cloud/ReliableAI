@@ -89,7 +89,7 @@ def test_valid_prediction_uses_model_probability_and_loads_once(tmp_path):
     assert readiness.status_code == 200
     assert readiness.json() == {"status": "ready", "ready": True}
     assert len(load_calls) == 1
-    assert model.received_texts == ["Where is my order?", "Where is my order?", "Track a shipment", "Track a shipment"]
+    assert model.received_texts == ["Where is my order?", "Track a shipment"]
 
 
 def test_threshold_and_model_paths_can_be_configured_from_environment(monkeypatch, tmp_path):

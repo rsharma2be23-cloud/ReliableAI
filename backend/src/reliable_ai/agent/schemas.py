@@ -32,6 +32,7 @@ class ExecutionTraceItem(BaseModel):
 
 
 class AgentChatResponse(BaseModel):
+    provider_retries: int = 0
     provider: str = "fake"
     fallback_reason: str | None = None
     requires_fallback: bool = False

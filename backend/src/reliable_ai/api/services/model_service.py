@@ -97,12 +97,14 @@ class ModelService:
         if model is None or self._model_version is None:
             raise ModelUnavailableError("Intent model is not loaded")
 
-        predicted_intent = str(model.predict([text])[0])
+        # The trained logistic and dummy classifiers both choose the largest probability.
         probabilities = model.predict_proba([text])[0]
         classes = [str(label) for label in model.classes_]
-        if len(probabilities) != len(classes) or predicted_intent not in classes:
+        if len(probabilities) != len(classes) or not all(0 <= p <= 1 for p in probabilities):
             raise ValueError("Model returned an inconsistent prediction")
-        confidence = float(probabilities[classes.index(predicted_intent)])
+        best = max(range(len(classes)), key=probabilities.__getitem__)
+        predicted_intent = classes[best]
+        confidence = float(probabilities[best])
         if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
             raise ValueError("Model returned an invalid confidence")
 

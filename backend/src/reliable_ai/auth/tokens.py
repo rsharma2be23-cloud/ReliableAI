@@ -44,8 +44,10 @@ def decode_access_token(token: str, settings: AuthSettings) -> tuple[str, str]:
         )
         username = claims.get("sub")
         customer_id = claims.get("customer_id")
-        if not isinstance(username, str) or not isinstance(customer_id, str):
+        if (not isinstance(username, str) or not isinstance(customer_id, str)
+                or type(claims["iat"]) is not int or type(claims["exp"]) is not int
+                or not 0 < claims["exp"] - claims["iat"] <= settings.token_expire_minutes * 60):
             raise InvalidAccessToken("Invalid token")
         return username, customer_id
-    except (InvalidTokenError, TypeError, ValueError) as error:
+    except (InvalidTokenError, TypeError, ValueError, OverflowError, RecursionError) as error:
         raise InvalidAccessToken("Invalid token") from error

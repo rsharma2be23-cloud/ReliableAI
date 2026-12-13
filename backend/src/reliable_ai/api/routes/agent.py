@@ -38,7 +38,7 @@ async def chat(
         intent=intent,
     )
     request.state.agent_summary = result.model_dump(include={
-        "provider", "agent_steps", "tool_calls", "termination_reason",
+        "provider", "provider_retries", "agent_steps", "tool_calls", "termination_reason",
         "fallback_reason", "requires_fallback", "execution_trace",
     })
     return result

@@ -12,7 +12,7 @@ class AuthSettings:
     token_expire_minutes: int = 30
 
     def __post_init__(self) -> None:
-        if len(self.signing_secret.encode("utf-8")) < 32:
+        if len(self.signing_secret.strip().encode("utf-8")) < 32:
             raise ValueError("RELIABLEAI_AUTH_SECRET must contain at least 32 bytes")
         if not 1 <= self.token_expire_minutes <= 1440:
             raise ValueError("RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES must be between 1 and 1440")

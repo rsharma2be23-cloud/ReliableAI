@@ -1,0 +1,124 @@
+"""Single-process demo controls. Aggregates never retain messages or identities."""
+
+import asyncio
+import time
+import math
+from collections import Counter, deque
+
+from fastapi import Depends
+from fastapi.responses import JSONResponse
+from reliable_ai.api.routes.auth import get_current_user
+
+
+class RequestGuard:
+    """Bound uploads before the JSON parser, including chunked requests."""
+
+    def __init__(self, app):
+        self.app = app
+        self.windows = {"login": deque(), "api": deque()}
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+        login = scope["path"].rstrip("/") == "/api/v1/auth/demo-login"
+        window = self.windows["login" if login else "api"]
+        now = time.monotonic()
+        while window and window[0] <= now - 60:
+            window.popleft()
+        if len(window) >= (12 if login else 600):
+            retry = str(max(1, math.ceil(window[0] + 60 - now)))
+            return await JSONResponse(
+                {"detail": "Too many requests"}, 429, headers={"Retry-After": retry}
+            )(scope, receive, send)
+        window.append(now)
+        if scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        data = bytearray()
+        try:
+            async with asyncio.timeout(5):
+                while True:
+                    event = await receive()
+                    if event["type"] == "http.disconnect":
+                        return
+                    chunk = event.get("body", b"")
+                    if len(data) + len(chunk) > 16384:
+                        return await JSONResponse({"detail": "Request too large"}, 413)(
+                            scope, receive, send
+                        )
+                    data.extend(chunk)
+                    if not event.get("more_body"):
+                        break
+        except TimeoutError:
+            return await JSONResponse({"detail": "Upload timed out"}, 408)(
+                scope, receive, send
+            )
+
+        async def replay():
+            if data:
+                body = bytes(data)
+                data.clear()
+                return {"type": "http.request", "body": body}
+            return await receive()
+
+        if not data:
+            return await JSONResponse({"detail": "Missing request body"}, 422)(
+                scope, receive, send
+            )
+        try:
+            await self.app(scope, replay, send)
+        except RecursionError:
+            return await JSONResponse({"detail": "Invalid nesting"}, 422)(
+                scope, receive, send
+            )
+
+
+class Metrics:
+    def __init__(self):
+        self.counts = Counter()
+        self.latency = deque(maxlen=1024)
+
+    def record(self, event, prediction):
+        c = self.counts
+        c["requests"] += 1
+        c["http_errors"] += event["status"] >= 400
+        c["auth_failures"] += event["status"] == 401
+        c["rate_limited"] += event["status"] == 429
+        self.latency.append(event["duration_ms"])
+        agent = event["agent"]
+        if agent:
+            prediction = agent["requires_fallback"]
+            c["agent_runs"] += 1
+            c["agent_steps"] += agent["agent_steps"]
+            c["tool_calls"] += agent["tool_calls"]
+            c["execution_fallbacks"] += bool(agent["fallback_reason"])
+            c["provider_fallbacks"] += agent["fallback_reason"] in {
+                "missing_credentials",
+                "provider_error",
+                "request_timeout",
+                "provider_rate_limited",
+            }
+            c["provider_retries"] += agent["provider_retries"]
+            for step in agent["execution_trace"]:
+                status = step["tool_result_status"]
+                c["tool_failures"] += status == "DATABASE_ERROR"
+                c["refunds_created"] += status == "REFUND_CREATED"
+                c["refund_replays"] += status == "IDEMPOTENT_REPLAY"
+                c["refund_duplicates"] += status == "ALREADY_REFUNDED"
+        if prediction is not None:
+            c["classifications"] += 1
+            c["classifier_fallbacks"] += prediction
+
+    async def snapshot(self, user=Depends(get_current_user)):
+        values = sorted(self.latency)
+        c = self.counts
+        return {
+            "counts": dict(c),
+            "http_error_rate": c["http_errors"] / max(c["requests"], 1),
+            "classifier_fallback_rate": c["classifier_fallbacks"]
+            / max(c["classifications"], 1),
+            "latency_ms": {
+                f"p{p}": values[math.ceil(p * len(values) / 100) - 1]
+                for p in (50, 95, 99)
+                if values
+            },
+        }

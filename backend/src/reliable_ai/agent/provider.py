@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextvars import ContextVar
 import re
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
@@ -10,6 +11,8 @@ from typing import Any, Protocol, Sequence
 import httpx
 
 from reliable_ai.agent.config import AgentSettings
+
+retry_count = ContextVar("provider_retries", default=0)
 
 
 class ProviderError(RuntimeError):
@@ -117,6 +120,8 @@ class OpenAICompatibleProvider:
     async def _retry(self, client, messages, tools):
         # Only retry the provider exchange, never the surrounding tool loop.
         for attempt in range(self.settings.max_retries + 1):
+            if attempt:
+                retry_count.set(retry_count.get() + 1)
             delay = 0.25 * 2**attempt
             try:
                 async with asyncio.timeout(self.settings.provider_timeout_seconds):

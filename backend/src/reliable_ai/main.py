@@ -21,6 +21,7 @@ from reliable_ai.api.routes.health import router as health_router
 from reliable_ai.api.routes.prediction import router as prediction_router
 from reliable_ai.api.services.model_service import ModelArtifactError, ModelService
 from reliable_ai.api.settings import ApiSettings
+from reliable_ai.api.operations import Metrics, RequestGuard
 from reliable_ai.auth.config import AuthSettings
 from reliable_ai.database.connection import DatabaseError, DemoDatabase, default_database_path
 
@@ -86,6 +87,9 @@ def create_app(
     app.include_router(auth_router)
     app.include_router(prediction_router)
     app.include_router(agent_router)
+    metrics = Metrics()
+    app.get("/api/v1/metrics", tags=["operations"])(metrics.snapshot)
+    app.add_middleware(RequestGuard)
 
     @app.middleware("http")
     async def trace_request(request: Request, call_next):
@@ -96,6 +100,11 @@ def create_app(
             response = await call_next(request)
             status = response.status_code
             response.headers["X-Request-ID"] = request_id
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            if request.url.path.startswith("/api/"):
+                response.headers["Cache-Control"] = "no-store"
             return response
         finally:
             route = request.scope.get("route")
@@ -105,6 +114,7 @@ def create_app(
                 "duration_ms": round((time.perf_counter() - started) * 1000, 3),
                 "agent": getattr(request.state, "agent_summary", None),
             }
+            metrics.record(event, getattr(request.state, "prediction_fallback", None))
             logging.getLogger("uvicorn.error").info(json.dumps(event))
 
     @app.exception_handler(RequestValidationError)

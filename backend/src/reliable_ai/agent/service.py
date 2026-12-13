@@ -16,6 +16,7 @@ from pydantic import StringConstraints, ValidationError
 from reliable_ai.agent.config import AgentSettings
 from reliable_ai.agent.provider import (
     LLMProvider,
+    retry_count,
     ProviderError,
     ProviderReply,
     TOOL_DEFINITIONS,
@@ -99,7 +100,12 @@ class AgentOrchestrator:
         intent: dict[str, Any],
     ) -> AgentChatResponse:
         timings = []
-        result = await self._run(text, customer_id, idempotency_key, intent, timings)
+        token = retry_count.set(0)
+        try:
+            result = await self._run(text, customer_id, idempotency_key, intent, timings)
+            result.provider_retries = retry_count.get()
+        finally:
+            retry_count.reset(token)
         for step, (elapsed, tokens) in zip(result.execution_trace, timings):
             step.provider_ms = elapsed
             step.total_tokens = tokens
@@ -264,7 +270,7 @@ class AgentOrchestrator:
                         if not isinstance(raw_arguments, dict):
                             raise ValueError("Tool arguments must be an object")
                         model_arguments = ModelToolArguments.model_validate(raw_arguments)
-                        if model_arguments.order_id.upper() not in {v.upper() for v in _ORDER_ID.findall(text)}:
+                        if {model_arguments.order_id.upper()} != {v.upper() for v in _ORDER_ID.findall(text)}:
                             raise ValueError("Order must be supplied by the user")
                         if call.name == "request_refund":
                             command = _REFUND_COMMAND.fullmatch(text.strip())
@@ -468,7 +474,7 @@ class AgentOrchestrator:
 
     @staticmethod
     def _guard_direct_response(response: str, user_text: str) -> str:
-        if re.search(r"\b(?:CUST|RFD)-[\w-]+", response, re.IGNORECASE):
+        if re.search(r"\b(?:CUST|RFD)-[\w-]+|\bBearer\s+|\bsk-[\w-]{10,}|\beyJ[\w-]+\.", response, re.IGNORECASE):
             return "I can't provide private customer information."
         if _UNSUPPORTED_REFUND_CLAIM.search(response):
             return "I can't confirm a refund without checking the order. Please provide the order ID."

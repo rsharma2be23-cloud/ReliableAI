@@ -22,7 +22,9 @@ def predict_intent(
         raise HTTPException(status_code=503, detail="Intent prediction model is unavailable")
 
     try:
-        return PredictionResponse(**service.predict(body.text))
+        result = PredictionResponse(**service.predict(body.text))
+        request.state.prediction_fallback = result.requires_fallback
+        return result
     except ModelUnavailableError:
         raise HTTPException(status_code=503, detail="Intent prediction model is unavailable") from None
     except Exception as error:
