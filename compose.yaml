@@ -1,0 +1,55 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      API_PORT: "8000"
+      RELIABLEAI_DATABASE_PATH: /var/lib/reliableai/reliable_ai_demo.sqlite3
+      RELIABLEAI_MODEL_PATH: /app/models/intent_classifier.joblib
+      RELIABLEAI_MODEL_METADATA_PATH: /app/models/metadata.json
+      RELIABLEAI_CONFIDENCE_THRESHOLD: ${RELIABLEAI_CONFIDENCE_THRESHOLD:-0.65}
+      RELIABLEAI_LLM_PROVIDER: ${RELIABLEAI_LLM_PROVIDER:-fake}
+      RELIABLEAI_LLM_MODEL: ${RELIABLEAI_LLM_MODEL:-gpt-4o-mini}
+      RELIABLEAI_LLM_BASE_URL: ${RELIABLEAI_LLM_BASE_URL:-https://api.openai.com/v1}
+      RELIABLEAI_AGENT_MAX_STEPS: ${RELIABLEAI_AGENT_MAX_STEPS:-4}
+      RELIABLEAI_AGENT_MAX_TOOL_CALLS: ${RELIABLEAI_AGENT_MAX_TOOL_CALLS:-2}
+      RELIABLEAI_AGENT_TIMEOUT_SECONDS: ${RELIABLEAI_AGENT_TIMEOUT_SECONDS:-10}
+      RELIABLEAI_AUTH_SECRET: ${RELIABLEAI_AUTH_SECRET:?Set RELIABLEAI_AUTH_SECRET in .env before starting Compose}
+      RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES: ${RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES:-30}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - reliableai-demo-data:/var/lib/reliableai
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"
+      interval: 20s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  reliableai-demo-data:
