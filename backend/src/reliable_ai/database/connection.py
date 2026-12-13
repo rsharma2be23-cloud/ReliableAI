@@ -58,6 +58,17 @@ def default_database_path() -> Path:
     return Path(configured_path) if configured_path else DEFAULT_DATABASE_PATH
 
 
+def configured_database(path: Path | None = None, *, timeout_seconds: float = 10):
+    """An explicit SQLite path always wins, including for offline evaluation."""
+    url = os.getenv("RELIABLEAI_DATABASE_URL", "").strip()
+    if path is None and url:
+        if not url.startswith("postgresql://"):
+            raise ValueError("Expected a PostgreSQL URL for RELIABLEAI_DATABASE_URL")
+        from reliable_ai.database.postgres import PostgresDatabase
+        return PostgresDatabase(url, timeout_seconds=timeout_seconds)
+    return DemoDatabase(path or default_database_path(), timeout_seconds=timeout_seconds)
+
+
 class DemoDatabase:
     """Opens a fresh SQLite connection per operation and manages transactions."""
 
@@ -90,7 +101,16 @@ class DemoDatabase:
             connection = sqlite3.connect(self.path, timeout=self.timeout_seconds)
             try:
                 connection.execute("PRAGMA foreign_keys = ON")
-                connection.executescript(SCHEMA_SQL)
+                connection.execute("BEGIN IMMEDIATE")
+                version = connection.execute("PRAGMA user_version").fetchone()[0]
+                if version > 1:
+                    raise DatabaseError("Unsupported database version")
+                if version == 0:
+                    # v1 also adopts the existing unversioned demo schema in place.
+                    for statement in SCHEMA_SQL.split(";"):
+                        if statement.strip():
+                            connection.execute(statement)
+                    connection.execute("PRAGMA user_version = 1")
                 connection.commit()
             finally:
                 connection.close()
@@ -116,6 +136,9 @@ class DemoDatabase:
         finally:
             connection.close()
 
+    def refund_transaction(self, order_id: str, key: str):
+        return self.transaction(immediate=True)
+
     def count_rows(self, table_name: str) -> int:
         """Return a table row count for local operations and tests."""
         allowed_tables = {"orders", "refunds"}
@@ -123,8 +146,8 @@ class DemoDatabase:
             raise ValueError("Unsupported table")
         try:
             with self.transaction() as connection:
-                row = connection.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()
-                return int(row[0])
+                row = connection.execute(f"SELECT COUNT(*) AS total FROM {table_name}").fetchone()
+                return int(row["total"])
         except DatabaseError:
             raise
 

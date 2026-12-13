@@ -7,7 +7,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from reliable_ai.database.connection import DemoDatabase, default_database_path
+from reliable_ai.database.connection import DemoDatabase, configured_database
 
 DEMO_ORDERS = (
     ("ORD-DEMO-1001", "CUST-DEMO-ALPHA", "delivered", 4999, "USD", "2026-11-20T12:00:00+00:00", 1),
@@ -73,9 +73,9 @@ def seed_demo_data(database: DemoDatabase) -> SeedSummary:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=default_database_path())
+    parser.add_argument("--database", type=Path)
     args = parser.parse_args()
-    summary = seed_demo_data(DemoDatabase(args.database))
+    summary = seed_demo_data(configured_database(args.database))
     print(json.dumps(asdict(summary), indent=2))
 
 

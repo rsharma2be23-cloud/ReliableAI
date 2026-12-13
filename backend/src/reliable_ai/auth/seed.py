@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from reliable_ai.auth.passwords import hash_password
-from reliable_ai.database.connection import DemoDatabase, default_database_path
+from reliable_ai.database.connection import DemoDatabase, configured_database
 
 DEMO_USERS = (
     ("demo-alpha", "CUST-DEMO-ALPHA", "AlphaDemo-2026!"),
@@ -37,9 +37,9 @@ def seed_demo_users(database: DemoDatabase) -> SeedSummary:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=default_database_path())
+    parser.add_argument("--database", type=Path)
     args = parser.parse_args()
-    print(json.dumps(asdict(seed_demo_users(DemoDatabase(args.database))), indent=2))
+    print(json.dumps(asdict(seed_demo_users(configured_database(args.database))), indent=2))
 
 
 if __name__ == "__main__":

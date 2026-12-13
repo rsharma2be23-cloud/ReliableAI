@@ -23,7 +23,7 @@ from reliable_ai.api.services.model_service import ModelArtifactError, ModelServ
 from reliable_ai.api.settings import ApiSettings
 from reliable_ai.api.operations import Metrics, RequestGuard
 from reliable_ai.auth.config import AuthSettings
-from reliable_ai.database.connection import DatabaseError, DemoDatabase, default_database_path
+from reliable_ai.database.connection import DatabaseError, DemoDatabase, configured_database
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +41,7 @@ def create_app(
     app_settings = settings or ApiSettings.from_environment()
     runtime_agent_settings = agent_settings or AgentSettings.from_environment()
     configured_auth_settings = auth_settings
-    runtime_database = database or DemoDatabase(
-        default_database_path(),
+    runtime_database = database or configured_database(
         timeout_seconds=min(runtime_agent_settings.request_timeout_seconds, 2.0),
     )
 

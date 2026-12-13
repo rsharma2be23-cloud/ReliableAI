@@ -121,7 +121,7 @@ def request_refund(
 ) -> RefundRequestResult:
     """Create one local simulated refund atomically and enforce idempotency."""
     try:
-        with database.transaction(immediate=True) as connection:
+        with database.refund_transaction(request.order_id, request.idempotency_key) as connection:
             existing_key = connection.execute(
                 "SELECT * FROM refunds WHERE idempotency_key = ?",
                 (request.idempotency_key,),

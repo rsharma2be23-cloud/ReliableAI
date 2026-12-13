@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from urllib.parse import urlsplit
 from dataclasses import dataclass
 
 
@@ -25,6 +26,11 @@ class AgentSettings:
             raise ValueError("RELIABLEAI_LLM_PROVIDER must be 'fake' or 'openai'")
         if not self.model.strip():
             raise ValueError("RELIABLEAI_LLM_MODEL cannot be empty")
+        if self.provider == "openai":
+            target = urlsplit(self.base_url)
+            if (target.scheme != "https" or not target.hostname or target.username is not None
+                    or target.query or target.fragment):
+                raise ValueError("Use a trusted HTTPS provider URL without credentials or query")
         if not 1 <= self.max_steps <= 12:
             raise ValueError("RELIABLEAI_AGENT_MAX_STEPS must be between 1 and 12")
         if not 0 <= self.max_tool_calls <= 8:

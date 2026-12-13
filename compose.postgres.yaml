@@ -1,0 +1,27 @@
+# Optional override. Use an independent project name and a random hex password.
+services:
+  backend:
+    build:
+      args:
+        WITH_POSTGRES: "true"
+    environment:
+      RELIABLEAI_DATABASE_URL: postgresql://demo:${RELIABLEAI_POSTGRES_PASSWORD:?Generate a private random hex password}@postgres:5432/reliableai
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_DB: reliableai
+      POSTGRES_PASSWORD: ${RELIABLEAI_POSTGRES_PASSWORD:?Set database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "demo", "-d", "reliableai"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+volumes:
+  postgres-data:

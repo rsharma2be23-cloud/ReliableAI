@@ -23,6 +23,9 @@ RUN mkdir -p /tmp/reliableai/data/raw /tmp/reliableai/data/processed /tmp/reliab
         --output-dir /tmp/reliableai/models \
         --seed 42
 
+ARG WITH_POSTGRES=false
+RUN if [ "$WITH_POSTGRES" = true ]; then pip install -c requirements.lock ".[postgres]"; fi
+
 FROM python:3.12-slim-bookworm AS runtime
 
 ENV PATH="/opt/venv/bin:$PATH" \

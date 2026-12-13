@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
 dev = ["pytest>=9.0.3,<10.0"]
 
 [tool.setuptools.packages.find]
