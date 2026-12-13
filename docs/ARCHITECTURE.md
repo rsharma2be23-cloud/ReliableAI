@@ -64,3 +64,13 @@ Metrics are fractions from 0 to 1. Task success requires the expected sequence, 
 Run `reliable-ai-evaluate-agent` from `backend/`; reports are written under the ignored root `reports/agent_evaluation/`. Each JSON/Markdown report records benchmark version, timestamp, task count, overall/category metrics, and redacted failure summaries. Add tasks using unique `RAT-NNN` IDs and existing schemas; use only fictional context and specify sequence, argument constraints, termination reason, and outcome. Extend the category/behavior enums and deterministic runner only for new scenario types.
 
 The data and provider are synthetic and deliberately deterministic. The scores establish repeatable regression checks, not expected production performance. The fake provider is rule-based, and the runner does not call a live LLM or score the classifier's predictions.
+
+## Local Docker Compose deployment
+
+The root `compose.yaml` runs a non-root FastAPI backend and a static React frontend served by Nginx. Nginx proxies browser requests under `/api/`, plus `/health` and `/ready`, to the backend on the Compose-only service network. The browser uses same-origin requests and does not need a Docker service hostname in its build configuration.
+
+The backend image build installs the project from `backend/pyproject.toml`, downloads the dataset from its pinned public revision, prepares it and trains the existing Phase 2 pipeline with seed 42. It copies the generated model and metadata into the runtime image; neither the dataset nor ignored host artifacts are part of the Docker build context. This work is done at image build time, not API startup. A clean first build requires access to the pinned dataset URL. The frontend uses `npm ci` and the committed npm lockfile before producing static assets.
+
+The backend entrypoint safely reruns the existing order and authentication seed routines against the SQLite path in the persistent `reliableai-demo-data` named volume. Compose waits for backend readiness (which includes successful model loading) before starting the frontend. Both service health checks use existing HTTP health/readiness behavior or the static frontend root. Configuration is supplied at runtime through Compose; `.env.example` is placeholders only, and `RELIABLEAI_AUTH_SECRET` must be set in the ignored local `.env` before Compose starts.
+
+This configuration is a local demo deployment, not a production topology. It has no TLS termination, production secret manager, database backup process, or real identity provider. `docker compose down` keeps demo database state; removing the named volume resets it.

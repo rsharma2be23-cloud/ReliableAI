@@ -122,6 +122,60 @@ The backend derives customer identity from the verified, expiring JWT and curren
 
 Copy `.env.example` to `.env` when local configuration is needed. It contains placeholders only; do not commit secrets.
 
+## Run the complete demo with Docker Compose
+
+Docker Desktop with the Compose plugin is required. The containers include Python and Node runtimes; the host does not need either language installed. The backend image build downloads the project's pinned public training CSV and creates the existing Phase 2 model with seed 42. This happens during the image build, not during API startup. The runtime image contains only the application and generated model, not the source dataset or local SQLite file. The dataset download means the first backend image build requires network access; later builds can reuse Docker's cached layers.
+
+From the repository root in PowerShell, create a local environment file and generate a private signing secret without requiring Python or Node on the host:
+
+```powershell
+if (Test-Path .env) { throw 'Keep the existing .env and configure only missing values.' }
+Copy-Item .env.example .env
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$bytes = New-Object byte[] 48
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+$envText = (Get-Content .env -Raw).Replace('RELIABLEAI_AUTH_SECRET=', "RELIABLEAI_AUTH_SECRET=$secret")
+[System.IO.File]::WriteAllText((Join-Path $PWD '.env'), $envText)
+```
+
+Then build and start the two services:
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/ready
+Invoke-WebRequest http://localhost:8080
+```
+
+Open `http://localhost:8080` for the frontend or `http://localhost:8000/docs` for the API documentation. The frontend calls relative `/api/...` URLs; its Nginx server proxies those requests to the backend over the private Compose network. The browser never needs to resolve the Docker-only hostname, and the JWT signing secret is only passed to the backend container at runtime.
+
+The backend image entrypoint runs the existing idempotent order and demo-user seed commands against the persistent named volume before starting FastAPI. The demo accounts remain `demo-alpha` / `AlphaDemo-2026!` and `demo-beta` / `BetaDemo-2026!`; these public credentials are for local demo use only. Sign in and use the same order examples described above. All refunds are simulated.
+
+Useful lifecycle and diagnostic commands:
+
+```powershell
+docker compose logs -f backend frontend
+docker compose stop
+docker compose down
+```
+
+`docker compose down` retains the project’s SQLite volume. For a fresh demo without deleting data, stop the original stack and start a separate Compose project with a new name. Both services bind to loopback only.
+
+```powershell
+docker compose down
+docker compose -p reliableai-fresh up --build -d --wait
+```
+
+Return to the original database with `docker compose -p reliableai-fresh down` followed by `docker compose up -d --wait`. The default fake provider works without a key. Optional OpenAI-compatible mode uses `RELIABLEAI_LLM_PROVIDER=openai` and `OPENAI_API_KEY` in the untracked `.env`. Use fictional data only.
+
+The Docker setup is for local development and demonstration. It does not provide production TLS, secret management, identity-provider integration, backups, monitoring, or hardened production container policies. The Docker images are local artifacts and are not committed.
+
+Tests and trajectory evaluation remain local development commands: use the backend virtual environment and `pytest`, `reliable-ai-evaluate-agent`, and in `frontend/`, `npm ci`, `npm test`, and `npm run build`. The Compose runtime does not include test-only dependencies or the benchmark reports.
+
 ## Agent chat
 
 Before using the fake provider with order tools, seed the local demo database from `backend/`:
@@ -172,4 +226,4 @@ This benchmark uses controlled demo data, a deterministic rule-based fake provid
 
 ## Current status
 
-Phases 1–7 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, trajectory evaluation, and frontend integration. Phase 8 adds local demo authentication and token-derived identity. PostgreSQL and deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
+Phases 1–7 establish the foundation, model baseline/API, local order tools, bounded agent orchestration, trajectory evaluation, and frontend integration. Phase 8 adds local demo authentication and token-derived identity. Phase 9 adds a local Docker Compose deployment using SQLite. PostgreSQL and cloud deployment remain future work. The baseline's measured results and limitations are in [docs/DATASET.md](docs/DATASET.md). This project is not production-ready.
