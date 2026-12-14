@@ -1,5 +1,59 @@
 # Architecture
 
+```mermaid
+flowchart LR
+  UI[React support desk] --> P[Nginx or Vite proxy]
+  P --> A[FastAPI request limits]
+  A --> J[JWT and profile verification]
+  J --> I[Intent pipeline]
+  I --> O[Bounded orchestrator]
+  O <--> F[Fake or opt-in HTTPS provider]
+  O --> G[Strict schema and action policy]
+  G --> T[Three ownership-checked tools]
+  J --> DB[(SQLite or PostgreSQL)]
+  T --> DB
+  T --> R[Grounded result and redacted trace]
+  R --> UI
+  A --> M[Process counters and timings]
+  R --> M
+  M --> V[Authenticated metrics view]
+  E[Offline trajectory runner] --> O
+```
+
+## What happens during a refund
+
+```mermaid
+sequenceDiagram
+  participant U as Demo user
+  participant A as API
+  participant P as Provider
+  participant T as Tool
+  participant D as Store
+  U->>A: Message, bearer token, request key
+  A->>D: Resolve signed subject and customer
+  D-->>A: Verified profile or deny
+  A->>P: Request and permitted tool definitions
+  P-->>A: Proposed action and order
+  A->>A: Check command, arguments, limits and repetition
+  A->>T: Bind trusted identity and request key
+  T->>D: Serialize checks and write in one transaction
+  alt Same key and same operation
+    D-->>T: Replay original simulation
+  else Missing, denied, ineligible or duplicate
+    D-->>T: No new record
+  else Eligible
+    D-->>T: Commit one simulation
+  end
+  T-->>A: Typed outcome
+  A-->>U: Grounded answer and safe step trace
+```
+
+Each request supplies its own text. Prior turns are browser history, not server memory. The classifier suggests an intent but never grants write access. A low-confidence label can coexist with an authorized deterministic lookup. No matching order and wrong owner have the same public outcome. See [the ML pipeline and split controls](GENERALIZATION.md).
+
+Database calls run in worker threads. The agent deadline covers waiting for a tool, but cancellation cannot roll back work already running in a thread. A timed-out simulation reports uncertainty. Check status and reuse the original idempotency key on retry. The browser creates a new operation key for each send, so a manual repeat is instead protected by uniqueness on the order.
+
+The authenticated reliability panel reads aggregate `GET /api/v1/metrics` on demand. It displays a separate versioned offline scorecard. Rates and latency reset with the process. Redacted request events carry server-generated correlation IDs. See [threat boundaries and measurement methods](MEASUREMENTS.md).
+
 ## Repository layout
 
 - `backend/pyproject.toml` defines the installable Python project, runtime dependencies, development dependencies, and pytest settings.
@@ -9,7 +63,7 @@
 - `backend/src/reliable_ai/api/services/model_service.py` validates and loads the saved model plus metadata once at startup and serves predictions.
 - `backend/src/reliable_ai/api/schemas/` defines request and response contracts.
 - `backend/src/reliable_ai/ml/` contains dataset preparation and baseline training.
-- `backend/src/reliable_ai/database/` manages SQLite schema, connections, transactions, and fictional demo seeding.
+- `backend/src/reliable_ai/database/` manages the default SQLite store, optional PostgreSQL adapter, version checks, snapshot utility and fictional seeding.
 - `backend/src/reliable_ai/tools/` validates inputs and implements ownership-checked order lookup, refund eligibility, and simulated refund requests. These functions do not depend on HTTP routes or an LLM.
 - `backend/src/reliable_ai/agent/` defines the provider interface, deterministic fake provider, OpenAI-compatible provider, strict agent contracts, and bounded orchestration. `backend/src/reliable_ai/api/routes/agent.py` exposes the chat route.
 - `backend/src/reliable_ai/evaluation/` validates the versioned trajectory benchmark, runs each task with an isolated local database and deterministic provider, normalizes trajectories, computes metrics, and writes local reports.
@@ -21,7 +75,7 @@
 
 `GET /health` returns HTTP 200 with `{"status":"ok"}`. It only indicates that the process answered the request.
 
-`GET /ready` returns HTTP 200 with `{"status":"ready","ready":true}` only after the model and its metadata load successfully. If they are missing or incompatible, it returns HTTP 503 with `{"status":"not_ready","ready":false}`. `/health` remains process health and does not depend on model readiness.
+`GET /ready` requires a loaded model and readable orders table. It returns HTTP 503 with `{"status":"not_ready","ready":false}` when either dependency is unavailable. `/health` only checks process availability.
 
 `POST /api/v1/predict` validates message length and whitespace, invokes the loaded scikit-learn Pipeline, and returns the predicted intent with its probability and fallback flag. See `docs/API.md` for the request and response contract.
 
@@ -29,7 +83,9 @@
 
 The API does not train models. It loads local ignored model artifacts using paths from the environment or repository `models/` defaults. Requests with confidence below the configured threshold retain the model's prediction and set `requires_fallback` to true; a later component may decide how to handle that signal.
 
-## SQLite support tools
+## Storage and tool transactions
+
+SQLite begins writes with BEGIN IMMEDIATE. PostgreSQL locks the order and idempotency key in distinct advisory namespaces at READ COMMITTED isolation. Unrelated orders can proceed independently. Both engines use version 1 of the shared schema. Foreign keys and uniqueness enforce invariants even if a competing transaction wins. PostgreSQL is an opt-in Compose override with a separate volume and no database host port. See [the private deployment runbook](DEPLOYMENT.md).
 
 `DemoDatabase` uses SQLite's standard library, a connection per operation, foreign-key enforcement, parameterized statements, and explicit transactions. The schema stores orders, simulated refunds, and demo-user records with a unique username/customer mapping and password hash. Refund rows have a unique order and idempotency key, and reference an order/customer pair together. Seed data uses fictional IDs and can be applied repeatedly without duplication. The default database path is the repository's ignored `data/reliable_ai_demo.sqlite3`; `RELIABLEAI_DATABASE_PATH` overrides it.
 

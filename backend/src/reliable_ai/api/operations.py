@@ -91,7 +91,12 @@ class Metrics:
             c["agent_steps"] += agent["agent_steps"]
             c["tool_calls"] += agent["tool_calls"]
             c["execution_fallbacks"] += bool(agent["fallback_reason"])
-            c["provider_fallbacks"] += agent["fallback_reason"] in {
+            tool_timeout = any(
+                step["tool_name"] and step["tool_result_status"] == "request_timeout"
+                for step in agent["execution_trace"]
+            )
+            c["tool_timeouts"] += tool_timeout
+            c["provider_fallbacks"] += not tool_timeout and agent["fallback_reason"] in {
                 "missing_credentials",
                 "provider_error",
                 "request_timeout",

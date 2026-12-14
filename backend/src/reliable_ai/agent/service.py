@@ -134,6 +134,7 @@ class AgentOrchestrator:
             {"role": "user", "content": text},
         ]
         current_step_started: float | None = None
+        pending_tool: str | None = None
 
         try:
             async with asyncio.timeout(self.settings.request_timeout_seconds):
@@ -346,14 +347,17 @@ class AgentOrchestrator:
                         )
 
                     seen_calls.add(signature)
+                    pending_tool = call.name
+                    tool_calls += 1
                     try:
-                        tool_result = self._execute(call.name, validated)
+                        # Synchronous database waits must not stall the event loop or deadline.
+                        tool_result = await asyncio.to_thread(self._execute, call.name, validated)
                     except Exception as error:
                         logger.warning("Agent tool failed (%s)", type(error).__name__)
                         tool_result = self._safe_tool_failure(call.name)
                     last_tool_name = call.name
                     last_tool_result = tool_result
-                    tool_calls += 1
+                    pending_tool = None
                     trace.append(
                         self._trace(
                             step,
@@ -391,7 +395,7 @@ class AgentOrchestrator:
             trace.append(
                 ExecutionTraceItem(
                     step_number=len(trace) + 1,
-                    tool_name=None,
+                    tool_name=pending_tool,
                     tool_result_status="request_timeout",
                     duration_ms=round(
                         (time.perf_counter() - current_step_started) * 1000, 3
@@ -401,15 +405,13 @@ class AgentOrchestrator:
                     termination_reason="request_timeout",
                 )
             )
-            return self._response(
-                intent,
-                self._grounded_message(last_tool_name, last_tool_result)
-                if last_tool_result is not None
-                else "This request took too long to complete. Please try again.",
-                trace,
-                tool_calls,
-                "request_timeout",
-            )
+            message = "This request took too long to complete. Please try again."
+            if pending_tool == "request_refund":
+                # Cancellation cannot undo a transaction already running in a worker.
+                message = "The simulated refund outcome is unknown. Check eligibility before retrying."
+            elif last_tool_result is not None:
+                message = self._grounded_message(last_tool_name, last_tool_result)
+            return self._response(intent, message, trace, tool_calls, "request_timeout")
 
         if trace:
             trace[-1] = trace[-1].model_copy(update={"termination_reason": "max_steps"})

@@ -17,7 +17,7 @@ def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> AuthenticatedUser:
-    """Verify bearer-token signature/expiry and resolve its identity from SQLite."""
+    """Verify the bearer token and resolve its identity from the configured store."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise _unauthorized()
 

@@ -1,10 +1,34 @@
 # ReliableAI
 
-ReliableAI is an engineering project for reliable AI-assisted customer support: intent classification, controlled support tools, and measurable reliability. Phases 1–5 established the monorepo, model baseline/API, local SQLite tools, and bounded agent orchestration. Phase 6 adds a deterministic trajectory-evaluation framework. This remains a research/demo project, not a production system.
+[![ReliableAI CI](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml)
+
+**Can a support agent safely act on a request when its classifier is wrong?** ReliableAI makes that question testable. Inspect the predicted intent and actual tool call, then repeat a simulated refund or try to access another customer’s order.
+
+[Run with Docker](#run-the-complete-demo-with-docker-compose) · [Architecture](docs/ARCHITECTURE.md) · [ML comparison](docs/GENERALIZATION.md) · [Threat model and performance](docs/MEASUREMENTS.md) · [Deployment](docs/DEPLOYMENT.md) · [Case study and interview notes](docs/CASE_STUDY.md)
+
+## Three-minute walkthrough
+
+1. Follow the Compose setup below. Open [the local support desk](http://127.0.0.1:8080) and sign in with the fictional account `demo-alpha` and demo password `AlphaDemo-2026!`.
+2. Select **Track an order**. Compare classifier confidence with the ownership-checked result in **Agent activity**. Open **View reliability** for server counters and separately labeled offline results.
+3. Ask `Is ORD-DEMO-1001 eligible for a refund?` then `Please request a refund for ORD-DEMO-1001` twice. On fresh data the first command creates a simulation and the second cannot create another. Existing volumes may already contain a refund. No money moves.
+4. Sign out. Sign in as `demo-beta` with `BetaDemo-2026!` and ask `Track ORD-DEMO-1001`. The same order should now appear unavailable. Use fictional data only.
+
+[Download actual desktop, mobile, sign-in and metrics screenshots](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351050700/artifacts/16790467511). Actions downloads require GitHub sign-in and expire after 14 days. For fresh captures open a successful [main run](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml) and select **demo-screenshots**, or generate them locally below. Generated files stay outside Git.
+
+## Evidence and limits
+
+| Question | Observation | Scope |
+|---|---|---|
+| Does the agent follow the expected path? | 50/50 trajectories and 16/16 scripted checks | Deterministic providers, fixed classifier context |
+| How robust is intent classification? | 3,610/3,642 synthetic holdout vs 8/24 and 26/54 manual cases | Serving model before abstention |
+| Can simultaneous requests create duplicate refunds? | One creation and seven same-key replays in an eight-writer test | SQLite and PostgreSQL 16 |
+| How well does a live LLM behave? | Not evaluated | Explicit opt-in and budget required |
+
+The [Phase 15 hosted run](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351050700) passed 103 backend tests, 18 frontend tests and six Chromium journeys with axe checks. Later changes add model-comparison and delayed-write tests. The final local suite passed 106 backend tests. See the CI badge for current results. This sandbox uses publicly documented demo accounts and must stay private to the host.
 
 ## Architecture
 
-- `backend/`: installable Python package using FastAPI and Pydantic. The ML package prepares and serves the intent baseline; the database and tools packages provide local SQLite order lookup, refund eligibility, and simulated refunds.
+- `backend/` contains FastAPI, Pydantic, scikit-learn, authentication and three typed tools. SQLite is the default. Optional PostgreSQL uses the same authorization and transaction contracts.
 - `backend/src/reliable_ai/agent/`: provider boundary and bounded orchestration that can call only the three existing support tools.
 - `backend/src/reliable_ai/evaluation/`: versioned synthetic benchmark, trajectory normalization, metrics, and offline report runner.
 - `frontend/`: React + TypeScript + Vite customer-support demo with a centralized agent API client, chat, safe run summary, and redacted tool trace.
@@ -16,19 +40,23 @@ Use Python 3.12 and Node.js 22 with npm for the locked development setup. Docker
 
 ## Run the backend
 
+On this Windows workspace first run `. .\scripts\dev-storage.ps1` from the root in each new PowerShell terminal. It sets E: temporary and cache paths in that process only. Other hosts can use their own storage paths. Create the ignored root .env using the secret-generation block under Docker Compose if needed. Install dependencies and prepare the model as described below before starting Uvicorn.
+
 ```powershell
 cd backend
-python -m venv .venv
+if (-not (Test-Path .venv)) { python -m venv .venv }
 .\.venv\Scripts\Activate.ps1
 python -m pip install -c requirements.lock -e ".[dev]"
-uvicorn reliable_ai.main:app --reload --env-file ../.env
+python -m reliable_ai.database.seed
+python -m reliable_ai.auth.seed
+uvicorn reliable_ai.main:app --no-access-log --reload --env-file ../.env
 ```
 
-Before starting the API, ensure the Phase 2 model and metadata exist under `models/`. If needed, run `reliable-ai-download-data`, `reliable-ai-prepare-data --seed 42`, and `reliable-ai-train --seed 42` from `backend/`. The API loads and validates the saved model once during startup; it does not train during startup. Copy `.env.example` to the untracked `.env` and set `RELIABLEAI_MODEL_PATH`, `RELIABLEAI_MODEL_METADATA_PATH`, or `RELIABLEAI_CONFIDENCE_THRESHOLD` to override defaults. Uvicorn reads these settings using the `--env-file ../.env` option. The default confidence threshold is `0.65`.
+Before starting the API, ensure the Phase 2 model and metadata exist under `models/`. If needed, run `reliable-ai-download-data`, `reliable-ai-prepare-data --seed 42`, and `reliable-ai-train --seed 42` from `backend/`. The API loads and validates the saved model once during startup; it does not train during startup. In the ignored `.env`, set `RELIABLEAI_MODEL_PATH`, `RELIABLEAI_MODEL_METADATA_PATH`, or `RELIABLEAI_CONFIDENCE_THRESHOLD` to override defaults. Uvicorn reads these settings using the `--env-file ../.env` option. The default confidence threshold is `0.65`.
 
-Authentication requires a private signing secret. Generate one locally with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and put the output in `RELIABLEAI_AUTH_SECRET` in the untracked root `.env`. Do not publish it. `RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES` defaults to 30 (allowed range: 1–1440). The application refuses to start with a missing or shorter-than-32-byte secret.
+Keep the signing key private. `RELIABLEAI_AUTH_TOKEN_EXPIRE_MINUTES` defaults to 30 (range 1–1440). Startup rejects missing signing material or fewer than 32 bytes after trimming whitespace.
 
-The API listens at `http://127.0.0.1:8000`. `GET /health` reports process health. `GET /ready` returns 200 only after the model loads; it returns 503 with `{"status":"not_ready","ready":false}` when the model or metadata is missing or incompatible. Interactive API docs are at `/docs`.
+[API docs](http://127.0.0.1:8000/docs) are available on the backend. `GET /health` checks the process. `GET /ready` needs a validated model and readable order store, otherwise it returns 503.
 
 ## Local order and refund tools
 
@@ -116,7 +144,11 @@ Vite prints the local development URL. By default its development proxy forwards
 
 Sign in with one of the demo accounts above. The frontend stores the access token in `sessionStorage` for the current browser tab, verifies the saved profile on reload, and sends the token in the `Authorization: Bearer` header. Logout clears the tab's token. Browser storage is accessible to JavaScript running on the page, so this is a local demo convenience rather than a production token-storage design. Example prompts cover order lookup, refund eligibility, and simulated refunds. Sign in as Alpha to look up or request a simulated refund for `ORD-DEMO-1001`; sign in as Beta and try the same order to see the backend deny access. All refunds are local simulated records; no real payment is made.
 
-The backend derives customer identity from the verified, expiring JWT and current seeded user record. The agent request schema has no `customer_id` field; an extra client-supplied identity is rejected, and tool arguments containing identity are rejected by the existing strict schema. `/api/v1/auth/me` returns only the safe profile for the bearer token. This demo does not include registration, account recovery, rate limiting, revocation lists, or real customer authentication. Do not connect it to real customer or payment data.
+The backend derives customer identity from the verified, expiring JWT and current seeded user record. The agent request schema has no `customer_id` field; an extra client-supplied identity is rejected, and tool arguments containing identity are rejected by the existing strict schema. `/api/v1/auth/me` returns only the safe profile for the bearer token. This demo does not include registration, account recovery, revocation lists, or real customer authentication. Do not connect it to real customer or payment data.
+
+## Browser and accessibility checks
+
+Install both projects and the local model first. From `frontend/` run `npx playwright install --only-shell chromium` if the supported browser is missing, then `npm run e2e`. Windows uses installed Edge when available. Local tests start Vite on 15178 and an isolated API on 18743 with temporary seeded storage, a temporary signing key and offline fallback. Hosted tests target a fresh PostgreSQL Compose stack. Screenshots go to ignored `frontend/test-results/`. Axe checks login, conversation, metrics, duplicate handling and narrow layouts. Manual assistive-technology testing remains necessary.
 
 ## Configuration
 
@@ -241,15 +273,45 @@ The default provider stays fake even when a key is present. Live mode requires b
 
 Each provider attempt has a four-second timeout (`RELIABLEAI_PROVIDER_TIMEOUT_SECONDS`, 0.1–60) and up to two retries (`RELIABLEAI_PROVIDER_MAX_RETRIES`, 0–4) within the overall agent deadline. Chat returns `provider`, `fallback_reason` and the classifier flag `requires_fallback`. Use an explicit command such as “Please request a refund for ORD-DEMO-1001” for a simulated write. A question about eligibility cannot authorize a refund.
 
+### Optional paid comparison
+
+Only after approval of the provider, input policy and spending limit, enforce a budget on a dedicated provider project. In a fresh PowerShell terminal with the backend environment active, have a secret manager inject `OPENAI_API_KEY` into that process. Never add it to a frontend variable. From `backend/` run
+
+```powershell
+if (-not $env:OPENAI_API_KEY) { throw "No provider key in this process" }
+$env:RELIABLEAI_LLM_PROVIDER = 'openai'
+$env:RELIABLEAI_LLM_BASE_URL = 'https://api.openai.com/v1'
+$env:RELIABLEAI_LLM_MODEL = 'gpt-4o-mini'
+$env:RELIABLEAI_PROVIDER_MAX_RETRIES = '0'
+reliable-ai-evaluate-agent --compare-live --output-dir "../reports/agent_evaluation/paired-$([guid]::NewGuid())"
+```
+
+Confirm the selected model is approved and available first. Compare the paired reports, including errors, tool arguments, latency and token availability. Close that terminal afterward. The standard workflow has no live credentials or paid calls.
+
+### Optional paid comparison
+
+Only after approval of the provider, input policy and spending limit, enforce a budget on a dedicated provider project. In a fresh PowerShell terminal with the backend environment active, have a secret manager inject `OPENAI_API_KEY` into that process. Never add it to a frontend variable. From `backend/` run
+
+```powershell
+if (-not $env:OPENAI_API_KEY) { throw "No provider key in this process" }
+$env:RELIABLEAI_LLM_PROVIDER = 'openai'
+$env:RELIABLEAI_LLM_BASE_URL = 'https://api.openai.com/v1'
+$env:RELIABLEAI_LLM_MODEL = 'gpt-4o-mini'
+$env:RELIABLEAI_PROVIDER_MAX_RETRIES = '0'
+reliable-ai-evaluate-agent --compare-live --output-dir "../reports/agent_evaluation/paired-$([guid]::NewGuid())"
+```
+
+Confirm the selected model is approved and available first. Compare the paired reports, including errors, tool arguments, latency and token availability. Close that terminal afterward. The standard workflow has no live credentials or paid calls.
+
 ## CI and troubleshooting
 
 The [CI workflow](.github/workflows/ci.yml) checks pushes to main and pull requests with read-only repository access. It runs Python lint, tests and evaluations, TypeScript checks, frontend tests and build, npm and Python audits, a redacted Git history scan, and a clean Compose smoke test. It has no deployment step.
 
-- Refresh the Python pins from the root with `uv pip compile backend/pyproject.toml --extra dev --universal --python-version 3.12 --output-file backend/requirements.lock`. Review version changes and run the gates. Use `npm ci`, `npm run check`, `npm test`, `npm run build` and `npm audit` inside `frontend/`.
+- Refresh the Python pins from the root with `uv pip compile backend/pyproject.toml --extra dev --extra postgres --universal --python-version 3.12 --output-file backend/requirements.lock`. Review version changes and run the gates. Use `npm ci`, `npm run check`, `npm test`, `npm run build` and `npm audit` inside `frontend/`.
 - If Compose rejects configuration, check the ignored signing secret and run `docker compose config --quiet`. Avoid printing the expanded configuration. For 401 responses sign in again. A missing provider key selects the fake provider with a missing-credentials indication.
 - If readiness fails, inspect `docker compose logs backend` and verify the pinned dataset download during build. Rebuild the model with the same locked environment as inference. Check free space on both the system drive and Docker disk before retrying failed builds.
 - With a running stack, use `Get-Content -Raw scripts/smoke.py | docker compose exec -T backend python -` from the project root. This checks both demo identities without creating a refund. Use the response `X-Request-ID` to find the corresponding backend event.
 
 ## Current status
 
-Phases 1–9 cover model serving, simulated tools, authenticated chat, evaluation and local Docker deployment. Phases 10–12 add bounded provider retries, policy evaluations, structured tracing and continuous integration. PostgreSQL and cloud deployment remain future work. This is a local engineering demo.
+See [Deployment](docs/DEPLOYMENT.md) for PostgreSQL, backups and restart procedures. For 429 wait for the Retry-After window. For 503 check the model paths and database connectivity. CLI seed commands read process variables directly, so export any custom database settings there too. No public deployment is configured.

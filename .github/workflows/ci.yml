@@ -95,10 +95,12 @@ jobs:
           docker compose ps
           docker compose exec -T backend python - < scripts/smoke.py
           docker compose images
+          docker compose exec -T -e RELIABLEAI_DISPOSABLE_CI=yes backend python - REFUND_CREATED < scripts/ci_sqlite.py
           docker compose stop backend
           docker compose logs backend | grep -F "Application shutdown complete"
           docker compose up --wait --wait-timeout 150
           docker compose exec -T backend python - < scripts/smoke.py
+          docker compose exec -T -e RELIABLEAI_DISPOSABLE_CI=yes backend python - IDEMPOTENT_REPLAY < scripts/ci_sqlite.py
           docker compose stop
           export RELIABLEAI_POSTGRES_PASSWORD
           RELIABLEAI_POSTGRES_PASSWORD="$(openssl rand -hex 32)"
@@ -121,6 +123,27 @@ jobs:
           npm ci
           npx playwright install --with-deps --only-shell chromium
           npm run e2e
+      - name: Reopen and restore the disposable PostgreSQL store
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The running CI service already owns its environment. No DSN is printed.
+          db=$(docker ps -q --filter label=com.docker.compose.service=postgres)
+          test -n "$db"
+          docker restart "$db"
+          for attempt in {1..30}; do
+            docker exec "$db" pg_isready -U demo -d reliableai && break
+            sleep 1
+          done
+          docker exec "$db" createdb -U demo restore_check
+          docker exec "$db" pg_dump -U demo -Fc reliableai |
+            docker exec -i "$db" pg_restore -U demo --exit-on-error --no-owner -d restore_check
+          for store in reliableai restore_check; do
+            counts=$(docker exec "$db" psql -U demo -d "$store" -Atc \
+              'SELECT (SELECT count(*) FROM orders), (SELECT count(*) FROM demo_users), (SELECT count(*) FROM refunds), (SELECT max(version) FROM reliableai_migrations)')
+            test "$counts" = "5|2|2|1"
+          done
+          echo "PostgreSQL restart and restore counts verified"
       - uses: actions/upload-artifact@v4
         with:
           name: demo-screenshots

@@ -311,6 +311,38 @@ def test_tool_runtime_failure_is_sanitized_and_not_reported_as_success(tmp_path,
     assert "private SQL" not in response.text
 
 
+def test_delayed_refund_reports_unknown_outcome_and_replays_safely(tmp_path, monkeypatch):
+    from threading import Event
+    from reliable_ai.agent import service
+
+    release, completed = Event(), Event()
+    original = service.request_refund
+
+    def delayed(request, database):
+        release.wait(timeout=3)
+        result = original(request, database)
+        completed.set()
+        return result
+
+    monkeypatch.setattr(service, "request_refund", delayed)
+    client, _, db = make_client(tmp_path, settings=AgentSettings(request_timeout_seconds=0.25))
+    text = "Request a refund for ORD-DEMO-1001"
+    with client:
+        try:
+            response = call(client, text, idempotency_key="slow-demo").json()
+            assert response["termination_reason"] == "request_timeout"
+            assert response["execution_trace"][-1]["tool_name"] == "request_refund"
+            assert response["tool_calls"] == 1 and "unknown" in response["assistant_message"]
+            assert not completed.is_set()
+            assert client.get("/health").status_code == 200
+        finally:
+            release.set()
+        assert completed.wait(timeout=3)
+        retry = call(client, text, idempotency_key="slow-demo").json()
+        assert retry["execution_trace"][0]["tool_result_status"] == "IDEMPOTENT_REPLAY"
+        assert db.count_rows("refunds") == 2
+
+
 def test_request_timeout_returns_safe_termination(tmp_path):
     async def slow_provider(_messages, _tools, *, timeout_seconds):
         del timeout_seconds
