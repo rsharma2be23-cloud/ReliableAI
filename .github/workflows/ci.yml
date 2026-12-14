@@ -40,6 +40,7 @@ jobs:
           RELIABLEAI_TEST_POSTGRES_URL: postgresql://postgres:${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/reliableai_ci
       - run: reliable-ai-evaluate-agent --check --output-dir "$RUNNER_TEMP/baseline"
       - run: python -m reliable_ai.evaluation.reliability --output-dir "$RUNNER_TEMP/policy"
+      - run: python -m reliable_ai.evaluation.advanced "$RUNNER_TEMP/advanced.json"
 
   frontend:
     runs-on: ubuntu-latest
