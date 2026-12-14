@@ -6,6 +6,10 @@
 
 [Run with Docker](#run-the-complete-demo-with-docker-compose) · [Architecture](docs/ARCHITECTURE.md) · [ML comparison](docs/GENERALIZATION.md) · [Threat model and performance](docs/MEASUREMENTS.md) · [Deployment](docs/DEPLOYMENT.md) · [Case study and interview notes](docs/CASE_STUDY.md)
 
+![A low-confidence classification alongside the successful order lookup and redacted agent trace](docs/screenshots/order-trace.png)
+
+The model guessed a refund-related intent at 52% confidence. The order lookup still checked ownership and returned a verified delivery status. [Follow the recruiter demo, see mobile and metrics screenshots, or read the 90-second presentation](docs/DEMO.md).
+
 ## Three-minute walkthrough
 
 1. Follow the Compose setup below. Open [the local support desk](http://127.0.0.1:8080) and sign in with the fictional account `demo-alpha` and demo password `AlphaDemo-2026!`.
@@ -13,7 +17,7 @@
 3. Ask `Is ORD-DEMO-1001 eligible for a refund?` then `Please request a refund for ORD-DEMO-1001` twice. On fresh data the first command creates a simulation and the second cannot create another. Existing volumes may already contain a refund. No money moves.
 4. Sign out. Sign in as `demo-beta` with `BetaDemo-2026!` and ask `Track ORD-DEMO-1001`. The same order should now appear unavailable. Use fictional data only.
 
-[Download actual desktop, mobile, sign-in and metrics screenshots](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351050700/artifacts/16790467511). Actions downloads require GitHub sign-in and expire after 14 days. For fresh captures open a successful [main run](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml) and select **demo-screenshots**, or generate them locally below. Generated files stay outside Git.
+The [demo guide](docs/DEMO.md) includes selected screenshots from the local Docker build using fictional data. For a full set, select **demo-screenshots** on a recent successful [main run](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml) or run the browser checks below. Raw test outputs stay outside Git.
 
 ## Evidence and limits
 
