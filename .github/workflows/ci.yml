@@ -103,6 +103,27 @@ jobs:
           export RELIABLEAI_POSTGRES_PASSWORD
           RELIABLEAI_POSTGRES_PASSWORD="$(openssl rand -hex 32)"
           export COMPOSE_FILE=compose.yaml:compose.postgres.yaml
+          # Exercise the offline fallback on a fresh service with no provider key.
+          export RELIABLEAI_LLM_PROVIDER=openai OPENAI_API_KEY=""
           docker compose config --quiet
           docker compose up --build --wait --wait-timeout 150
           docker compose exec -T backend python - < scripts/smoke.py
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Exercise the private PostgreSQL stack with Chromium and axe
+        working-directory: frontend
+        env:
+          RELIABLEAI_CI_STACK: "1"
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshots
+          path: frontend/test-results/**/*.png
+          if-no-files-found: error
+          retention-days: 14

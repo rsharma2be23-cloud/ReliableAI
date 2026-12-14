@@ -1,6 +1,7 @@
 import type { AgentChatResponse } from "../api/agent";
 
 type TracePanelProps = {
+  loading?: boolean;
   response: AgentChatResponse | null;
 };
 
@@ -67,7 +68,7 @@ function statusTone(status: string | null): string {
   return "trace-status";
 }
 
-export default function TracePanel({ response }: TracePanelProps) {
+export default function TracePanel({ response, loading }: TracePanelProps) {
   const trace = response?.execution_trace ?? [];
 
   return (
@@ -77,12 +78,12 @@ export default function TracePanel({ response }: TracePanelProps) {
           <span className="eyebrow">TRANSPARENCY</span>
           <h2 id="trace-heading">Agent activity</h2>
         </div>
-        <span className={`trace-live ${response ? "trace-live--done" : ""}`} aria-label={response ? "Latest run complete" : "Waiting for a request"}>
-          <span /> {response ? "Latest run" : "Ready"}
+        <span className={`trace-live ${response ? "trace-live--done" : ""}`}>
+          <span /> {loading ? "Working" : response ? "Latest run" : "Ready"}
         </span>
       </div>
 
-      {!response ? (
+      {loading ? <p className="trace-no-steps">Waiting for the agent’s decision…</p> : !response ? (
         <div className="trace-empty">
           <span className="trace-empty-icon" aria-hidden="true">
             <TraceIcon />
@@ -92,6 +93,12 @@ export default function TracePanel({ response }: TracePanelProps) {
         </div>
       ) : (
         <>
+          {response.provider && <p className="provider-line">
+            {response.fallback_reason === "missing_credentials"
+              ? "Offline fallback · No provider key configured. Using the deterministic simulator."
+              : response.provider === "fake" ? "Deterministic simulator" : "OpenAI-compatible provider"}
+            {response.provider_retries ? ` · Retries ${response.provider_retries}` : ""}
+          </p>}
           {trace.length > 0 ? (
             <ol className="trace-list">
               {trace.map((step, index) => {
@@ -105,10 +112,12 @@ export default function TracePanel({ response }: TracePanelProps) {
                       <div className="trace-item-topline">
                         <span className="trace-tool-name">{name}</span>
                         {typeof step.duration_ms === "number" && (
-                          <span className="trace-duration">{Math.round(step.duration_ms)} ms</span>
+                          <span className="trace-duration">{Number(step.duration_ms.toFixed(2))} ms</span>
                         )}
                       </div>
-                      <span className={statusTone(status)}>{statusLabel(status)}</span>
+                      <span className={statusTone(status)}>{status === "direct_response" && response.tool_calls > 0
+                        ? "Answered from tool results" : statusLabel(status)}</span>
+                      {step.provider_ms != null && <span className="trace-arguments">Provider time {step.provider_ms.toFixed(2)} ms</span>}
                       {step.tool_name && (
                         <span className="trace-arguments">
                           {argumentCount > 0 ? "Sensitive arguments hidden" : "Arguments unavailable"}

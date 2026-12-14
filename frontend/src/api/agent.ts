@@ -1,4 +1,5 @@
 export type AgentTraceStep = {
+  provider_ms?: number;
   step_number: number;
   tool_name: string | null;
   validated_arguments: Record<string, unknown>;
@@ -8,6 +9,10 @@ export type AgentTraceStep = {
 };
 
 export type AgentChatResponse = {
+  provider?: "fake" | "openai";
+  provider_retries?: number;
+  requires_fallback?: boolean;
+  fallback_reason?: string;
   assistant_message: string;
   predicted_intent: string;
   confidence: number;
@@ -80,7 +85,9 @@ function parseTrace(value: unknown): AgentTraceStep[] {
     }
     return {
       step_number: stepNumber || index + 1,
-      tool_name: typeof item.tool_name === "string" ? item.tool_name : null,
+      provider_ms: typeof item.provider_ms === "number" && item.provider_ms >= 0 ? item.provider_ms : undefined,
+      tool_name: typeof item.tool_name === "string" && ["lookup_order", "check_refund_eligibility", "request_refund"].includes(item.tool_name)
+        ? item.tool_name : null,
       validated_arguments: isRecord(item.validated_arguments) ? item.validated_arguments : {},
       tool_result_status:
         typeof item.tool_result_status === "string" ? item.tool_result_status : null,
@@ -129,6 +136,10 @@ export function parseAgentChatResponse(value: unknown): AgentChatResponse {
     tool_calls: toolCalls,
     termination_reason: terminationReason,
     execution_trace: parseTrace(value.execution_trace),
+    provider: value.provider === "fake" || value.provider === "openai" ? value.provider : undefined,
+    provider_retries: typeof value.provider_retries === "number" && Number.isInteger(value.provider_retries) ? value.provider_retries : undefined,
+    requires_fallback: value.requires_fallback === true,
+    fallback_reason: typeof value.fallback_reason === "string" ? value.fallback_reason : undefined,
   };
 }
 
@@ -185,7 +196,7 @@ export async function sendAgentChat(
   } catch (error) {
     if (error instanceof AgentApiError) throw error;
     if (timedOut) {
-      throw new AgentApiError("The agent took too long to respond. Your request was stopped safely.");
+      throw new AgentApiError("No response arrived in time. Check the order before repeating a refund request.");
     }
     throw new AgentApiError("Could not connect to the ReliableAI backend. Check that it is running.");
   } finally {

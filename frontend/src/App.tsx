@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import AgentSummary from "./components/AgentSummary";
 import TracePanel from "./components/TracePanel";
+import Reliability from "./components/Reliability";
 import {
   AgentApiError,
   hasConfirmedSimulatedRefund,
@@ -67,6 +68,7 @@ function outcomeLabel(response: AgentChatResponse, refundConfirmed: boolean): st
 }
 
 export default function App() {
+  const session = useRef(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [accessToken, setAccessToken] = useState<string | null>(() => sessionStorage.getItem("reliableai_demo_token"));
@@ -92,11 +94,13 @@ export default function App() {
       .then((user) => {
         if (!cancelled) setCurrentUser(user);
       })
-      .catch(() => {
-        sessionStorage.removeItem("reliableai_demo_token");
+      .catch((error) => {
         if (!cancelled) {
+          sessionStorage.removeItem("reliableai_demo_token");
           setAccessToken(null);
-          setAuthError("Your saved demo session expired. Please sign in again.");
+          setAuthError(error instanceof AuthApiError && error.status === 401
+            ? "Your saved demo session expired. Please sign in again."
+            : "Unable to verify your session. Please sign in again.");
         }
       })
       .finally(() => {
@@ -124,6 +128,9 @@ export default function App() {
   }
 
   function logout(message = "") {
+    session.current++;
+    setDraft("");
+    setIsLoading(false);
     sessionStorage.removeItem("reliableai_demo_token");
     setAccessToken(null);
     setCurrentUser(null);
@@ -134,12 +141,13 @@ export default function App() {
   }
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    messagesEndRef.current?.scrollIntoView({ block: "nearest" });
   }, [messages, isLoading]);
 
   async function submitMessage(text: string) {
     const content = text.trim();
     if (!content || isLoading || !currentUser || !accessToken) return;
+    const active = session.current;
 
     setMessages((current) => [
       ...current,
@@ -152,6 +160,7 @@ export default function App() {
 
     try {
       const response = await sendAgentChat({ text: content, accessToken });
+      if (active !== session.current) return;
       const refundConfirmed = hasConfirmedSimulatedRefund(response);
       setLatestResponse(response);
       setLatestRefundConfirmed(refundConfirmed);
@@ -165,6 +174,7 @@ export default function App() {
         },
       ]);
     } catch (error) {
+      if (active !== session.current) return;
       if (error instanceof AgentApiError && error.status === 401) {
         logout("Your demo session expired. Please sign in again.");
         return;
@@ -178,7 +188,7 @@ export default function App() {
         { id: newMessageId(), role: "assistant", content: message, error: true },
       ]);
     } finally {
-      setIsLoading(false);
+      if (active === session.current) setIsLoading(false);
     }
   }
 
@@ -188,7 +198,7 @@ export default function App() {
   }
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void submitMessage(draft);
     }
@@ -222,27 +232,33 @@ export default function App() {
         ) : <span className="sandbox-pill"><span /> Sandbox</span>}
       </header>
 
-      <main className="page-shell" id="main-content">
+      <main className={currentUser ? "page-shell" : "page-shell entry"} id="main-content">
         <section className="page-intro" aria-labelledby="page-title">
           <div>
             <div className="intro-kicker"><span /> RELIABLEAI · CUSTOMER SUPPORT</div>
             <h1 id="page-title">Support, made <em>reliable.</em></h1>
-            <p>Ask a question and follow the agent’s decisions, tool calls, and safe stopping point.</p>
+            <p>Follow a support request from intent prediction to a verified tool result.</p>
+            {!currentUser && <ol className="intro-flow">
+              <li><strong>Ask about an order</strong>Use a fictional account to explore delivery or refund questions.</li>
+              <li><strong>Inspect the decision</strong>Compare the predicted intent with the tool the agent actually used.</li>
+              <li><strong>Check the safeguards</strong>Try another customer’s order or repeat a simulated refund.</li>
+            </ol>}
           </div>
           <div className="demo-notice" role="note">
             <span className="notice-icon" aria-hidden="true"><ShieldIcon /></span>
-            <span><strong>Demo environment</strong><br />No customer authentication or real payments. Refunds are simulated.</span>
+            <span><strong>Private sandbox</strong><br />Fictional accounts only. All refunds are simulated.</span>
           </div>
         </section>
 
-        <div className="demo-context" role="group" aria-label="Authenticated demo customer context">
+        {currentUser && <div className="demo-context" role="group" aria-label="Authenticated demo customer context">
           <div className="context-copy">
             <span className="context-avatar" aria-hidden="true"><PersonIcon /></span>
-            <span><strong>Customer identity</strong><small>{currentUser ? "Verified demo profile · authenticated for this session" : "Sign in to establish demo identity"}</small></span>
+            <span><strong>Demo customer</strong><small>Signed in for this session</small></span>
           </div>
-          <strong className="authenticated-customer">{currentUser?.customer_id ?? "Not signed in"}</strong>
-          <span className="context-auth-label"><LockIcon /> {currentUser ? "Token verified" : "Demo only"}</span>
-        </div>
+          <strong className="authenticated-customer">{currentUser.customer_id}</strong>
+          <span className="context-auth-label"><LockIcon /> Token verified</span>
+        </div>}
+        {currentUser && accessToken && <Reliability token={accessToken} logout={logout} />}
 
         {authChecking ? (
           <div className="login-card" role="status">Checking saved demo session…</div>
@@ -250,7 +266,7 @@ export default function App() {
           <section className="login-card" aria-labelledby="login-heading">
             <span className="eyebrow">DEMO ACCESS</span>
             <h2 id="login-heading">Sign in to continue</h2>
-            <p>Use one of the fictional demo accounts. The backend derives your customer identity from the signed token.</p>
+            <p>Use the local demo credentials in the README. Only orders linked to your account are available.</p>
             <form onSubmit={handleLogin} className="login-form">
               <label htmlFor="demo-username">Demo username</label>
               <input id="demo-username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required disabled={authLoading} />
@@ -261,7 +277,7 @@ export default function App() {
                 {authLoading ? "Signing in…" : "Sign in"}
               </button>
             </form>
-            <p className="login-hint">Local demo credentials are listed in the README. This sign-in does not authenticate a real customer.</p>
+            <p className="login-hint">Use fictional information only. Sign out to clear the conversation and remove this tab’s access token.</p>
           </section>
         ) : (
         <div className="workspace-grid">
@@ -282,7 +298,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="conversation" role="log" aria-live="polite" aria-relevant="additions text">
+            <div className="conversation" tabIndex={0} role="log" aria-label="Conversation history" aria-live="polite" aria-relevant="additions text">
               {messages.length === 0 ? (
                 <div className="welcome-state">
                   <span className="welcome-mark" aria-hidden="true"><BrandMark /></span>
@@ -295,7 +311,8 @@ export default function App() {
                         className="example-prompt"
                         type="button"
                         key={example.label}
-                        onClick={() => void submitMessage(example.message)}
+                        onClick={() => void submitMessage(currentUser.username === "demo-beta"
+                          ? example.message.replace("1001", "1002") : example.message)}
                         disabled={isLoading}
                       >
                         <span className="example-icon" aria-hidden="true">{example.icon}</span>
@@ -307,7 +324,7 @@ export default function App() {
                 </div>
               ) : (
                 <div className="message-list">
-                  {messages.map((message) => (
+                  {messages.map((message, index) => (
                     <article
                       className={`message-row message-row--${message.role}${message.error ? " message-row--error" : ""}`}
                       key={message.id}
@@ -325,7 +342,7 @@ export default function App() {
                           )}
                         </div>
                         <div className="message-bubble">{message.content}</div>
-                        {message.response && <AgentSummary response={message.response} />}
+                        {message.response && <AgentSummary response={message.response} turn={Math.floor(index / 2) + 1} />}
                       </div>
                     </article>
                   ))}
@@ -402,7 +419,7 @@ export default function App() {
               )}
             </section>
 
-            <TracePanel response={latestResponse} />
+            <TracePanel response={latestResponse} loading={isLoading} />
 
             <div className="safety-card">
               <span className="safety-card-icon" aria-hidden="true"><ShieldIcon /></span>

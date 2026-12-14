@@ -22,6 +22,7 @@ export class AuthApiError extends Error {
 }
 
 function messageForStatus(status: number): string {
+  if (status === 429) return "Too many attempts. Wait a minute before signing in again.";
   if (status === 401) return "Invalid demo username or password.";
   if (status === 422) return "Enter a valid demo username and password.";
   return `Authentication could not be completed (HTTP ${status}).`;
@@ -83,4 +84,19 @@ export function fetchCurrentUser(
     },
     fetchImplementation,
   );
+}
+
+export async function fetchMetrics(token: string) {
+  const result = await request<{
+    counts: Record<string, number>;
+    latency_ms: Record<string, number>;
+    classifier_fallback_rate: number;
+    http_error_rate: number;
+  }>("/api/v1/metrics", { headers: { Authorization: "Bearer " + token } }, fetch);
+  if (![result.counts.requests, result.latency_ms.p95, result.classifier_fallback_rate,
+    result.http_error_rate, result.counts.tool_calls ?? 0, result.counts.provider_retries ?? 0]
+    .every(value => Number.isFinite(value) && value >= 0)) {
+    throw new AuthApiError("Metrics are unavailable.");
+  }
+  return result;
 }

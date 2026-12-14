@@ -6,6 +6,7 @@ import { formatTerminationReason } from "./TracePanel";
 
 type AgentSummaryProps = {
   response: AgentChatResponse;
+  turn: number;
 };
 
 function statusFor(response: AgentChatResponse): { label: string; tone: string } {
@@ -38,10 +39,10 @@ function statusFor(response: AgentChatResponse): { label: string; tone: string }
   return { label: "Tool activity complete", tone: "summary-outcome--success" };
 }
 
-export default function AgentSummary({ response }: AgentSummaryProps) {
+export default function AgentSummary({ response, turn }: AgentSummaryProps) {
   const status = statusFor(response);
   return (
-    <section className="agent-summary" aria-label="Agent run summary">
+    <div className="agent-summary" role="group" aria-label={`Agent run summary ${turn}`}>
       <div className={`summary-outcome ${status.tone}`}>
         <span className="summary-outcome-dot" aria-hidden="true" />
         {status.label}
@@ -64,6 +65,9 @@ export default function AgentSummary({ response }: AgentSummaryProps) {
           <dd>{response.tool_calls}</dd>
         </div>
       </dl>
+      {response.requires_fallback && <p className="confidence-note">
+        Low confidence · The intent is a suggestion. Check the tool result for the outcome.
+      </p>}
       <div className="summary-termination">
         <span>Termination</span>
         <strong>{formatTerminationReason(response.termination_reason)}</strong>
@@ -71,6 +75,6 @@ export default function AgentSummary({ response }: AgentSummaryProps) {
       {hasConfirmedSimulatedRefund(response) && (
         <p className="refund-disclaimer">Demo record only · no money was transferred.</p>
       )}
-    </section>
+    </div>
   );
 }
