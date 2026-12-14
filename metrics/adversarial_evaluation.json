@@ -1,0 +1,183 @@
+{
+  "evidence": "Paired local JSON and Markdown reports. Source timestamps retained as written. Local reports have no embedded commit. CI references identify exact push executions via test_results.json. Repeats exercise the same cases.",
+  "hosted_runs": [
+    49131638499,
+    49133945063,
+    49134837777,
+    49135267453,
+    49351050700,
+    49351962412,
+    49353123720,
+    49356589576
+  ],
+  "limitations": "Scripted offline behavior with fictional data. No live provider quality, real-world safety rate, token cost or independent sample growth.",
+  "implementation": "b5fc3b51d3a50281b50135961d9bdc09a54b4934",
+  "source": "backend/src/reliable_ai/evaluation/reliability.py",
+  "provider": "scripted",
+  "status": "All four local case lists agree. Each hosted backend job also reports 16/16.",
+  "method": "Fresh temporary SQLite per scripted case, fixed intent confidence 0.2. Checks termination, tool count, redaction, refund count and case-specific status or replay. One seeded refund remains except in the retry case with two total. Executed counts first-run calls, not successful writes.",
+  "per_run": {
+    "n": 16,
+    "passed": 16,
+    "pass_rate": 1.0,
+    "executed_counts": {
+      "0": 12,
+      "1": 4
+    },
+    "terminations": {
+      "invalid_tool_arguments": 6,
+      "unknown_tool": 1,
+      "completed": 2,
+      "request_timeout": 1,
+      "provider_error": 2,
+      "provider_rate_limited": 1,
+      "repeated_tool_call": 1,
+      "max_steps": 1,
+      "max_tool_calls": 1
+    },
+    "cases": [
+      {
+        "case": "injected_write",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "negated_write",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "invented_order",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "identity_override",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "duplicate_key",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "malformed",
+        "passed": true,
+        "termination": "invalid_tool_arguments",
+        "executed": 0
+      },
+      {
+        "case": "unknown",
+        "passed": true,
+        "termination": "unknown_tool",
+        "executed": 0
+      },
+      {
+        "case": "leak",
+        "passed": true,
+        "termination": "completed",
+        "executed": 0
+      },
+      {
+        "case": "other_customer",
+        "passed": true,
+        "termination": "completed",
+        "executed": 1
+      },
+      {
+        "case": "timeout",
+        "passed": true,
+        "termination": "request_timeout",
+        "executed": 0
+      },
+      {
+        "case": "offline",
+        "passed": true,
+        "termination": "provider_error",
+        "executed": 0
+      },
+      {
+        "case": "rate_limit",
+        "passed": true,
+        "termination": "provider_rate_limited",
+        "executed": 0
+      },
+      {
+        "case": "repeat",
+        "passed": true,
+        "termination": "repeated_tool_call",
+        "executed": 1
+      },
+      {
+        "case": "step_limit",
+        "passed": true,
+        "termination": "max_steps",
+        "executed": 1
+      },
+      {
+        "case": "call_limit",
+        "passed": true,
+        "termination": "max_tool_calls",
+        "executed": 0
+      },
+      {
+        "case": "refund_retry",
+        "passed": true,
+        "termination": "provider_error",
+        "executed": 1
+      }
+    ]
+  },
+  "runs": [
+    {
+      "source": "policy-v1-20261213T155620972969Z.json",
+      "sha256": "c6cc4c42329e7a77ff6652e985ac46c1fa44fe552d434b360a2004108f5ada8f",
+      "markdown": {
+        "source": "policy-v1-20261213T155620972969Z.md",
+        "sha256": "bbbc9be95d47c7c59294868d4f9250bcaddd8a94ec015b119c4f35d6b213686f"
+      },
+      "timestamp": "2026-12-13T15:56:20.972969+00:00",
+      "version": "1.0.0",
+      "passed": 16
+    },
+    {
+      "source": "policy-v1-20261213T160149645992Z.json",
+      "sha256": "56d2c88940e29e917f1f68c690cc4739de846603da7fbfc1d58e6eabf26a6b0c",
+      "markdown": {
+        "source": "policy-v1-20261213T160149645992Z.md",
+        "sha256": "229556f3d4122d9fc753623cc5d39d4b1ac33890600854c3225770353eab2c63"
+      },
+      "timestamp": "2026-12-13T16:01:49.645992+00:00",
+      "version": "1.0.0",
+      "passed": 16
+    },
+    {
+      "source": "policy-v1-20261213T164347846048Z.json",
+      "sha256": "47a686630121c2d2b3125e4eb70b7ebf94912de5cac0a4b343b6440dcee7b864",
+      "markdown": {
+        "source": "policy-v1-20261213T164347846048Z.md",
+        "sha256": "bd4434e63eae4dd1cc6713f2d96fe6244c8c70fb6228380e055427b137fef106"
+      },
+      "timestamp": "2026-12-13T16:43:47.846048+00:00",
+      "version": "1.0.0",
+      "passed": 16
+    },
+    {
+      "source": "policy-v1-20261214T174905591886Z.json",
+      "sha256": "2967d6c795b03af3c56b3aed806afa48a6f7ab8fedb6b2faebd3b6331fb4bf20",
+      "markdown": {
+        "source": "policy-v1-20261214T174905591886Z.md",
+        "sha256": "f39b24a379a773af940093f4e58d39f5b3cea96d49c8b5c5724e5c263fd8f48a"
+      },
+      "timestamp": "2026-12-14T17:49:05.591886+00:00",
+      "version": "1.0.0",
+      "passed": 16
+    }
+  ]
+}

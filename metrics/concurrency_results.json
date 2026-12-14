@@ -1,0 +1,91 @@
+{
+  "verification": "Passing test assertions and CI checks on Phase 17. See test_results.json and .github/workflows/ci.yml. Values are asserted counts, not production performance samples.",
+  "commit": "6e1019278f574239f46092fd678bc365926439aa",
+  "run": 49353123720,
+  "method": "Python thread pools on temporary seeded database or dedicated PostgreSQL 16 CI service. Simulated refunds only. One preexisting seeded refund. Independent tests unless stated.",
+  "sqlite_pair": {
+    "source": "backend/tests/test_order_tools.py",
+    "attempts": 2,
+    "created": 1,
+    "replayed": 1,
+    "total_refunds": 2,
+    "second_seed_orders_inserted": 0,
+    "second_seed_refunds_inserted": 0
+  },
+  "authenticated_agent": {
+    "source": "backend/tests/test_controls.py",
+    "same_key_requests": 8,
+    "created": 1,
+    "replayed": 7,
+    "total_refunds": 2,
+    "agent_steps": 16,
+    "separate_auth_failure": 1
+  },
+  "storage_per_engine": {
+    "source": "backend/tests/test_storage.py",
+    "engines": [
+      "SQLite",
+      "PostgreSQL 16"
+    ],
+    "seed_orders": 5,
+    "seed_users": 2,
+    "same_key": {
+      "attempts": 8,
+      "created": 1,
+      "replayed": 7
+    },
+    "distinct_keys_other_order": {
+      "attempts": 8,
+      "created": 1,
+      "already_refunded": 7
+    },
+    "refunds_after_both_races_and_reopen": 3,
+    "reseed_inserted_users": 0,
+    "reseed_inserted_refunds": 0,
+    "readiness_db_loss_http": [
+      200,
+      503
+    ],
+    "liveness_db_loss_http": 200
+  },
+  "timeout": {
+    "source": "backend/tests/test_agent_api.py",
+    "deadline_seconds": 0.25,
+    "calls_at_timeout": 1,
+    "result": "unknown outcome, delayed write released, same-key retry replays safely",
+    "separate_slow_provider_fixture_seconds": 0.25,
+    "provider_test_deadline_seconds": 0.1
+  },
+  "ci_recovery": {
+    "sources": [
+      ".github/workflows/ci.yml",
+      "scripts/ci_sqlite.py"
+    ],
+    "sqlite_restart": [
+      "REFUND_CREATED",
+      "IDEMPOTENT_REPLAY"
+    ],
+    "postgres_restart_and_restore": {
+      "orders": 5,
+      "demo_users": 2,
+      "refunds": 2,
+      "max_migration_version": 1
+    }
+  },
+  "historical_local_demo": {
+    "source": "Phase 17 local acceptance record, private database excluded",
+    "status": "Historical only",
+    "schema_before": 0,
+    "schema_after": 1,
+    "preserved_orders": 5,
+    "preserved_users": 2,
+    "preserved_refunds": 2,
+    "new_seed_rows": 0,
+    "isolated_refund_demo": {
+      "created": 1,
+      "same_key_replays": 1,
+      "new_key_denied": 1
+    }
+  },
+  "limits": "Functional assertions under bounded contention. No lock timing, sustained transaction rate, recovery time objective, multi-region or real payment guarantee."
+}

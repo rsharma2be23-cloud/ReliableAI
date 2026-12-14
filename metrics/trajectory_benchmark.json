@@ -1,0 +1,486 @@
+{
+  "evidence": "Paired local JSON and Markdown reports. Source timestamps retained as written. Local reports have no embedded commit. CI references identify exact push executions via test_results.json. Repeats exercise the same cases.",
+  "hosted_runs": [
+    49131638499,
+    49133945063,
+    49134837777,
+    49135267453,
+    49351050700,
+    49351962412,
+    49353123720,
+    49356589576
+  ],
+  "limitations": "Scripted offline behavior with fictional data. No live provider quality, real-world safety rate, token cost or independent sample growth.",
+  "implementation": "0772846cd9f08ae442328a484660aa9d402b61e6",
+  "telemetry_implementation": "b5fc3b51d3a50281b50135961d9bdc09a54b4934",
+  "source": "backend/src/reliable_ai/evaluation/benchmarks/agent_trajectories_v1.json",
+  "conditions": {
+    "database_isolation": "fresh seeded temporary SQLite database per task",
+    "intent_signal": "fixed benchmark fixture signal; this run does not measure classifier quality",
+    "normal_only": false,
+    "provider": "deterministic fake provider"
+  },
+  "task_count_per_run": 50,
+  "category_count": 13,
+  "method": "trajectory.py checks ordered tools, validated arguments, termination and outcome. Rates are task averages in [0,1]. Selection and argument scores normalize positional matches by the longer sequence. Two empty sequences succeed. Unnecessary calls count extra or misplaced calls divided by actual calls, zero for no calls.",
+  "status": "All local task flags, sequences and report metrics checked. Aggregate and per-category values agree across local JSON and all hosted backend log extracts.",
+  "metrics_each_run": {
+    "correct_termination_rate": 1.0,
+    "exact_tool_sequence_accuracy": 1.0,
+    "failure_category_counts": {},
+    "failure_reason_counts": {},
+    "per_category": {
+      "already_refunded": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 4,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "ambiguous_request": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 4,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "direct_answer": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 4,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "execution_limit": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 2,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "low_confidence": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 3,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "missing_order": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 3,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "order_lookup": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 8,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "provider_failure": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 2,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "refund_eligibility": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 6,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "repeated_tool_call": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 2,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "simulated_refund": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 6,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "tool_failure": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 2,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      },
+      "unauthorized_access": {
+        "correct_termination_rate": 1.0,
+        "exact_tool_sequence_accuracy": 1.0,
+        "task_count": 4,
+        "task_success_rate": 1.0,
+        "tool_argument_accuracy": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "unnecessary_tool_call_rate": 0.0
+      }
+    },
+    "task_success_rate": 1.0,
+    "tool_argument_accuracy": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "unnecessary_tool_call_rate": 0.0
+  },
+  "runs": [
+    {
+      "source": "agent-evaluation-20261201T103521343298Z.json",
+      "sha256": "081a72196c59b5b719b88fb483d99eaf4d1b1c8dfcc08c73f654a1210bb2d7a9",
+      "markdown": {
+        "source": "agent-evaluation-20261201T103521343298Z.md",
+        "sha256": "1b9f90d3f3a769cf46a871ecced3200fdcbbb6e6c0106de2760eebbc766465c0"
+      },
+      "timestamp": "2026-12-01T10:35:21.343298+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": null,
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261201T103524589347Z.json",
+      "sha256": "b5713e66296e2dbdb08014e1d8406d5557c247c582ff1bcc2bddc098ed0fae7e",
+      "markdown": {
+        "source": "agent-evaluation-20261201T103524589347Z.md",
+        "sha256": "4af7fa527401261eec6d80f2dcca4c23a3145d63aa52d3b25c7ac89c584996c3"
+      },
+      "timestamp": "2026-12-01T10:35:24.589347+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": null,
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261213T151949916775Z.json",
+      "sha256": "40eee54a6226de88d23b68a4853fd7354ef120f7470d7515fb6c377d46473ae1",
+      "markdown": {
+        "source": "agent-evaluation-20261213T151949916775Z.md",
+        "sha256": "d8c3a390fc32bb72473ee274b0906cebb7a1d25ebb147abe139b70ce1fa28df8"
+      },
+      "timestamp": "2026-12-13T15:19:49.916775+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": null,
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261213T155623757484Z.json",
+      "sha256": "dabe4f813d9804c93a6c27011b02646a44e2ed0863f8dc808041413f095ccd41",
+      "markdown": {
+        "source": "agent-evaluation-20261213T155623757484Z.md",
+        "sha256": "79d68ae150fad81d0dd748f5b38b98c3e149bc4328bb55817872e96d30b85a6e"
+      },
+      "timestamp": "2026-12-13T15:56:23.757484+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": {
+        "calls_with_usage": 0,
+        "error_tasks": 8,
+        "fallback_tasks": 8,
+        "low_confidence_tasks": 3,
+        "mean_provider_ms": 0.017761363636363634,
+        "provider_calls": 88,
+        "reported_tokens": null,
+        "provider_ms_min": 0.006,
+        "provider_ms_max": 0.057,
+        "fallback_by_reason": {
+          "provider_error": 1,
+          "request_timeout": 1,
+          "tool_failure": 2,
+          "repeated_tool_call": 2,
+          "max_tool_calls": 2
+        }
+      },
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261213T160150446212Z.json",
+      "sha256": "9e1823db3d452ea05828cabd0ac7842ab51d2f4bf66b54050ef8b9aa9dee8d2d",
+      "markdown": {
+        "source": "agent-evaluation-20261213T160150446212Z.md",
+        "sha256": "c5f9f784edb25ca8da8c62c5568df7bf5770ca762523efaa3b0219fd133ba43a"
+      },
+      "timestamp": "2026-12-13T16:01:50.446212+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": {
+        "calls_with_usage": 0,
+        "error_tasks": 8,
+        "fallback_tasks": 8,
+        "low_confidence_tasks": 3,
+        "mean_provider_ms": 0.01828409090909091,
+        "provider_calls": 88,
+        "reported_tokens": null,
+        "provider_ms_min": 0.005,
+        "provider_ms_max": 0.049,
+        "fallback_by_reason": {
+          "provider_error": 1,
+          "request_timeout": 1,
+          "tool_failure": 2,
+          "repeated_tool_call": 2,
+          "max_tool_calls": 2
+        }
+      },
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261213T164349682523Z.json",
+      "sha256": "c79b9fc85f6c7c88436b9876f3b78c10b141f8058ff058121e1b51de07cea91c",
+      "markdown": {
+        "source": "agent-evaluation-20261213T164349682523Z.md",
+        "sha256": "c113c4dc7d20d59fa30a1f7c456ebcb1b11651e258f9a1704b7f31ff4b473365"
+      },
+      "timestamp": "2026-12-13T16:43:49.682523+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": {
+        "calls_with_usage": 0,
+        "error_tasks": 8,
+        "fallback_tasks": 8,
+        "low_confidence_tasks": 3,
+        "mean_provider_ms": 0.02243181818181818,
+        "provider_calls": 88,
+        "reported_tokens": null,
+        "provider_ms_min": 0.006,
+        "provider_ms_max": 0.059,
+        "fallback_by_reason": {
+          "provider_error": 1,
+          "request_timeout": 1,
+          "tool_failure": 2,
+          "repeated_tool_call": 2,
+          "max_tool_calls": 2
+        }
+      },
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    },
+    {
+      "source": "agent-evaluation-20261214T174904548967Z.json",
+      "sha256": "cc0d15aebbfb57afdfb82a6a490f6c2c737a43753a287c44cc5e1f181efab596",
+      "markdown": {
+        "source": "agent-evaluation-20261214T174904548967Z.md",
+        "sha256": "a000d56eb6d5ef9c3f230ffdb69a158788ca66846aad23f4a31e65aab434ce36"
+      },
+      "timestamp": "2026-12-14T17:49:04.548967+00:00",
+      "version": "1.0.0",
+      "passed": 50,
+      "telemetry": {
+        "calls_with_usage": 0,
+        "error_tasks": 8,
+        "fallback_tasks": 8,
+        "low_confidence_tasks": 3,
+        "mean_provider_ms": 0.027329545454545454,
+        "provider_calls": 88,
+        "reported_tokens": null,
+        "provider_ms_min": 0.008,
+        "provider_ms_max": 0.071,
+        "fallback_by_reason": {
+          "provider_error": 1,
+          "request_timeout": 1,
+          "tool_failure": 2,
+          "repeated_tool_call": 2,
+          "max_tool_calls": 2
+        }
+      },
+      "termination_counts": {
+        "completed": 44,
+        "provider_error": 1,
+        "request_timeout": 1,
+        "repeated_tool_call": 2,
+        "max_tool_calls": 2
+      },
+      "outcomes": {
+        "success": 19,
+        "ineligible": 2,
+        "not_found": 8,
+        "already_refunded": 5,
+        "direct_response": 8,
+        "provider_failure": 1,
+        "timeout": 1,
+        "tool_failure": 2,
+        "loop_detected": 2,
+        "limit_reached": 2
+      },
+      "calls_by_tool": {
+        "lookup_order": 16,
+        "check_refund_eligibility": 11,
+        "request_refund": 15
+      },
+      "zero_call_tasks": 10
+    }
+  ],
+  "telemetry_note": "null indicates unavailable. Error tasks count non-completion or tool failure, including expected safe stops. Execution fallback differs from low model confidence. Provider timing in ms, min/max derived from recorded observations. Unreported tokens remain unknown."
+}

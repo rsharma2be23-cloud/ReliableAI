@@ -1,0 +1,250 @@
+{
+  "scope": "ReliableAI phases 1 through 17 and the demo documentation push. Snapshot excludes the consolidation commit. See MASTER_METRICS.md for methodology and limits. No live model provider or production traffic.",
+  "application": "6e1019278f574239f46092fd678bc365926439aa",
+  "cutoff": "d0d97ecec83979aa4528bef1b84bae7b508d6382",
+  "commits": [
+    {
+      "phase": 1,
+      "sha": "799114635e67f6283b838cb20c4451e2473261fb",
+      "subject": "chore: complete ReliableAI project foundation"
+    },
+    {
+      "phase": 2,
+      "sha": "c8ab9043205d4b74e51a040895b378f21b6b3cc0",
+      "subject": "feat: add customer support intent classification pipeline"
+    },
+    {
+      "phase": 3,
+      "sha": "ddf22299784cc8f0d3e1aa49b76532b16324be15",
+      "subject": "feat: add ML intent inference API"
+    },
+    {
+      "phase": 4,
+      "sha": "86e8e7ed657e561f6366873487c4ff4ccd2d0340",
+      "subject": "feat: add reliable order and refund tools"
+    },
+    {
+      "phase": 5,
+      "sha": "74ecae82de85ac3d20f8d626725371cc3d4395e9",
+      "subject": "feat: add bounded AI support agent orchestration"
+    },
+    {
+      "phase": 6,
+      "sha": "0772846cd9f08ae442328a484660aa9d402b61e6",
+      "subject": "feat: add agent trajectory evaluation framework"
+    },
+    {
+      "phase": 7,
+      "sha": "6b1b9939d478e94585362856b0ca558962a16159",
+      "subject": "feat: integrate support agent frontend"
+    },
+    {
+      "phase": 8,
+      "sha": "eed22a5ddd4522669399525fb6b9221a5bd59c1b",
+      "subject": "feat: add JWT authentication and customer authorization"
+    },
+    {
+      "phase": "9A",
+      "sha": "0dd7f0c39e0053dff8d012ee6b4f55b2dd6d3492",
+      "subject": "feat: dockerize ReliableAI backend and frontend with persistent SQLite"
+    },
+    {
+      "phase": "9B",
+      "sha": "4c89cca866b23d004a0a3e5919091e4bfc9849b5",
+      "subject": "docs: document reproducible Docker Compose setup and local demo configuration"
+    },
+    {
+      "phase": 10,
+      "sha": "f15e6b6d154fb7c3dda3e28862c1980fd8904fc5",
+      "subject": "feat: bound provider retries, validate tool intent and assess classifier confidence"
+    },
+    {
+      "phase": 11,
+      "sha": "b5fc3b51d3a50281b50135961d9bdc09a54b4934",
+      "subject": "feat: trace agent requests and evaluate provider reliability and adversarial scenarios"
+    },
+    {
+      "phase": "12 initial",
+      "sha": "2d0d42b5e4d6c0d5bdfefa068229da41bc7e8af4",
+      "subject": "ci: verify locked dependencies, agent evaluations, security and Docker integration"
+    },
+    {
+      "phase": "12 correction",
+      "sha": "c90b75402b34d8cdd322be1a941cc155fbcecaca",
+      "subject": "ci: scope Gitleaks exception to historical refund test fixture"
+    },
+    {
+      "phase": 13,
+      "sha": "0432be575c2292d82aa6f8767660897f32e191e2",
+      "subject": "feat: bound agent requests, measure reliability and evaluate intent shift"
+    },
+    {
+      "phase": 14,
+      "sha": "1aeb157720e2b510921b900341d9633c2aef871e",
+      "subject": "feat: add optional PostgreSQL, versioned storage and deployment checks"
+    },
+    {
+      "phase": 15,
+      "sha": "f31ba86f4d250753a80deeadf661c5d1b8d0e0b7",
+      "subject": "feat: explain agent decisions and verify accessible support workflows"
+    },
+    {
+      "phase": 16,
+      "sha": "a59060619e0b5ad2cba6ec2872c2f6ffba03abfd",
+      "subject": "feat: compare calibrated word and character models on isolated intent sets"
+    },
+    {
+      "phase": 17,
+      "sha": "6e1019278f574239f46092fd678bc365926439aa",
+      "subject": "fix: enforce tool deadlines and verify recovery across private deployments"
+    },
+    {
+      "phase": "demo documentation",
+      "sha": "d0d97ecec83979aa4528bef1b84bae7b508d6382",
+      "subject": "docs: illustrate the support workflow and add a recruiter demo guide"
+    }
+  ],
+  "status_key": {
+    "local": "Underlying reports inspected and archived, no implied rerun",
+    "hosted": "Push job result and selected logs",
+    "historical": "Documented measurements without complete raw samples",
+    "derived": "Arithmetic using stored values",
+    "assertion": "Fixture expectation verified via passing test suite"
+  },
+  "private_archive": {
+    "index": "manifest.csv",
+    "files_by_group": {
+      "benchmarks": 22,
+      "model-comparison": 2,
+      "training": 3,
+      "split-inputs": 3,
+      "historical-docs": 11,
+      "browser": 11,
+      "unit-cache": 3,
+      "fixtures": 79,
+      "observations": 2,
+      "ci": 8
+    },
+    "entries": 144,
+    "byte_verified_copies": 136,
+    "hosted_extracts": 8,
+    "evidence_bytes": 3801137
+  },
+  "classifier": {
+    "source": "ml_evaluation.json",
+    "status": "local",
+    "threshold": 0.65,
+    "units": "counts and fractions",
+    "serving": {
+      "synthetic": {
+        "n": 3642,
+        "correct": 3610,
+        "accuracy": 0.9912136188907194,
+        "macro_precision": 0.9915794336019076,
+        "macro_recall": 0.9893936948974935,
+        "macro_f1": 0.990338231877323,
+        "weighted_f1": 0.9911993112314084,
+        "ece10": 0.11660846830703835,
+        "coverage": 0.9091158704008786,
+        "fallback": 331
+      },
+      "field_v1": {
+        "n": 24,
+        "correct": 8,
+        "accuracy": 0.3333333333333333,
+        "macro_precision": 0.36607142857142855,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1": 0.325,
+        "weighted_f1": 0.325,
+        "ece10": 0.19830123527995916,
+        "coverage": 0.08333333333333333,
+        "fallback": 22
+      },
+      "shift_v2": {
+        "n": 54,
+        "correct": 26,
+        "accuracy": 0.48148148148148145,
+        "macro_precision": 0.4839506172839506,
+        "macro_recall": 0.48148148148148145,
+        "macro_f1": 0.45264550264550263,
+        "weighted_f1": 0.45264550264550263,
+        "ece10": 0.2488822463963071,
+        "coverage": 0.09259259259259259,
+        "fallback": 49
+      }
+    }
+  },
+  "trajectory": {
+    "source": "trajectory_benchmark.json",
+    "status": "local and hosted",
+    "tasks": 50,
+    "categories": 13,
+    "repeats_local": 7,
+    "success_rate": 1.0
+  },
+  "policy": {
+    "source": "adversarial_evaluation.json",
+    "status": "local and hosted",
+    "repeats_local": 4,
+    "n": 16,
+    "passed": 16
+  },
+  "http": {
+    "source": "performance.json",
+    "status": "historical Windows loopback, fake provider",
+    "percentile_unit": "ms",
+    "requests": 360,
+    "errors": 0,
+    "final": {
+      "predict": {
+        "p50": 33.474,
+        "p95": 40.368,
+        "p99": 51.147,
+        "requests_per_second": 171.24
+      },
+      "authenticated_chat": {
+        "p50": 38.077,
+        "p95": 62.779,
+        "p99": 85.162,
+        "requests_per_second": 145.69
+      }
+    }
+  },
+  "storage": {
+    "source": "concurrency_results.json",
+    "status": "assertion",
+    "engines": [
+      "SQLite",
+      "PostgreSQL 16"
+    ],
+    "same_key_attempts_per_engine": 8,
+    "created_per_engine": 1,
+    "replays_per_engine": 7
+  },
+  "ci": {
+    "source": [
+      "ci_history.md",
+      "test_results.json",
+      "security_audit.md"
+    ],
+    "status": "hosted",
+    "runs": 8,
+    "successful_runs": 7,
+    "jobs": 32,
+    "successful_jobs": 31,
+    "phase_17": {
+      "id": 49353123720,
+      "pytest_passed": 107,
+      "vitest_passed": 18,
+      "chromium_passed": 6
+    }
+  },
+  "gaps": [
+    "Original HTTP samples",
+    "Complete pre-CI console logs",
+    "Live provider quality, cost and token totals",
+    "Production performance and availability",
+    "Code coverage percentage",
+    "Independent security and accessibility audits"
+  ]
+}

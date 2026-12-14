@@ -1,0 +1,226 @@
+{
+  "source": "docs/MEASUREMENTS.md",
+  "method_source": "scripts/load_demo.py",
+  "status": "Historical aggregate tables and narrative. No original HTTP samples or run logs found. Revisions identify reporting changes. Exact pre-change build not recorded.",
+  "reporting_revisions": {
+    "phase_13": "0432be575c2292d82aa6f8767660897f32e191e2",
+    "phase_17": "6e1019278f574239f46092fd678bc365926439aa"
+  },
+  "conditions": {
+    "environment": "Windows Python 3.12.4, one Uvicorn process on loopback, temporary SQLite, real saved pipeline and deterministic fake provider. Same fictional lookup. Setup and login excluded.",
+    "per_endpoint_per_revision": {
+      "warmups": 6,
+      "clients": 6,
+      "requests_per_client": 30,
+      "timed_requests": 180,
+      "errors": 0
+    }
+  },
+  "units": "Percentiles in ms, rates in requests/s. Remaining step time includes validation, database and scheduling, excludes inference, auth and transport.",
+  "series": {
+    "before": {
+      "predict": {
+        "p50": 38.937,
+        "p95": 42.691,
+        "p99": 56.856,
+        "requests_per_second": 151.14
+      },
+      "authenticated_chat": {
+        "p50": 45.565,
+        "p95": 51.261,
+        "p99": 64.162,
+        "requests_per_second": 129.64
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": 0.019,
+        "p95": 0.025,
+        "p99": 0.035
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 0.43,
+        "p95": 0.707,
+        "p99": 1.088
+      }
+    },
+    "phase_13": {
+      "predict": {
+        "p50": 35.761,
+        "p95": 41.045,
+        "p99": 51.261,
+        "requests_per_second": 163.11
+      },
+      "authenticated_chat": {
+        "p50": 40.1,
+        "p95": 45.249,
+        "p99": 57.681,
+        "requests_per_second": 144.6
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": 0.02,
+        "p95": 0.023,
+        "p99": 0.031
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 0.434,
+        "p95": 0.619,
+        "p99": 0.826
+      }
+    },
+    "phase_17": {
+      "predict": {
+        "p50": 33.474,
+        "p95": 40.368,
+        "p99": 51.147,
+        "requests_per_second": 171.24
+      },
+      "authenticated_chat": {
+        "p50": 38.077,
+        "p95": 62.779,
+        "p99": 85.162,
+        "requests_per_second": 145.69
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": 0.017,
+        "p95": 0.024,
+        "p99": 0.033
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 5.275,
+        "p95": 8.007,
+        "p99": 22.303
+      }
+    }
+  },
+  "derived_relative_change_percent": {
+    "before_to_phase_13": {
+      "predict": {
+        "p50": -8.1568,
+        "p95": -3.8556,
+        "p99": -9.8407,
+        "requests_per_second": 7.9198
+      },
+      "authenticated_chat": {
+        "p50": -11.9939,
+        "p95": -11.7282,
+        "p99": -10.101,
+        "requests_per_second": 11.5396
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": 5.2632,
+        "p95": -8.0,
+        "p99": -11.4286
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 0.9302,
+        "p95": -12.447,
+        "p99": -24.0809
+      }
+    },
+    "before_to_phase_17": {
+      "predict": {
+        "p50": -14.0304,
+        "p95": -5.4414,
+        "p99": -10.0412,
+        "requests_per_second": 13.2989
+      },
+      "authenticated_chat": {
+        "p50": -16.4337,
+        "p95": 22.4693,
+        "p99": 32.7297,
+        "requests_per_second": 12.3804
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": -10.5263,
+        "p95": -4.0,
+        "p99": -5.7143
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 1126.7442,
+        "p95": 1032.5318,
+        "p99": 1949.9081
+      }
+    },
+    "phase_13_to_phase_17": {
+      "predict": {
+        "p50": -6.3952,
+        "p95": -1.6494,
+        "p99": -0.2224,
+        "requests_per_second": 4.9844
+      },
+      "authenticated_chat": {
+        "p50": -5.0449,
+        "p95": 38.7412,
+        "p99": 47.6431,
+        "requests_per_second": 0.7538
+      },
+      "summed_fake_provider_per_chat": {
+        "p50": -15.0,
+        "p95": 4.3478,
+        "p99": 6.4516
+      },
+      "remaining_traced_steps_per_chat": {
+        "p50": 1115.4378,
+        "p95": 1193.538,
+        "p99": 2600.1211
+      }
+    }
+  },
+  "formula": "100 * (later / earlier - 1) from displayed numbers. Positive latency means slower. Rounded to four decimals.",
+  "limits": "One paired observation and one final audit. Different controls and worker scheduling. No confidence intervals, saturation trials, external network or LLM.",
+  "in_process_model_runs": "ml_evaluation.json under comparison.runs",
+  "historical_build": {
+    "source": "Local Phase 17 Compose build.log, selected Vite summary only",
+    "code": "6e1019278f574239f46092fd678bc365926439aa",
+    "modules": 34,
+    "build_seconds": 1.07,
+    "bundle_kB_raw_gzip": {
+      "html": [
+        0.59,
+        0.36
+      ],
+      "css": [
+        24.21,
+        5.83
+      ],
+      "js": [
+        255.46,
+        78.44
+      ]
+    },
+    "hosted_comparison": "test_results.json"
+  },
+  "displayed_observations": {
+    "method": "Phase 17 demo screenshots. Rounded, overlapping process snapshots including negative probes. Window up to 1024 completed requests, includes health probes. Low confidence uses classifier predictions. No raw denominator for that fraction.",
+    "code": "6e1019278f574239f46092fd678bc365926439aa",
+    "05-metrics.png": {
+      "requests": 24,
+      "p95_ms": 64.3,
+      "http_error_pct": 16.7,
+      "low_confidence_pct": 60,
+      "tool_calls": 4,
+      "provider_retries": 0
+    },
+    "10-mobile-metrics.png": {
+      "requests": 18,
+      "p95_ms": 64.3,
+      "http_error_pct": 16.7,
+      "low_confidence_pct": 50,
+      "tool_calls": 3,
+      "provider_retries": 0,
+      "single_lookup": {
+        "top_intent": "track_refund",
+        "confidence_pct": 49,
+        "step_ms": [
+          0.88,
+          0.02
+        ],
+        "provider_ms": [
+          0.06,
+          0.01
+        ],
+        "tool_calls": 1,
+        "termination": "completed"
+      }
+    }
+  }
+}

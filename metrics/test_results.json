@@ -1,0 +1,1040 @@
+{
+  "status": "Hosted job logs, workflow steps and artifact listings through the demo documentation commit. Durations refer to individual test tools or build stages, not entire jobs. Artifact size in bytes. null means unavailable or skipped. No coverage percentage measured.",
+  "conditions": "GitHub Actions push jobs, see .github/workflows/ci.yml at each SHA. Summaries retain warnings and failed scans. Images use Docker reported units. Vitest components may overlap. Chromium tests run in the Docker job. Workflow logs are the source for run and job IDs.",
+  "hosted": [
+    {
+      "run_id": 49131638499,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49131638499",
+      "sha": "2d0d42b5e4d6c0d5bdfefa068229da41bc7e8af4",
+      "conclusion": "failure",
+      "artifacts": [],
+      "jobs": {
+        "docker": {
+          "id": 151135849440,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:04:04.4028740Z",
+          "last_log_utc": "2026-12-13T16:05:13.2285931Z",
+          "log_span_seconds": 68.826
+        },
+        "backend": {
+          "id": 151135849558,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:04:03.4643230Z",
+          "last_log_utc": "2026-12-13T16:04:33.9917833Z",
+          "log_span_seconds": 30.527
+        },
+        "security": {
+          "id": 151135849650,
+          "result": "failure",
+          "first_log_utc": "2026-12-13T16:04:04.0221266Z",
+          "last_log_utc": "2026-12-13T16:04:08.9175546Z",
+          "log_span_seconds": 4.895
+        },
+        "frontend": {
+          "id": 151135849666,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:04:04.6314066Z",
+          "last_log_utc": "2026-12-13T16:04:22.5405022Z",
+          "log_span_seconds": 17.909
+        }
+      },
+      "backend": {
+        "pytest_passed": 91,
+        "warnings": 1,
+        "seconds": 10.06,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 2.69,
+        "component_seconds": {
+          "transform": 0.164,
+          "setup": 0.372,
+          "import": 0.182,
+          "tests": 1.15,
+          "environment": 0.735
+        },
+        "build_ms": 686,
+        "modules": 33,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            20.2,
+            5.23
+          ],
+          "js": [
+            250.59,
+            77.01
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 1,
+        "build_seconds": 1.84,
+        "image_sizes_MB_as_displayed": null,
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": null
+      },
+      "security": {
+        "commits_scanned_as_logged": 13,
+        "approx_bytes": 548494,
+        "scan_ms": 126.0,
+        "gitleaks_findings": 1,
+        "pip_audit_known_vulnerabilities": null,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 183,
+        "npm_added_packages": 182,
+        "npm_install_seconds_as_logged": 3
+      }
+    },
+    {
+      "run_id": 49133945063,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49133945063",
+      "sha": "c90b75402b34d8cdd322be1a941cc155fbcecaca",
+      "conclusion": "success",
+      "artifacts": [],
+      "jobs": {
+        "frontend": {
+          "id": 151143272583,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:25:39.4653298Z",
+          "last_log_utc": "2026-12-13T16:25:52.5718216Z",
+          "log_span_seconds": 13.106
+        },
+        "security": {
+          "id": 151143272857,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:25:39.6140494Z",
+          "last_log_utc": "2026-12-13T16:25:49.6670744Z",
+          "log_span_seconds": 10.053
+        },
+        "docker": {
+          "id": 151143272877,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:25:40.6193222Z",
+          "last_log_utc": "2026-12-13T16:26:44.8592664Z",
+          "log_span_seconds": 64.24
+        },
+        "backend": {
+          "id": 151143272939,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:25:39.8135361Z",
+          "last_log_utc": "2026-12-13T16:26:12.2441494Z",
+          "log_span_seconds": 32.431
+        }
+      },
+      "backend": {
+        "pytest_passed": 91,
+        "warnings": 1,
+        "seconds": 10.89,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 2.95,
+        "component_seconds": {
+          "transform": 0.18,
+          "setup": 0.42,
+          "import": 0.196,
+          "tests": 1.25,
+          "environment": 0.798
+        },
+        "build_ms": 762,
+        "modules": 33,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            20.2,
+            5.23
+          ],
+          "js": [
+            250.59,
+            77.01
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 1,
+        "build_seconds": 0.885,
+        "image_sizes_MB_as_displayed": null,
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": null
+      },
+      "security": {
+        "commits_scanned_as_logged": 14,
+        "approx_bytes": 548659,
+        "scan_ms": 102.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 183,
+        "npm_added_packages": 182,
+        "npm_install_seconds_as_logged": 2
+      }
+    },
+    {
+      "run_id": 49134837777,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49134837777",
+      "sha": "0432be575c2292d82aa6f8767660897f32e191e2",
+      "conclusion": "success",
+      "artifacts": [],
+      "jobs": {
+        "backend": {
+          "id": 151146085196,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:33:54.3015181Z",
+          "last_log_utc": "2026-12-13T16:34:32.0822132Z",
+          "log_span_seconds": 37.781
+        },
+        "frontend": {
+          "id": 151146085463,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:33:54.1801134Z",
+          "last_log_utc": "2026-12-13T16:34:08.0300786Z",
+          "log_span_seconds": 13.85
+        },
+        "security": {
+          "id": 151146085466,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:33:53.7199055Z",
+          "last_log_utc": "2026-12-13T16:34:04.7869570Z",
+          "log_span_seconds": 11.067
+        },
+        "docker": {
+          "id": 151146085479,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:33:54.1814238Z",
+          "last_log_utc": "2026-12-13T16:35:01.5893910Z",
+          "log_span_seconds": 67.408
+        }
+      },
+      "backend": {
+        "pytest_passed": 97,
+        "warnings": 1,
+        "seconds": 13.88,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 2.56,
+        "component_seconds": {
+          "transform": 0.167,
+          "setup": 0.371,
+          "import": 0.187,
+          "tests": 1.07,
+          "environment": 0.7
+        },
+        "build_ms": 660,
+        "modules": 33,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            20.2,
+            5.23
+          ],
+          "js": [
+            250.59,
+            77.01
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 1,
+        "build_seconds": 1.39,
+        "image_sizes_MB_as_displayed": null,
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": null
+      },
+      "security": {
+        "commits_scanned_as_logged": 15,
+        "approx_bytes": 576020,
+        "scan_ms": 106.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 183,
+        "npm_added_packages": 182,
+        "npm_install_seconds_as_logged": 1
+      }
+    },
+    {
+      "run_id": 49135267453,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49135267453",
+      "sha": "1aeb157720e2b510921b900341d9633c2aef871e",
+      "conclusion": "success",
+      "artifacts": [],
+      "jobs": {
+        "security": {
+          "id": 151147456260,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:37:58.2431304Z",
+          "last_log_utc": "2026-12-13T16:38:09.4359312Z",
+          "log_span_seconds": 11.193
+        },
+        "docker": {
+          "id": 151147456503,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:37:58.3935215Z",
+          "last_log_utc": "2026-12-13T16:40:01.2290219Z",
+          "log_span_seconds": 122.835
+        },
+        "frontend": {
+          "id": 151147456596,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:37:58.5128297Z",
+          "last_log_utc": "2026-12-13T16:38:11.8023231Z",
+          "log_span_seconds": 13.289
+        },
+        "backend": {
+          "id": 151147456671,
+          "result": "success",
+          "first_log_utc": "2026-12-13T16:37:58.3062848Z",
+          "last_log_utc": "2026-12-13T16:38:45.5297397Z",
+          "log_span_seconds": 47.223
+        }
+      },
+      "backend": {
+        "pytest_passed": 103,
+        "warnings": 1,
+        "seconds": 9.56,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 3.05,
+        "component_seconds": {
+          "transform": 0.166,
+          "setup": 0.463,
+          "import": 0.184,
+          "tests": 1.19,
+          "environment": 0.919
+        },
+        "build_ms": 753,
+        "modules": 33,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            20.2,
+            5.23
+          ],
+          "js": [
+            250.59,
+            77.01
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 3,
+        "build_seconds": 1.02,
+        "image_sizes_MB_as_displayed": {
+          "backend": 147.0,
+          "frontend": 21.1
+        },
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": null
+      },
+      "security": {
+        "commits_scanned_as_logged": 16,
+        "approx_bytes": 595932,
+        "scan_ms": 82.7,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 183,
+        "npm_added_packages": 182,
+        "npm_install_seconds_as_logged": 2
+      }
+    },
+    {
+      "run_id": 49351050700,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351050700",
+      "sha": "f31ba86f4d250753a80deeadf661c5d1b8d0e0b7",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "name": "demo-screenshots",
+          "id": 16790467511,
+          "size": 941472,
+          "expired": false
+        }
+      ],
+      "jobs": {
+        "backend": {
+          "id": 151872124415,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:42:35.8390156Z",
+          "last_log_utc": "2026-12-14T17:43:24.0658079Z",
+          "log_span_seconds": 48.227
+        },
+        "frontend": {
+          "id": 151872125158,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:42:36.6639979Z",
+          "last_log_utc": "2026-12-14T17:42:57.5519942Z",
+          "log_span_seconds": 20.888
+        },
+        "docker": {
+          "id": 151872125415,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:42:35.9659220Z",
+          "last_log_utc": "2026-12-14T17:45:36.7254905Z",
+          "log_span_seconds": 180.76
+        },
+        "security": {
+          "id": 151872134605,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:42:36.6318653Z",
+          "last_log_utc": "2026-12-14T17:42:46.1528014Z",
+          "log_span_seconds": 9.521
+        }
+      },
+      "backend": {
+        "pytest_passed": 103,
+        "warnings": 1,
+        "seconds": 9.81,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 2.64,
+        "component_seconds": {
+          "transform": 0.154,
+          "setup": 0.357,
+          "import": 0.177,
+          "tests": 1.14,
+          "environment": 0.697
+        },
+        "build_ms": 739,
+        "modules": 34,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            24.21,
+            5.83
+          ],
+          "js": [
+            255.43,
+            78.43
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 3,
+        "build_seconds": 1.34,
+        "image_sizes_MB_as_displayed": {
+          "backend": 147.0,
+          "frontend": 21.1
+        },
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": {
+          "passed": 6,
+          "seconds": 8.0,
+          "spec_seconds_in_source_order": [
+            3.0,
+            1.3,
+            1.5,
+            0.363,
+            0.644,
+            0.35
+          ]
+        }
+      },
+      "security": {
+        "commits_scanned_as_logged": 17,
+        "approx_bytes": 631765,
+        "scan_ms": 116.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 188,
+        "npm_added_packages": 187,
+        "npm_install_seconds_as_logged": 3
+      }
+    },
+    {
+      "run_id": 49351962412,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351962412",
+      "sha": "a59060619e0b5ad2cba6ec2872c2f6ffba03abfd",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "name": "demo-screenshots",
+          "id": 16791901490,
+          "size": 941624,
+          "expired": false
+        }
+      ],
+      "jobs": {
+        "frontend": {
+          "id": 151875371514,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:46:56.8541939Z",
+          "last_log_utc": "2026-12-14T17:47:21.9444468Z",
+          "log_span_seconds": 25.09
+        },
+        "backend": {
+          "id": 151875372011,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:46:57.0746671Z",
+          "last_log_utc": "2026-12-14T17:47:46.1314814Z",
+          "log_span_seconds": 49.057
+        },
+        "security": {
+          "id": 151875372172,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:46:57.2531349Z",
+          "last_log_utc": "2026-12-14T17:47:09.0886635Z",
+          "log_span_seconds": 11.836
+        },
+        "docker": {
+          "id": 151875372228,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:46:56.9397587Z",
+          "last_log_utc": "2026-12-14T17:49:29.1052623Z",
+          "log_span_seconds": 152.166
+        }
+      },
+      "backend": {
+        "pytest_passed": 106,
+        "warnings": 1,
+        "seconds": 12.58,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 4.05,
+        "component_seconds": {
+          "transform": 0.235,
+          "setup": 0.606,
+          "import": 0.257,
+          "tests": 1.64,
+          "environment": 1.16
+        },
+        "build_ms": 977,
+        "modules": 34,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            24.21,
+            5.83
+          ],
+          "js": [
+            255.43,
+            78.43
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 3,
+        "build_seconds": 1.42,
+        "image_sizes_MB_as_displayed": {
+          "backend": 147.0,
+          "frontend": 21.1
+        },
+        "restart_checks": null,
+        "postgres_restart_restore": null,
+        "chromium": {
+          "passed": 6,
+          "seconds": 8.9,
+          "spec_seconds_in_source_order": [
+            3.0,
+            1.5,
+            1.8,
+            0.448,
+            0.722,
+            0.477
+          ]
+        }
+      },
+      "security": {
+        "commits_scanned_as_logged": 18,
+        "approx_bytes": 652289,
+        "scan_ms": 126.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 188,
+        "npm_added_packages": 187,
+        "npm_install_seconds_as_logged": 4
+      }
+    },
+    {
+      "run_id": 49353123720,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49353123720",
+      "sha": "6e1019278f574239f46092fd678bc365926439aa",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "name": "demo-screenshots",
+          "id": 16789403550,
+          "size": 941656,
+          "expired": false
+        }
+      ],
+      "jobs": {
+        "security": {
+          "id": 151879535016,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:52:30.7493128Z",
+          "last_log_utc": "2026-12-14T17:52:41.5787738Z",
+          "log_span_seconds": 10.829
+        },
+        "docker": {
+          "id": 151879535280,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:52:31.9410704Z",
+          "last_log_utc": "2026-12-14T17:55:12.9026374Z",
+          "log_span_seconds": 160.962
+        },
+        "frontend": {
+          "id": 151879535387,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:52:30.6642314Z",
+          "last_log_utc": "2026-12-14T17:52:41.2420465Z",
+          "log_span_seconds": 10.578
+        },
+        "backend": {
+          "id": 151879535530,
+          "result": "success",
+          "first_log_utc": "2026-12-14T17:52:31.7293545Z",
+          "last_log_utc": "2026-12-14T17:53:23.6867358Z",
+          "log_span_seconds": 51.957
+        }
+      },
+      "backend": {
+        "pytest_passed": 107,
+        "warnings": 1,
+        "seconds": 9.75,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 2.31,
+        "component_seconds": {
+          "transform": 0.13,
+          "setup": 0.329,
+          "import": 0.152,
+          "tests": 0.986,
+          "environment": 0.622
+        },
+        "build_ms": 575,
+        "modules": 34,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            24.21,
+            5.83
+          ],
+          "js": [
+            255.43,
+            78.43
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 3,
+        "build_seconds": 0.968,
+        "image_sizes_MB_as_displayed": {
+          "backend": 147.0,
+          "frontend": 21.1
+        },
+        "restart_checks": [
+          "REFUND_CREATED",
+          "IDEMPOTENT_REPLAY"
+        ],
+        "postgres_restart_restore": "passed",
+        "chromium": {
+          "passed": 6,
+          "seconds": 6.0,
+          "spec_seconds_in_source_order": [
+            2.2,
+            0.967,
+            1.2,
+            0.297,
+            0.411,
+            0.272
+          ]
+        }
+      },
+      "security": {
+        "commits_scanned_as_logged": 19,
+        "approx_bytes": 674082,
+        "scan_ms": 105.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 188,
+        "npm_added_packages": 187,
+        "npm_install_seconds_as_logged": 1
+      }
+    },
+    {
+      "run_id": 49356589576,
+      "url": "https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49356589576",
+      "sha": "d0d97ecec83979aa4528bef1b84bae7b508d6382",
+      "conclusion": "success",
+      "artifacts": [
+        {
+          "name": "demo-screenshots",
+          "id": 16792563051,
+          "size": 942199,
+          "expired": false
+        }
+      ],
+      "jobs": {
+        "security": {
+          "id": 151891968872,
+          "result": "success",
+          "first_log_utc": "2026-12-14T18:09:14.2306239Z",
+          "last_log_utc": "2026-12-14T18:09:24.2714938Z",
+          "log_span_seconds": 10.041
+        },
+        "frontend": {
+          "id": 151891969387,
+          "result": "success",
+          "first_log_utc": "2026-12-14T18:09:14.8360398Z",
+          "last_log_utc": "2026-12-14T18:09:30.4982122Z",
+          "log_span_seconds": 15.662
+        },
+        "backend": {
+          "id": 151891969513,
+          "result": "success",
+          "first_log_utc": "2026-12-14T18:09:14.5661325Z",
+          "last_log_utc": "2026-12-14T18:10:01.1884795Z",
+          "log_span_seconds": 46.622
+        },
+        "docker": {
+          "id": 151891969732,
+          "result": "success",
+          "first_log_utc": "2026-12-14T18:09:15.1375707Z",
+          "last_log_utc": "2026-12-14T18:11:48.2243756Z",
+          "log_span_seconds": 153.087
+        }
+      },
+      "backend": {
+        "pytest_passed": 107,
+        "warnings": 1,
+        "seconds": 11.13,
+        "trajectory_passed": 50,
+        "policy_passed": 16,
+        "ruff": "passed"
+      },
+      "frontend": {
+        "vitest_passed": 18,
+        "files_passed": 3,
+        "seconds": 3.07,
+        "component_seconds": {
+          "transform": 0.168,
+          "setup": 0.461,
+          "import": 0.199,
+          "tests": 1.19,
+          "environment": 0.917
+        },
+        "build_ms": 756,
+        "modules": 34,
+        "bundle_kB_raw_gzip": {
+          "html": [
+            0.59,
+            0.36
+          ],
+          "css": [
+            24.21,
+            5.83
+          ],
+          "js": [
+            255.43,
+            78.43
+          ]
+        }
+      },
+      "docker": {
+        "smoke_passes_logged": 3,
+        "build_seconds": 1.05,
+        "image_sizes_MB_as_displayed": {
+          "backend": 147.0,
+          "frontend": 21.1
+        },
+        "restart_checks": [
+          "REFUND_CREATED",
+          "IDEMPOTENT_REPLAY"
+        ],
+        "postgres_restart_restore": "passed",
+        "chromium": {
+          "passed": 6,
+          "seconds": 6.7,
+          "spec_seconds_in_source_order": [
+            2.5,
+            1.1,
+            1.3,
+            0.31,
+            0.452,
+            0.293
+          ]
+        }
+      },
+      "security": {
+        "commits_scanned_as_logged": 20,
+        "approx_bytes": 678987,
+        "scan_ms": 135.0,
+        "gitleaks_findings": 0,
+        "pip_audit_known_vulnerabilities": 0,
+        "npm_vulnerabilities": 0,
+        "npm_audited_packages": 188,
+        "npm_added_packages": 187,
+        "npm_install_seconds_as_logged": 3
+      }
+    }
+  ],
+  "local_caches": {
+    "status": "Snapshots without reliable revision or complete suite totals. A failed invocation with an empty list does not imply zero failures.",
+    "playwright_status_files": [
+      {
+        "directory": "1797179961760",
+        "status": "failed",
+        "listed_failed_test_ids": 0
+      },
+      {
+        "directory": "1797179981975",
+        "status": "failed",
+        "listed_failed_test_ids": 2
+      },
+      {
+        "directory": "1797180161820",
+        "status": "failed",
+        "listed_failed_test_ids": 1
+      },
+      {
+        "directory": "1797180221767",
+        "status": "failed",
+        "listed_failed_test_ids": 1
+      },
+      {
+        "directory": "1797180275399",
+        "status": "passed",
+        "listed_failed_test_ids": 0
+      },
+      {
+        "directory": "1797270092903",
+        "status": "failed",
+        "listed_failed_test_ids": 0
+      },
+      {
+        "directory": "1797270116945",
+        "status": "passed",
+        "listed_failed_test_ids": 0
+      }
+    ],
+    "vitest": {
+      "version": "4.1.12",
+      "source": "Vitest results.json",
+      "files": [
+        {
+          "file": "src/App.test.tsx",
+          "duration_ms": 4928.3679,
+          "failed": false
+        },
+        {
+          "file": "src/api/agent.test.ts",
+          "duration_ms": 15.852300000000014,
+          "failed": false
+        },
+        {
+          "file": "src/api/auth.test.ts",
+          "duration_ms": 11.77520000000004,
+          "failed": false
+        }
+      ]
+    },
+    "separate_browser_failure_contexts": [
+      {
+        "directory": "1797179987753",
+        "rule": "color-contrast"
+      },
+      {
+        "directory": "1797179992258",
+        "rule": "color-contrast"
+      },
+      {
+        "directory": "1797180168524",
+        "rule": "scrollable-region-focusable"
+      },
+      {
+        "directory": "1797180229011",
+        "rule": "landmark-unique"
+      }
+    ]
+  },
+  "historical_local": {
+    "source": "Prior project verification notes and session reports. No complete original local console files. Phase references use summary.json. Separate scopes and retries may overlap.",
+    "backend": [
+      {
+        "phase": 1,
+        "passed": 1
+      },
+      {
+        "phase": 9,
+        "environment": "Docker",
+        "passed": 72
+      },
+      {
+        "phase": 12,
+        "passed": 91
+      },
+      {
+        "phase": 13,
+        "targeted_passes_seconds": [
+          [
+            27,
+            6.29
+          ],
+          [
+            6,
+            4.43
+          ]
+        ]
+      },
+      {
+        "phase": 14,
+        "initial_passed": 99,
+        "failed": 1,
+        "issue": "Readiness before startup",
+        "targeted_recheck_passed": 19,
+        "seconds": 2.66
+      },
+      {
+        "phase": 15,
+        "passed": 102,
+        "seconds": 17.78
+      },
+      {
+        "phase": 16,
+        "targeted_passed": 3,
+        "seconds": 1.66
+      },
+      {
+        "phase": 17,
+        "targeted_passed": 2,
+        "targeted_seconds": 1.59,
+        "passed": 106,
+        "seconds": 15.51,
+        "warnings": 1,
+        "scope": "Local default, PostgreSQL parameter enabled in hosted run"
+      }
+    ],
+    "frontend": {
+      "phase_9_passed": 18,
+      "phase_12_passed": 18,
+      "duration_format_regression": {
+        "passed": 17,
+        "failed": 1,
+        "after_fix_passed": 18
+      },
+      "browser_progress_passed_total": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "issues": [
+        "contrast on two viewports",
+        "keyboard focus on scrollable region",
+        "duplicate landmark"
+      ],
+      "status": "Historical test selections changed, final two-case check targeted. Browser cache stores only invocation status and failing IDs."
+    },
+    "accessibility": {
+      "source": "Local demo verification and verify.cjs, hosted frontend/e2e/demo.spec.ts",
+      "code": "6e1019278f574239f46092fd678bc365926439aa",
+      "local_axe_states": 9,
+      "local_reported_violations": 0,
+      "widths_px_checked_for_overflow": [
+        320,
+        360,
+        390,
+        768,
+        1024,
+        1440
+      ],
+      "reported_overflow": 0,
+      "hosted_axe_and_width_assertion_sites": 7,
+      "hosted_mobile_viewport_px": [
+        360,
+        780
+      ],
+      "limits": "Sampled Chromium states. No full WCAG or assistive technology audit."
+    },
+    "local_demo": {
+      "source_files_matched": 50,
+      "backend_uid": 10001,
+      "single_order_probe": {
+        "top_intent": "track_refund",
+        "confidence": 0.5225127913787425,
+        "fallback": true
+      },
+      "status": "Historical local inspection, no accuracy estimate"
+    }
+  }
+}
