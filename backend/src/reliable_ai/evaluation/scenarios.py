@@ -1,6 +1,7 @@
 """Versioned decision table. Expected outcomes never depend on provider output."""
 
 from dataclasses import dataclass
+
 from reliable_ai.agent.provider import ProviderError, ProviderReply, ToolCall
 
 LOOK, CHECK, WRITE = "lookup_order", "check_refund_eligibility", "request_refund"

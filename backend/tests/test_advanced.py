@@ -3,7 +3,7 @@ import json
 from types import SimpleNamespace
 
 from reliable_ai.evaluation.advanced import execute, score
-from reliable_ai.evaluation.scenarios import corpus, LOOK
+from reliable_ai.evaluation.scenarios import LOOK, corpus
 
 
 def test_matrix_is_versioned_and_distinct():

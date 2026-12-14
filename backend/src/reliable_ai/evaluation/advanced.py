@@ -2,8 +2,8 @@
 
 import argparse
 import asyncio
-from collections import Counter
 import json
+from collections import Counter
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
@@ -18,6 +18,7 @@ from reliable_ai.database.connection import DemoDatabase
 from reliable_ai.database.seed import seed_demo_data
 from reliable_ai.tools.order_tools import request_refund
 from reliable_ai.tools.schemas import RefundRequestInput
+
 from .scenarios import KEY, WRITE, corpus
 
 

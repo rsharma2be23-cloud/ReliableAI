@@ -3,7 +3,6 @@ import json
 
 import httpx
 import pytest
-
 from reliable_ai.evaluation.compare import Plan, compare
 
 
