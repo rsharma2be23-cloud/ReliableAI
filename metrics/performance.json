@@ -222,5 +222,1435 @@
         "termination": "completed"
       }
     }
+  },
+  "phase22": {
+    "commit": "9ce210d7ef6aace0ca0211bd58d6807e650c86c1",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "python": "3.12.4",
+    "logical_cpus": 16,
+    "provider": "fake",
+    "database": "fresh SQLite per trial",
+    "paired_trials": {
+      "1": {
+        "default": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.70859997626394,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.009,
+              "tool_step_ms": 0.392,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 173.61369823402157,
+              "ms": {
+                "p50": 5.681,
+                "p95": 6.417,
+                "p99": 6.885
+              },
+              "process_cpu_seconds": 0.171875,
+              "inference_ms": {
+                "p50": 0.822,
+                "p95": 1.139,
+                "p99": 1.3
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 143.5853599396,
+              "ms": {
+                "p50": 6.916,
+                "p95": 7.679,
+                "p99": 7.956
+              },
+              "process_cpu_seconds": 0.0625,
+              "inference_ms": {
+                "p50": 0.787,
+                "p95": 1.323,
+                "p99": 1.42
+              },
+              "queue_median_ms": 0.0467000063508749,
+              "worker_median_ms": 0.4273999948054552,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 5.680900008883327,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.027,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 155.11952605971527,
+              "ms": {
+                "p50": 5.823,
+                "p95": 7.465,
+                "p99": 8.458
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.832,
+                "p95": 1.15,
+                "p99": 1.336
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 151.1890641900377,
+              "ms": {
+                "p50": 6.485,
+                "p95": 7.203,
+                "p99": 7.855
+              },
+              "process_cpu_seconds": 0.078125,
+              "inference_ms": {
+                "p50": 0.702,
+                "p95": 0.918,
+                "p99": 1.179
+              },
+              "queue_median_ms": 0.05679999594576657,
+              "worker_median_ms": 0.3654999891296029,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 5.795899982331321,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.007,
+              "tool_step_ms": 0.026,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 167.8020104113362,
+              "ms": {
+                "p50": 5.842,
+                "p95": 7.22,
+                "p99": 8.136
+              },
+              "process_cpu_seconds": 0.234375,
+              "inference_ms": {
+                "p50": 0.812,
+                "p95": 1.087,
+                "p99": 1.158
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 135.54852761691077,
+              "ms": {
+                "p50": 7.422,
+                "p95": 8.411,
+                "p99": 8.802
+              },
+              "process_cpu_seconds": 0.1875,
+              "inference_ms": {
+                "p50": 0.861,
+                "p95": 1.102,
+                "p99": 1.297
+              },
+              "queue_median_ms": 0.06325000140350312,
+              "worker_median_ms": 0.39140001172199845,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ],
+        "four": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 5.701299989596009,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.029,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 161.58536790770546,
+              "ms": {
+                "p50": 5.445,
+                "p95": 7.163,
+                "p99": 8.792
+              },
+              "process_cpu_seconds": 0.34375,
+              "inference_ms": {
+                "p50": 0.687,
+                "p95": 1.236,
+                "p99": 1.591
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 148.82709367401102,
+              "ms": {
+                "p50": 6.548,
+                "p95": 7.838,
+                "p99": 8.309
+              },
+              "process_cpu_seconds": 0.109375,
+              "inference_ms": {
+                "p50": 0.692,
+                "p95": 0.98,
+                "p99": 1.131
+              },
+              "queue_median_ms": 0.05555001553148031,
+              "worker_median_ms": 0.3572999994503334,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.247799989068881,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.028,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 169.22428013058095,
+              "ms": {
+                "p50": 5.62,
+                "p95": 7.37,
+                "p99": 8.162
+              },
+              "process_cpu_seconds": 0.109375,
+              "inference_ms": {
+                "p50": 0.744,
+                "p95": 1.178,
+                "p99": 1.282
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 143.87612841160362,
+              "ms": {
+                "p50": 6.808,
+                "p95": 7.591,
+                "p99": 10.737
+              },
+              "process_cpu_seconds": 0.28125,
+              "inference_ms": {
+                "p50": 0.785,
+                "p95": 0.912,
+                "p99": 0.965
+              },
+              "queue_median_ms": 0.06254999607335776,
+              "worker_median_ms": 0.375300005543977,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 5.912799999350682,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.01,
+              "tool_step_ms": 0.038,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 166.53937969343988,
+              "ms": {
+                "p50": 5.964,
+                "p95": 6.972,
+                "p99": 9.648
+              },
+              "process_cpu_seconds": 0.234375,
+              "inference_ms": {
+                "p50": 0.834,
+                "p95": 1.173,
+                "p99": 1.433
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 132.49647090109013,
+              "ms": {
+                "p50": 7.349,
+                "p95": 8.845,
+                "p99": 9.731
+              },
+              "process_cpu_seconds": 0.25,
+              "inference_ms": {
+                "p50": 0.869,
+                "p95": 1.142,
+                "p99": 1.271
+              },
+              "queue_median_ms": 0.062700011767447,
+              "worker_median_ms": 0.391549983760342,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ]
+      },
+      "6": {
+        "default": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.234400003449991,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.021,
+              "tool_step_ms": 0.044,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 172.84157600271996,
+              "ms": {
+                "p50": 33.395,
+                "p95": 40.07,
+                "p99": 52.367
+              },
+              "process_cpu_seconds": 0.3125,
+              "inference_ms": {
+                "p50": 0.724,
+                "p95": 0.972,
+                "p99": 1.213
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 149.2759370681372,
+              "ms": {
+                "p50": 38.763,
+                "p95": 49.714,
+                "p99": 61.005
+              },
+              "process_cpu_seconds": 0.21875,
+              "inference_ms": {
+                "p50": 0.702,
+                "p95": 0.847,
+                "p99": 1.08
+              },
+              "queue_median_ms": 0.3293999907327816,
+              "worker_median_ms": 1.4063999988138676,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.166999984998256,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.007,
+              "tool_step_ms": 0.026,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 177.11596756162868,
+              "ms": {
+                "p50": 32.508,
+                "p95": 37.664,
+                "p99": 55.539
+              },
+              "process_cpu_seconds": 0.078125,
+              "inference_ms": {
+                "p50": 0.71,
+                "p95": 0.844,
+                "p99": 0.997
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 144.4044537702532,
+              "ms": {
+                "p50": 39.577,
+                "p95": 54.963,
+                "p99": 59.798
+              },
+              "process_cpu_seconds": 0.1875,
+              "inference_ms": {
+                "p50": 0.683,
+                "p95": 0.889,
+                "p99": 1.235
+              },
+              "queue_median_ms": 0.2969499910250306,
+              "worker_median_ms": 1.7375500028720126,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 6.2898999894969165,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.027,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 166.39085071975538,
+              "ms": {
+                "p50": 34.586,
+                "p95": 41.015,
+                "p99": 53.451
+              },
+              "process_cpu_seconds": 0.21875,
+              "inference_ms": {
+                "p50": 0.788,
+                "p95": 0.973,
+                "p99": 1.415
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 142.25960172292477,
+              "ms": {
+                "p50": 40.405,
+                "p95": 56.786,
+                "p99": 66.379
+              },
+              "process_cpu_seconds": 0.171875,
+              "inference_ms": {
+                "p50": 0.764,
+                "p95": 0.91,
+                "p99": 0.984
+              },
+              "queue_median_ms": 0.2523000002838671,
+              "worker_median_ms": 2.0133999933023006,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ],
+        "four": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 5.907299986574799,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.007,
+              "tool_step_ms": 0.027,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 166.77634527600685,
+              "ms": {
+                "p50": 34.52,
+                "p95": 41.834,
+                "p99": 53.372
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.752,
+                "p95": 1.105,
+                "p99": 1.198
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 146.74427645698495,
+              "ms": {
+                "p50": 38.771,
+                "p95": 51.57,
+                "p99": 60.655
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.7,
+                "p95": 0.848,
+                "p99": 0.981
+              },
+              "queue_median_ms": 0.23409999266732484,
+              "worker_median_ms": 1.5087999927345663,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.912699987879023,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.01,
+              "tool_step_ms": 0.031,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 153.56377369027982,
+              "ms": {
+                "p50": 37.022,
+                "p95": 50.225,
+                "p99": 57.22
+              },
+              "process_cpu_seconds": 0.109375,
+              "inference_ms": {
+                "p50": 0.883,
+                "p95": 1.238,
+                "p99": 1.628
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 136.77595369266746,
+              "ms": {
+                "p50": 41.045,
+                "p95": 57.86,
+                "p99": 69.499
+              },
+              "process_cpu_seconds": 0.25,
+              "inference_ms": {
+                "p50": 0.736,
+                "p95": 0.997,
+                "p99": 1.129
+              },
+              "queue_median_ms": 0.2794500032905489,
+              "worker_median_ms": 2.3452000023098662,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 6.194699992192909,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.028,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 167.91485708736982,
+              "ms": {
+                "p50": 34.126,
+                "p95": 40.781,
+                "p99": 54.181
+              },
+              "process_cpu_seconds": 0.1875,
+              "inference_ms": {
+                "p50": 0.739,
+                "p95": 0.986,
+                "p99": 1.051
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 136.3629545519701,
+              "ms": {
+                "p50": 41.004,
+                "p95": 64.3,
+                "p99": 67.921
+              },
+              "process_cpu_seconds": 0.359375,
+              "inference_ms": {
+                "p50": 0.781,
+                "p95": 1.036,
+                "p99": 1.116
+              },
+              "queue_median_ms": 0.28339998971205205,
+              "worker_median_ms": 1.8412500066915527,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ]
+      },
+      "12": {
+        "default": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.514300010167062,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.009,
+              "tool_step_ms": 0.033,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 155.17123663035366,
+              "ms": {
+                "p50": 68.149,
+                "p95": 124.166,
+                "p99": 164.192
+              },
+              "process_cpu_seconds": 0.1875,
+              "inference_ms": {
+                "p50": 0.796,
+                "p95": 1.02,
+                "p99": 1.187
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 121.5587601368752,
+              "ms": {
+                "p50": 89.774,
+                "p95": 146.944,
+                "p99": 195.999
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.813,
+                "p95": 0.949,
+                "p99": 1.085
+              },
+              "queue_median_ms": 0.2393000031588599,
+              "worker_median_ms": 0.9593499999027699,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.340499996440485,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.027,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 144.53390826076907,
+              "ms": {
+                "p50": 71.814,
+                "p95": 136.743,
+                "p99": 163.361
+              },
+              "process_cpu_seconds": 0.25,
+              "inference_ms": {
+                "p50": 0.81,
+                "p95": 1.08,
+                "p99": 1.149
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 108.17299241200308,
+              "ms": {
+                "p50": 97.057,
+                "p95": 186.488,
+                "p99": 217.116
+              },
+              "process_cpu_seconds": 0.15625,
+              "inference_ms": {
+                "p50": 0.829,
+                "p95": 1.084,
+                "p99": 1.308
+              },
+              "queue_median_ms": 0.2503499999875203,
+              "worker_median_ms": 0.8751999994274229,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 7.141999987652525,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.01,
+              "tool_step_ms": 0.033,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 153.1067854789622,
+              "ms": {
+                "p50": 71.658,
+                "p95": 124.029,
+                "p99": 163.047
+              },
+              "process_cpu_seconds": 0.34375,
+              "inference_ms": {
+                "p50": 0.801,
+                "p95": 0.981,
+                "p99": 1.269
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 120.4998817105301,
+              "ms": {
+                "p50": 86.546,
+                "p95": 146.259,
+                "p99": 185.955
+              },
+              "process_cpu_seconds": 0.390625,
+              "inference_ms": {
+                "p50": 0.805,
+                "p95": 1.017,
+                "p99": 1.128
+              },
+              "queue_median_ms": 0.2748500119196251,
+              "worker_median_ms": 0.9303500119131058,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ],
+        "four": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.737800023984164,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.011,
+              "tool_step_ms": 0.03,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 158.07015311065686,
+              "ms": {
+                "p50": 69.289,
+                "p95": 116.688,
+                "p99": 149.205
+              },
+              "process_cpu_seconds": 0.21875,
+              "inference_ms": {
+                "p50": 0.815,
+                "p95": 1.014,
+                "p99": 1.232
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 110.11395785157718,
+              "ms": {
+                "p50": 92.551,
+                "p95": 186.382,
+                "p99": 235.754
+              },
+              "process_cpu_seconds": 0.15625,
+              "inference_ms": {
+                "p50": 0.851,
+                "p95": 1.06,
+                "p99": 1.159
+              },
+              "queue_median_ms": 0.23484999837819487,
+              "worker_median_ms": 1.0627999872667715,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.504999997559935,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.009,
+              "tool_step_ms": 0.029,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 156.01421133420195,
+              "ms": {
+                "p50": 68.465,
+                "p95": 122.639,
+                "p99": 163.153
+              },
+              "process_cpu_seconds": 0.25,
+              "inference_ms": {
+                "p50": 0.72,
+                "p95": 0.87,
+                "p99": 0.997
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 112.97625493414583,
+              "ms": {
+                "p50": 92.913,
+                "p95": 166.171,
+                "p99": 197.025
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.857,
+                "p95": 1.062,
+                "p99": 1.259
+              },
+              "queue_median_ms": 0.28915000439155847,
+              "worker_median_ms": 0.9484000038355589,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 7.404900010442361,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.011,
+              "tool_step_ms": 0.033,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 132.70449098278644,
+              "ms": {
+                "p50": 78.5,
+                "p95": 190.25,
+                "p99": 229.045
+              },
+              "process_cpu_seconds": 0.296875,
+              "inference_ms": {
+                "p50": 0.956,
+                "p95": 1.264,
+                "p99": 1.472
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 109.41166430607363,
+              "ms": {
+                "p50": 99.786,
+                "p95": 155.002,
+                "p99": 198.406
+              },
+              "process_cpu_seconds": 0.15625,
+              "inference_ms": {
+                "p50": 0.88,
+                "p95": 1.228,
+                "p99": 1.329
+              },
+              "queue_median_ms": 0.2364999963901937,
+              "worker_median_ms": 1.0753999958978966,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ]
+      },
+      "24": {
+        "default": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.577599997399375,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.008,
+              "tool_step_ms": 0.028,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 92.04447343454495,
+              "ms": {
+                "p50": 168.34,
+                "p95": 690.399,
+                "p99": 1017.452
+              },
+              "process_cpu_seconds": 0.3125,
+              "inference_ms": {
+                "p50": 0.866,
+                "p95": 1.0,
+                "p99": 1.185
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 79.71434629668907,
+              "ms": {
+                "p50": 173.076,
+                "p95": 744.801,
+                "p99": 1244.614
+              },
+              "process_cpu_seconds": 0.390625,
+              "inference_ms": {
+                "p50": 0.844,
+                "p95": 0.993,
+                "p99": 1.03
+              },
+              "queue_median_ms": 0.25630000163801014,
+              "worker_median_ms": 0.989549997029826,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 6.850000005215406,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.009,
+              "tool_step_ms": 0.029,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 91.11086005120734,
+              "ms": {
+                "p50": 168.035,
+                "p95": 707.762,
+                "p99": 1039.73
+              },
+              "process_cpu_seconds": 0.515625,
+              "inference_ms": {
+                "p50": 0.761,
+                "p95": 1.079,
+                "p99": 1.428
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 75.48591225215455,
+              "ms": {
+                "p50": 194.608,
+                "p95": 743.867,
+                "p99": 1257.709
+              },
+              "process_cpu_seconds": 0.640625,
+              "inference_ms": {
+                "p50": 0.881,
+                "p95": 1.106,
+                "p99": 1.313
+              },
+              "queue_median_ms": 0.26020000223070383,
+              "worker_median_ms": 1.0010999831138179,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 7.052800006931648,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.01,
+              "tool_step_ms": 0.031,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 95.5822215805562,
+              "ms": {
+                "p50": 171.644,
+                "p95": 598.022,
+                "p99": 862.129
+              },
+              "process_cpu_seconds": 0.203125,
+              "inference_ms": {
+                "p50": 0.86,
+                "p95": 1.211,
+                "p99": 1.386
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 78.2272097578029,
+              "ms": {
+                "p50": 183.148,
+                "p95": 780.313,
+                "p99": 1147.723
+              },
+              "process_cpu_seconds": 0.375,
+              "inference_ms": {
+                "p50": 0.907,
+                "p95": 1.229,
+                "p99": 1.326
+              },
+              "queue_median_ms": 0.3543499915394932,
+              "worker_median_ms": 1.0949000134132802,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ],
+        "four": [
+          {
+            "repeat": 1,
+            "fallback_probe": {
+              "ms": 6.5839999879244715,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.01,
+              "tool_step_ms": 0.029,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 88.01909720918201,
+              "ms": {
+                "p50": 183.478,
+                "p95": 722.761,
+                "p99": 970.259
+              },
+              "process_cpu_seconds": 0.4375,
+              "inference_ms": {
+                "p50": 0.96,
+                "p95": 1.324,
+                "p99": 1.453
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 79.64648641532722,
+              "ms": {
+                "p50": 181.741,
+                "p95": 664.43,
+                "p99": 1080.176
+              },
+              "process_cpu_seconds": 0.5625,
+              "inference_ms": {
+                "p50": 0.831,
+                "p95": 1.043,
+                "p99": 1.215
+              },
+              "queue_median_ms": 0.2937499957624823,
+              "worker_median_ms": 0.9491499949945137,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 2,
+            "fallback_probe": {
+              "ms": 7.123799994587898,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.011,
+              "tool_step_ms": 0.032,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 97.53929492445478,
+              "ms": {
+                "p50": 167.141,
+                "p95": 676.926,
+                "p99": 961.079
+              },
+              "process_cpu_seconds": 0.265625,
+              "inference_ms": {
+                "p50": 0.818,
+                "p95": 1.065,
+                "p99": 1.294
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 76.14303062182898,
+              "ms": {
+                "p50": 174.398,
+                "p95": 719.905,
+                "p99": 1073.219
+              },
+              "process_cpu_seconds": 0.421875,
+              "inference_ms": {
+                "p50": 0.878,
+                "p95": 1.044,
+                "p99": 1.19
+              },
+              "queue_median_ms": 0.27844999567605555,
+              "worker_median_ms": 0.9862000006251037,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          },
+          {
+            "repeat": 3,
+            "fallback_probe": {
+              "ms": 6.529999984195456,
+              "status": 200,
+              "low_confidence": true,
+              "steps": 1,
+              "tools": 0,
+              "retries": 0,
+              "stop": "completed",
+              "fallback": null,
+              "provider_ms": 0.009,
+              "tool_step_ms": 0.029,
+              "tool_status": "direct_response"
+            },
+            "predict": {
+              "n": 120,
+              "errors": 0,
+              "rps": 91.43783016356589,
+              "ms": {
+                "p50": 168.394,
+                "p95": 588.711,
+                "p99": 987.06
+              },
+              "process_cpu_seconds": 0.3125,
+              "inference_ms": {
+                "p50": 0.85,
+                "p95": 0.962,
+                "p99": 1.039
+              },
+              "queue_median_ms": null,
+              "worker_median_ms": null,
+              "steps": 0,
+              "tools": 0,
+              "retries": 0
+            },
+            "agent/chat": {
+              "n": 120,
+              "errors": 0,
+              "rps": 74.82424253150069,
+              "ms": {
+                "p50": 181.201,
+                "p95": 707.695,
+                "p99": 1098.414
+              },
+              "process_cpu_seconds": 0.53125,
+              "inference_ms": {
+                "p50": 0.864,
+                "p95": 1.088,
+                "p99": 1.3
+              },
+              "queue_median_ms": 0.2901999978348613,
+              "worker_median_ms": 0.9798499959288165,
+              "steps": 240,
+              "tools": 120,
+              "retries": 0
+            }
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "file": "phase22-load.json",
+      "sha256": "de916e7bd6f1a6477e674438dcbcf5962db061f65b9cc7526aed2e339d43e6f1"
+    }
   }
 }

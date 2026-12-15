@@ -15,6 +15,25 @@ Temperature scaling lowered original synthetic ECE from 0.0642 to 0.0033 for the
 
 ![Frozen v3 calibration and risk versus coverage](../docs/screenshots/phase21-calibration.svg)
 
+## Phase 22 loopback latency
+
+[Paired trials](performance.json) ran at `9ce210d7ef6aace0ca0211bd58d6807e650c86c1` using the saved serving model, a fake provider and disposable SQLite. Each cell represents three trials of 120 chat requests and 120 prediction requests per trial. Configuration order alternated between repetitions. The table shows the median of the three chat trial results for each statistic.
+
+| Clients | Executor | p50 ms | p95 ms | p99 ms | Valid chat requests/s |
+|---:|---|---:|---:|---:|---:|
+| 1 | Default | 6.916 | 7.679 | 7.956 | 143.59 |
+| 1 | Four workers | 6.808 | 7.838 | 9.731 | 143.88 |
+| 6 | Default | 39.577 | 54.963 | 61.005 | 144.40 |
+| 6 | Four workers | 41.004 | 57.860 | 67.921 | 136.78 |
+| 12 | Default | 89.774 | 146.944 | 195.999 | 120.50 |
+| 12 | Four workers | 92.913 | 166.171 | 198.406 | 110.11 |
+| 24 | Default | 183.148 | 744.801 | 1244.614 | 78.23 |
+| 24 | Four workers | 181.201 | 707.695 | 1080.176 | 76.14 |
+
+All 2,880 timed chats returned the expected order result in two steps with one tool and zero retries. All 2,880 prediction requests returned 200. At 24 clients the default p95 ranged from 743.867 to 780.313 ms between trials. Four workers reduced the median p95 there by 5.0% and the median p99 by 13.2%, while reducing throughput by 2.7%. At 6 and 12 clients the cap worsened median p95 and throughput. Across all cells the median of median executor queue times was at or below 0.297 ms and median classifier time stayed below 0.9 ms. Those center estimates suggest the need to investigate request scheduling and browser or client effects before attributing the tail to an individual stage. They do not locate the source of individual outliers.
+
+The default worker count remains in service. This experiment kept deadline and transaction handling fixed and added benchmark-only timing for classifier, queue and worker service durations. Results describe a shared-host loopback workload, with no live provider latency, cost or token measurements.
+
 **Phases 1–17** · [Application 6e10192](https://github.com/rsharma2be23-cloud/ReliableAI/commit/6e1019278f574239f46092fd678bc365926439aa) · [Last included push d0d97ec](https://github.com/rsharma2be23-cloud/ReliableAI/commit/d0d97ecec83979aa4528bef1b84bae7b508d6382) · [Machine-readable summary](summary.json) · [Résumé selections](RESUME_METRICS.md)
 
 The agent passed **50/50** fixed trajectories and **16/16** scripted checks. The serving classifier correctly labeled **3,610/3,642** synthetic examples but only **8/24** and **26/54** handwritten examples. These outcomes measure different things. The trajectory harness supplies its own intent signal, so its pass rate cannot establish the classifier's reliability on customer messages.
