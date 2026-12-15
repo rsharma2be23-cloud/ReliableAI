@@ -1,0 +1,187 @@
+"""AI-authored fictional utterances, frozen before scoring."""
+
+# Zero or more words can overlap prior data. The runner audits near duplicates.
+# Tuple positions define training, development, calibration, and final holdout.
+EXAMPLES = {
+    "cancel_order": (
+        "stop my order",
+        "void the purchase",
+        "call off my order",
+        "bought by mistake, cncel before dispatch",
+    ),
+    "change_order": (
+        "modify my order",
+        "change item quantity",
+        "edit my purchase",
+        "swap the blue mug for a red one on my paid order",
+    ),
+    "change_shipping_address": (
+        "reroute this parcel",
+        "wrong shipping postcode",
+        "send it elsewhere",
+        "courier needs to go to the office instead",
+    ),
+    "check_cancellation_fee": (
+        "cancellation cost",
+        "price to cancel",
+        "is cancelling free",
+        "would backing out incur a penalty",
+    ),
+    "check_invoice": (
+        "view past invoices",
+        "inspect my bill",
+        "verify invoice amount",
+        "which screen shows last week's itemised charges",
+    ),
+    "check_payment_methods": (
+        "payment types accepted",
+        "do you take cheques",
+        "what cards work",
+        "can I use prepaid debit at checkout",
+    ),
+    "check_refund_policy": (
+        "return window",
+        "refund conditions",
+        "money back rules",
+        "does your guarantee cover opened boxes",
+    ),
+    "complaint": (
+        "lodge a complaint",
+        "report bad service",
+        "where do I complain",
+        "I need to raise a grievance over that damaged box",
+    ),
+    "contact_customer_service": (
+        "customer care number",
+        "support email address",
+        "how to contact support",
+        "what is the help desk mailing address",
+    ),
+    "contact_human_agent": (
+        "live agent please",
+        "speak with a person",
+        "put me through to a human",
+        "can somone live take over this conversation",
+    ),
+    "create_account": (
+        "sign up for membership",
+        "open a new account",
+        "make a login profile",
+        "first visit here, how do I join",
+    ),
+    "delete_account": (
+        "close my account",
+        "remove my profile",
+        "delete my login",
+        "erase my membership and its data",
+    ),
+    "delivery_options": (
+        "shipping methods",
+        "overnight postage offered",
+        "express delivery available",
+        "can a courier leave it at a pickup locker",
+    ),
+    "delivery_period": (
+        "shipping duration",
+        "typical transit time",
+        "how long does delivery take",
+        "how many days does standard post need",
+    ),
+    "edit_account": (
+        "update profile settings",
+        "edit account details",
+        "change my personal details",
+        "my surname changed, where do I fix that",
+    ),
+    "get_invoice": (
+        "download an invoice",
+        "send me my receipt",
+        "need a bill copy",
+        "forward the tax document for this sale",
+    ),
+    "get_refund": (
+        "give my money back",
+        "start a return for refund",
+        "request reimbursement",
+        "please reverse the charge for this item",
+    ),
+    "newsletter_subscription": (
+        "stop marketing email",
+        "join the newsletter",
+        "unsubscribe from offers",
+        "remove me from the weekly deals mailing list",
+    ),
+    "payment_issue": (
+        "card payment failed",
+        "charged twice",
+        "payment stuck",
+        "checkout keeps declning a working card",
+    ),
+    "place_order": (
+        "buy an item",
+        "place a new order",
+        "how do I pay for my cart",
+        "walk me through buying the things in my basket",
+    ),
+    "recover_password": (
+        "forgot password",
+        "need reset link",
+        "restore my password",
+        "cannot remember my secret login phrase",
+    ),
+    "registration_problems": (
+        "cannot register",
+        "signup error",
+        "registration fails",
+        "verification page freezes when I try to join",
+    ),
+    "review": (
+        "rate this service",
+        "post a review",
+        "leave public feedback",
+        "where may I share my experience with other buyers",
+    ),
+    "set_up_shipping_address": (
+        "add delivery location",
+        "save a shipping address",
+        "set default shipping address",
+        "my address book is empty, how do I enter home",
+    ),
+    "switch_account": (
+        "switch user profiles",
+        "use another account",
+        "change active login",
+        "log me into the work profile instead of personal",
+    ),
+    "track_order": (
+        "track my parcel",
+        "check delivery progress",
+        "where is my package",
+        "has the courier reached my street yet",
+    ),
+    "track_refund": (
+        "refund status check",
+        "still awaiting reimbursement",
+        "where is my refund",
+        "when will the reversed charge appear in my bank",
+    ),
+}
+
+UNRELATED = (
+    "Where is Orion tonight",
+    "Give me a soup recipe",
+    "Order the planets by size",
+    "Track my morning run",
+    "Review this poem",
+    "Cancel my tennis lesson",
+    "Return the maximum of an array",
+    "Create a fantasy character",
+    "Change the key of this song",
+    "Switch off the lights",
+    "Who won the match",
+    "Write a newsletter about the ocean",
+    "Describe delivery in public speaking",
+    "Define invoice as a noun",
+    "Compute compound interest",
+    "Debug my login component",
+)
