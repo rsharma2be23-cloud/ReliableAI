@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-label="Frozen v3 calibration and selective risk across four classifiers">
+<rect width="900" height="420" fill="white"/>
+<g font-family="system-ui,sans-serif" fill="#1f2937">
+<text x="55" y="32" font-size="21">Calibration · 27 frozen synthetic prompts</text>
+<path d="M55 60V330 M55 330h320" stroke="#dbe0e8"/>
+<text x="55" y="349" text-anchor="middle" font-size="12">0</text>
+<text x="47" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M119 60V330 M55 276h320" stroke="#dbe0e8"/>
+<text x="119" y="349" text-anchor="middle" font-size="12">0.2</text>
+<text x="47" y="280" text-anchor="end" font-size="12">0.2</text>
+<path d="M183 60V330 M55 222h320" stroke="#dbe0e8"/>
+<text x="183" y="349" text-anchor="middle" font-size="12">0.4</text>
+<text x="47" y="226" text-anchor="end" font-size="12">0.4</text>
+<path d="M247 60V330 M55 168h320" stroke="#dbe0e8"/>
+<text x="247" y="349" text-anchor="middle" font-size="12">0.6</text>
+<text x="47" y="172" text-anchor="end" font-size="12">0.6</text>
+<path d="M311 60V330 M55 114h320" stroke="#dbe0e8"/>
+<text x="311" y="349" text-anchor="middle" font-size="12">0.8</text>
+<text x="47" y="118" text-anchor="end" font-size="12">0.8</text>
+<path d="M375 60V330 M55 60h320" stroke="#dbe0e8"/>
+<text x="375" y="349" text-anchor="middle" font-size="12">1</text>
+<text x="47" y="64" text-anchor="end" font-size="12">1</text>
+<text x="215" y="368" text-anchor="middle" font-size="14">Mean top-class probability</text>
+<text x="20" y="195" transform="rotate(-90 20 195)" text-anchor="middle" font-size="14">Empirical accuracy</text>
+<text x="500" y="32" font-size="21">Selective risk · 27 frozen synthetic prompts</text>
+<path d="M500 60V330 M500 330h320" stroke="#dbe0e8"/>
+<text x="500" y="349" text-anchor="middle" font-size="12">0</text>
+<text x="492" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M564 60V330 M500 276h320" stroke="#dbe0e8"/>
+<text x="564" y="349" text-anchor="middle" font-size="12">0.2</text>
+<text x="492" y="280" text-anchor="end" font-size="12">0.2</text>
+<path d="M628 60V330 M500 222h320" stroke="#dbe0e8"/>
+<text x="628" y="349" text-anchor="middle" font-size="12">0.4</text>
+<text x="492" y="226" text-anchor="end" font-size="12">0.4</text>
+<path d="M692 60V330 M500 168h320" stroke="#dbe0e8"/>
+<text x="692" y="349" text-anchor="middle" font-size="12">0.6</text>
+<text x="492" y="172" text-anchor="end" font-size="12">0.6</text>
+<path d="M756 60V330 M500 114h320" stroke="#dbe0e8"/>
+<text x="756" y="349" text-anchor="middle" font-size="12">0.8</text>
+<text x="492" y="118" text-anchor="end" font-size="12">0.8</text>
+<path d="M820 60V330 M500 60h320" stroke="#dbe0e8"/>
+<text x="820" y="349" text-anchor="middle" font-size="12">1</text>
+<text x="492" y="64" text-anchor="end" font-size="12">1</text>
+<text x="660" y="368" text-anchor="middle" font-size="14">Coverage</text>
+<text x="465" y="195" transform="rotate(-90 465 195)" text-anchor="middle" font-size="14">Accepted error rate</text>
+<path d="M55 330L375 60" stroke="#64748b" stroke-dasharray="6 4"/>
+<circle cx="74.41915363526515" cy="330.0" r="4.0" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="102.99050328978893" cy="312.0" r="6.872983346207417" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="137.72390971071923" cy="195.0" r="5.0" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="170.69330676956804" cy="330.0" r="4.732050807568877" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="197.91982150825652" cy="330.0" r="4.414213562373095" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="227.74129434943507" cy="330.0" r="4.0" fill="#2455a4" fill-opacity=".7"/>
+<circle cx="264.45594669290955" cy="330.0" r="4.0" fill="#2455a4" fill-opacity=".7"/>
+<polyline points="511.85185185185185,60.0 523.7037037037037,60.0 535.5555555555555,60.0 547.4074074074074,60.0 559.2592592592592,60.0 571.1111111111111,60.0 582.9629629629629,60.0 594.8148148148148,60.0 606.6666666666666,90.0 618.5185185185185,87.0 630.3703703703703,109.09090909090907 642.2222222222222,127.5 654.0740740740741,122.30769230769229 677.7777777777778,114.0 701.4814814814815,107.64705882352942 737.037037037037,100.5 748.8888888888889,98.57142857142858 760.7407407407406,96.81818181818181 784.4444444444445,93.75 808.1481481481482,91.15384615384616 820.0,90.0" fill="none" stroke="#2455a4" stroke-width="2"/>
+<text x="55" y="401" fill="#2455a4" font-size="15">Serving</text>
+<circle cx="77.22406735252791" cy="195.0" r="4.414213562373095" fill="#007968" fill-opacity=".7"/>
+<circle cx="101.75670343689191" cy="262.5" r="6.464101615137754" fill="#007968" fill-opacity=".7"/>
+<circle cx="132.5183045946588" cy="330.0" r="5.0" fill="#007968" fill-opacity=".7"/>
+<circle cx="159.4083123804953" cy="195.0" r="5.0" fill="#007968" fill-opacity=".7"/>
+<circle cx="195.59543114596806" cy="240.0" r="4.732050807568877" fill="#007968" fill-opacity=".7"/>
+<circle cx="269.10356756708677" cy="195.0" r="4.414213562373095" fill="#007968" fill-opacity=".7"/>
+<polyline points="511.85185185185185,330.0 523.7037037037037,195.0 535.5555555555555,150.0 559.2592592592592,168.0 571.1111111111111,150.0 582.9629629629629,175.71428571428572 594.8148148148148,161.25 606.6666666666666,180.0 618.5185185185185,168.0 630.3703703703703,158.1818181818182 654.0740740740741,143.0769230769231 665.9259259259259,137.14285714285714 677.7777777777778,150.0 689.6296296296296,144.375 701.4814814814815,139.41176470588235 725.1851851851852,145.26315789473685 737.037037037037,154.5 760.7407407407406,145.90909090909093 784.4444444444445,138.75 796.2962962962963,135.6 808.1481481481482,143.0769230769231 820.0,140.0" fill="none" stroke="#007968" stroke-width="2"/>
+<text x="260" y="401" fill="#007968" font-size="15">Word + char</text>
+<circle cx="80.77657507539811" cy="330.0" r="4.732050807568877" fill="#b05c03" fill-opacity=".7"/>
+<circle cx="100.27903331930891" cy="249.0" r="6.16227766016838" fill="#b05c03" fill-opacity=".7"/>
+<circle cx="135.03201690493933" cy="291.42857142857144" r="5.645751311064591" fill="#b05c03" fill-opacity=".7"/>
+<circle cx="166.28435779748065" cy="195.0" r="5.0" fill="#b05c03" fill-opacity=".7"/>
+<circle cx="203.2124616172828" cy="330.0" r="4.0" fill="#b05c03" fill-opacity=".7"/>
+<circle cx="268.5663119068937" cy="195.0" r="4.414213562373095" fill="#b05c03" fill-opacity=".7"/>
+<polyline points="511.85185185185185,330.0 523.7037037037037,195.0 535.5555555555555,150.0 547.4074074074074,195.0 559.2592592592592,168.0 571.1111111111111,195.0 582.9629629629629,175.71428571428572 594.8148148148148,195.0 606.6666666666666,180.0 618.5185185185185,168.0 630.3703703703703,158.1818181818182 642.2222222222222,150.0 654.0740740740741,143.0769230769231 665.9259259259259,137.14285714285714 677.7777777777778,132.0 701.4814814814815,155.2941176470588 713.3333333333333,150.0 725.1851851851852,145.26315789473685 784.4444444444445,138.75 796.2962962962963,135.6 808.1481481481482,132.6923076923077 820.0,130.0" fill="none" stroke="#b05c03" stroke-width="2"/>
+<text x="465" y="401" fill="#b05c03" font-size="15">Augmented</text>
+<circle cx="86.09942830604886" cy="330.0" r="4.0" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="104.35320211887905" cy="330.0" r="4.0" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="133.50548941991073" cy="276.0" r="5.23606797749979" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="152.55188806082108" cy="330.0" r="4.0" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="193.62085436814627" cy="195.0" r="5.0" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="227.63814578425803" cy="330.0" r="4.414213562373095" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="254.5312753907835" cy="330.0" r="4.414213562373095" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="292.89985562950733" cy="330.0" r="5.23606797749979" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="324.85453633328643" cy="60.0" r="4.414213562373095" fill="#a62b57" fill-opacity=".7"/>
+<circle cx="355.7222904922544" cy="195.0" r="5.0" fill="#a62b57" fill-opacity=".7"/>
+<polyline points="535.5555555555555,150.0 547.4074074074074,195.0 559.2592592592592,222.0 571.1111111111111,240.0 582.9629629629629,214.28571428571428 606.6666666666666,180.0 618.5185185185185,168.0 630.3703703703703,158.1818181818182 642.2222222222222,150.0 654.0740740740741,143.0769230769231 665.9259259259259,137.14285714285714 677.7777777777778,132.0 689.6296296296296,127.5 701.4814814814815,123.52941176470588 725.1851851851852,145.26315789473685 737.037037037037,141.0 748.8888888888889,137.14285714285714 760.7407407407406,145.90909090909093 784.4444444444445,138.75 796.2962962962963,135.6 808.1481481481482,132.6923076923077 820.0,130.0" fill="none" stroke="#a62b57" stroke-width="2"/>
+<text x="670" y="401" fill="#a62b57" font-size="15">Calibrated</text>
+</g></svg>

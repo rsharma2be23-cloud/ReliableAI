@@ -1,5 +1,20 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 21 intent generalization
+
+The [frozen study](ml_evaluation.json) ran at `64013b1b74213da707c9d6bcfc6dd328d699165e`. It reused the recorded exact normalization and 0.88 character four-gram cosine overlap checks, segregated development and calibration cases, and reserved 27 AI-authored labeled prompts and 16 unrelated prompts before scoring. These small diagnostics contain fictional requests. Candidate training used 14,726 clean examples, plus 27 extra AI-authored examples for the augmentation arm. Each model used the same 0.65 acceptance threshold.
+
+| Model | Original synthetic | Field-v1 | Shift-v2 | Frozen v3 | Wrong accepted Shift-v2 | Unrelated rejected, v3 |
+|---|---:|---:|---:|---:|---:|---:|
+| Serving | 3,610/3,642 | 8/24 | 26/54 | 3/27 | 3 | 12/16 |
+| Word + character logistic | 3,626/3,642 | 8/24 | 24/54 | 8/27 | 1 | 14/16 |
+| Augmented logistic | 3,627/3,642 | 8/24 | 24/54 | 7/27 | 0 | 14/16 |
+| Augmented + temperature | 3,627/3,642 | 8/24 | 24/54 | 7/27 | 9 | 8/16 |
+
+Temperature scaling lowered original synthetic ECE from 0.0642 to 0.0033 for the augmented model. Frozen v3 ECE rose from 0.1476 to 0.3395. The unaugmented candidate improved frozen v3 by five correct cases but lost two on Shift-v2. The sparse model median was 1.214 ms against 0.497 ms serving on 270 warmed single-example predictions per model. Evidence supports retaining the deployed classifier. Full confusion matrices, precision, recall, F1, Brier scores, coverage and latency are in the [study metrics](ml_evaluation.json).
+
+![Frozen v3 calibration and risk versus coverage](../docs/screenshots/phase21-calibration.svg)
+
 **Phases 1–17** · [Application 6e10192](https://github.com/rsharma2be23-cloud/ReliableAI/commit/6e1019278f574239f46092fd678bc365926439aa) · [Last included push d0d97ec](https://github.com/rsharma2be23-cloud/ReliableAI/commit/d0d97ecec83979aa4528bef1b84bae7b508d6382) · [Machine-readable summary](summary.json) · [Résumé selections](RESUME_METRICS.md)
 
 The agent passed **50/50** fixed trajectories and **16/16** scripted checks. The serving classifier correctly labeled **3,610/3,642** synthetic examples but only **8/24** and **26/54** handwritten examples. These outcomes measure different things. The trajectory harness supplies its own intent signal, so its pass rate cannot establish the classifier's reliability on customer messages.
