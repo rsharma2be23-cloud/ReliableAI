@@ -26,7 +26,7 @@ def duration(value):
 class Quota:
     monotonic = staticmethod(monotonic)
 
-    def __init__(self, conn, revision, limits, max_attempts):
+    def __init__(self, conn, revision, limits, max_attempts, *, reviewed_from=None):
         self.conn = conn
         self.limits = limits
         self.max_attempts = max_attempts
@@ -50,11 +50,21 @@ class Quota:
             CREATE TABLE IF NOT EXISTS signals (
                 scope TEXT PRIMARY KEY, remaining INTEGER, until REAL
             );
+            CREATE TABLE IF NOT EXISTS revision_history (
+                previous_revision TEXT, next_revision TEXT, changed_at REAL
+            );
         """)
         with conn:
             conn.execute("INSERT OR IGNORE INTO protocol VALUES(1,?)", (revision,))
-            if conn.execute("SELECT revision FROM protocol").fetchone()[0] != revision:
-                raise ValueError("Checkpoint revision changed")
+            current = conn.execute("SELECT revision FROM protocol").fetchone()[0]
+            if current != revision:
+                if current != reviewed_from:
+                    raise ValueError("Checkpoint revision changed")
+                conn.execute(
+                    "INSERT INTO revision_history VALUES(?,?,?)",
+                    (current, revision, time()),
+                )
+                conn.execute("UPDATE protocol SET revision=? WHERE id=1", (revision,))
 
     def _wait(self, model, in_tokens, out_tokens, slots=1):
         now = time()
@@ -130,6 +140,14 @@ class Quota:
             await asyncio.sleep(delay + 0.1)
 
     async def reserve(self, in_tokens, out_tokens):
+        if (
+            self.identity[0] == "qwen_recheck"
+            and self.conn.execute(
+                "SELECT count(*) FROM attempts WHERE stage='qwen_recheck'"
+            ).fetchone()[0]
+            >= 2
+        ):
+            raise QuotaStop("qwen_diagnostic_attempt_limit")
         model = self.identity[1]
         if self._wait(model, in_tokens, out_tokens):
             raise QuotaStop("quota_during_case")
@@ -195,7 +213,7 @@ class Quota:
                 )
 
     def rows(self):
-        rows = {"smoke": {}, "panel": {}}
+        rows = {"smoke": {}, "panel": {}, "qwen_recheck": {}, "oss_panel": {}}
         for stage, model, result in self.conn.execute(
             "SELECT stage,model,result FROM results ORDER BY rowid"
         ):
@@ -220,3 +238,11 @@ class Quota:
         cursor = self.conn.execute("SELECT * FROM attempts ORDER BY id")
         fields = [item[0] for item in cursor.description]
         return [dict(zip(fields, row)) for row in cursor]
+
+    def revisions(self):
+        return [
+            {"from": old, "to": new, "unix_seconds": changed_at}
+            for old, new, changed_at in self.conn.execute(
+                "SELECT * FROM revision_history ORDER BY rowid"
+            )
+        ]

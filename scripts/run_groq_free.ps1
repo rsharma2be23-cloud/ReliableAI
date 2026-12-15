@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [switch]$ConfirmFreePlan,
-    [switch]$AuthorizeFreeRun
+    [switch]$AuthorizeFreeRun,
+    [ValidateSet('full','qwen-diagnostic','oss-only')]
+    [string]$Mode = 'full'
 )
 
 if (!$ConfirmFreePlan -or !$AuthorizeFreeRun) {
@@ -14,7 +16,7 @@ $archive = 'E:\ReliableAI-local\research-e1d7a6d-19-23\phase24b'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     . .\scripts\dev-storage.ps1
-    & .\backend\.venv\Scripts\python.exe -m reliable_ai.evaluation.groq_free (Join-Path $archive 'free-limits.json') $archive --confirm-free-plan --authorize-free-run
+    & .\backend\.venv\Scripts\python.exe -m reliable_ai.evaluation.groq_free (Join-Path $archive 'free-limits.json') $archive --confirm-free-plan --authorize-free-run --mode $Mode
     $evaluationExit = $LASTEXITCODE
 } finally {
     Pop-Location

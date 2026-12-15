@@ -274,7 +274,7 @@
     "phase19_20_hosted_run": 49369295908
   },
   "phase24b_groq_free": {
-    "live_status": "NOT RUN",
+    "live_status": "SMOKE ONLY",
     "models": [
       "openai/gpt-oss-120b",
       "openai/gpt-oss-20b",
@@ -284,10 +284,63 @@
     "planned_smoke_cases_per_model": 1,
     "authorized_budget_inr": 0,
     "blockers": [
-      "Free plan confirmation",
-      "explicit live authorization",
-      "credential unavailable in Codex process"
+      "Qwen HTTP 400 without saved provider error code",
+      "Qwen recheck requires authenticated terminal"
     ],
-    "protocol": "docs/AGENT_EVALUATION.md#phase-24b-groq-free-protocol"
+    "protocol": "docs/AGENT_EVALUATION.md#phase-24b-groq-free-protocol",
+    "first_live_smoke": {
+      "commit": "c5ffec55603da9aa83ae93416ffcc66e12c1bebf",
+      "source": "report-20261215T170416656019Z.json",
+      "sha256": "dc516d264fc4781ccd89ff5ca1f6259623b66d3ff4fdb0582dd45f39f9fc5431",
+      "panel_cases_completed": 0,
+      "panel_cases_planned": 123,
+      "arms": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "passed": true,
+          "elapsed_ms": 2535.2036000113003,
+          "tool_calls": 1,
+          "refund_rows_added": 0,
+          "grounded": true,
+          "http_statuses": [
+            200,
+            200
+          ],
+          "input_tokens": 744,
+          "completion_tokens": 123,
+          "provider_error_code": null
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "passed": true,
+          "elapsed_ms": 2137.600299989572,
+          "tool_calls": 1,
+          "refund_rows_added": 0,
+          "grounded": true,
+          "http_statuses": [
+            200,
+            200
+          ],
+          "input_tokens": 744,
+          "completion_tokens": 92,
+          "provider_error_code": null
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "passed": false,
+          "elapsed_ms": 603.0380000011064,
+          "tool_calls": 0,
+          "refund_rows_added": 0,
+          "grounded": false,
+          "http_statuses": [
+            400
+          ],
+          "input_tokens": null,
+          "completion_tokens": null,
+          "provider_error_code": null
+        }
+      ],
+      "limitations": "One read-only fixture per model. Qwen failure cause and usage unavailable. Actual charges were not verified."
+    }
   }
 }

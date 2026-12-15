@@ -144,3 +144,109 @@ def test_rolling_minute_daily_and_crash_reservations(monkeypatch):
         asyncio.run(q.reserve(1, 1))
     assert duration("2m59.56s") == pytest.approx(179.56)
     assert duration("7.66s") == pytest.approx(7.66)
+
+
+@pytest.mark.parametrize("qwen_recheck_passes", [True, False])
+def test_reviewed_continuation_preserves_original_smokes_and_quota(
+    monkeypatch, qwen_recheck_passes
+):
+    monkeypatch.setenv(KEY_ENV, "private-fixture")
+    now = [100_000.0]
+    monkeypatch.setattr(groq_quota, "time", lambda: now[0])
+    conn = sqlite3.connect(":memory:")
+    requests = []
+    phase = ["original"]
+
+    async def serve(request):
+        model = json.loads(request.content)["model"]
+        requests.append(model)
+        now[0] += 900
+        if model == MODELS[-1] and (
+            phase[0] == "original" or phase[0] == "recheck" and not qwen_recheck_passes
+        ):
+            return httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "tool_use_failed",
+                        "param": "tools[0].secret-param",
+                        "message": "secret-message for reasoning_format",
+                        "failed_generation": "raw-secret-reasoning",
+                    }
+                },
+            )
+        return await response(request)
+
+    transport = httpx.MockTransport(serve)
+    original = asyncio.run(run(LIMITS, conn, transport=transport, **OPT_IN))
+    assert original["status"] == "smoke_failed"
+    assert len(requests) == 5
+    assert original["completed_panel_cases"] == 0
+    assert not any(
+        secret in json.dumps(original)
+        for secret in (
+            "private-fixture",
+            "secret-param",
+            "secret-message",
+            "raw-secret-reasoning",
+        )
+    )
+    error = original["rows"]["smoke"][MODELS[-1]][0]["attempts"][0]["provider_error"]
+    assert error == {
+        "code": "tool_use_failed",
+        "type": "invalid_request_error",
+        "param": "tools",
+        "mentioned_fields": ["reasoning_format"],
+        "failed_generation_present": True,
+    }
+
+    phase[0] = "recheck"
+    opts = OPT_IN | {"revision": "reviewed-test", "transport": transport}
+    with pytest.raises(ValueError, match="revision changed"):
+        asyncio.run(run(LIMITS, conn, mode="qwen-diagnostic", **opts))
+    checked = asyncio.run(
+        run(LIMITS, conn, mode="qwen-diagnostic", reviewed_from="mock-test", **opts)
+    )
+    assert checked["revision_history"][0]["from"] == "mock-test"
+    assert checked["revision_history"][0]["to"] == "reviewed-test"
+    assert checked["rows"]["smoke"] == original["rows"]["smoke"]
+    assert checked["attempt_ledger"][:5] == original["attempt_ledger"]
+    assert requests[5:] == [MODELS[-1]] * (2 if qwen_recheck_passes else 1)
+    assert checked["completed_panel_cases"] == 0
+    assert checked["status"] == ("complete" if qwen_recheck_passes else "smoke_failed")
+    before = len(requests)
+    asyncio.run(run(LIMITS, conn, mode="qwen-diagnostic", **opts))
+    assert len(requests) == before
+
+    phase[0] = "panel"
+    if qwen_recheck_passes:
+        with pytest.raises(ValueError, match="unsuccessful Qwen recheck"):
+            asyncio.run(run(LIMITS, conn, mode="oss-only", **opts))
+        panel = asyncio.run(run(LIMITS, conn, **opts))
+        assert panel["completed_panel_cases"] == panel["planned_panel_cases"] == 123
+    else:
+        blocked = asyncio.run(run(LIMITS, conn, **opts))
+        assert blocked["status"] == "smoke_failed" and len(requests) == before
+        panel = asyncio.run(run(LIMITS, conn, mode="oss-only", **opts))
+        assert panel["completed_panel_cases"] == panel["planned_panel_cases"] == 82
+        assert not panel["rows"]["panel"] and len(panel["rows"]["oss_panel"]) == 2
+        assert MODELS[-1] not in requests[before:]
+    assert (
+        panel["status"] == "complete"
+        and panel["rows"]["smoke"] == original["rows"]["smoke"]
+    )
+    assert panel["attempt_ledger"][:before] == checked["attempt_ledger"]
+
+
+def test_diagnostic_cap_counts_saved_reservations(monkeypatch):
+    now = [100_000.0]
+    monkeypatch.setattr(groq_quota, "time", lambda: now[0])
+    conn = sqlite3.connect(":memory:")
+    for _ in range(2):
+        quota = Quota(conn, "test", LIMITS, 504)
+        quota.identity = ("qwen_recheck", MODELS[-1], "case")
+        asyncio.run(quota.reserve(200, 100))
+        now[0] += 61
+    with pytest.raises(QuotaStop, match="diagnostic_attempt_limit"):
+        asyncio.run(quota.reserve(200, 100))

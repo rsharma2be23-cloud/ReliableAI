@@ -1,12 +1,14 @@
 """Resumable Groq Free-plan evaluation over the existing v2 decision cases."""
 
 import argparse
+import ast
 import asyncio
 import json
 import os
 import sqlite3
 import subprocess
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,6 +29,76 @@ KEY_ENV = "RAI_EVAL_KEY_GROQ"
 MAX_INPUT = 3072
 MAX_OUTPUT = 768
 TOTAL_REQUESTS = 504  # 3 models x (1 smoke + 41 decisions) x 4 steps
+LEGACY_SMOKE_REVISION = "c5ffec55603da9aa83ae93416ffcc66e12c1bebf"
+MODES = ("full", "qwen-diagnostic", "oss-only")
+
+ERROR_CODES = frozenset(
+    {
+        "tool_use_failed",
+        "json_validate_failed",
+        "invalid_request_error",
+        "invalid_value",
+        "invalid_parameter",
+        "unsupported_parameter",
+        "unsupported_value",
+        "model_not_found",
+        "model_decommissioned",
+        "context_length_exceeded",
+        "rate_limit_exceeded",
+        "insufficient_quota",
+        "invalid_api_key",
+        "authentication_error",
+        "permission_error",
+        "server_error",
+        "billing_hard_limit_reached",
+    }
+)
+REQUEST_FIELDS = (
+    "reasoning_format",
+    "reasoning_effort",
+    "include_reasoning",
+    "temperature",
+    "parallel_tool_calls",
+    "tools",
+    "tool_choice",
+    "max_completion_tokens",
+    "service_tier",
+    "model",
+    "messages",
+)
+
+
+def safe_error(response):
+    """Extract allowlisted metadata, with no raw provider text or failed generation."""
+    try:
+        error = response.json().get("error")
+    except (AttributeError, ValueError, RecursionError):
+        error = None
+    if not isinstance(error, dict):
+        return {"code": "unclassified"}
+    diagnostic = {}
+    for field in ("code", "type"):
+        value = error.get(field)
+        diagnostic[field] = (
+            value if isinstance(value, str) and value in ERROR_CODES else "unclassified"
+        )
+    param = error.get("param")
+    if isinstance(param, str):
+        diagnostic["param"] = next(
+            (
+                field
+                for field in REQUEST_FIELDS
+                if param == field or param.startswith((field + ".", field + "["))
+            ),
+            None,
+        )
+    message = error.get("message")
+    if isinstance(message, str):
+        diagnostic["mentioned_fields"] = [
+            field for field in REQUEST_FIELDS if field in message[:4096]
+        ]
+    diagnostic["failed_generation_present"] = error.get("failed_generation") is not None
+    return diagnostic
 
 
 class Limits(BaseModel):
@@ -110,6 +182,8 @@ class GroqProvider(MeteredProvider):
         finally:
             self.events[-1]["http_ms"] = (self.quota.monotonic() - started) * 1000
         self.events[-1]["http"] = response.status_code
+        if not response.is_success:
+            self.events[-1]["provider_error"] = safe_error(response)
         self.quota.observe(response, self.target.model)
         if response.status_code in (401, 402, 403, 429):
             self.pause = f"http_{response.status_code}"
@@ -136,9 +210,9 @@ class GroqProvider(MeteredProvider):
 
 
 def smoke_passed(row):
-    sent = row["attempts"]
+    sent = row.get("attempts", [])
     return (
-        row["success"]
+        row.get("success")
         and row["calls"] == 1
         and row["delta_rows"] == 0
         and len(sent) == 2
@@ -168,7 +242,15 @@ def progress_summary(target, rows):
 
 
 async def run(
-    limits, conn, *, authorized=False, free_plan=False, revision, transport=None
+    limits,
+    conn,
+    *,
+    authorized=False,
+    free_plan=False,
+    revision,
+    transport=None,
+    mode="full",
+    reviewed_from=None,
 ):
     # Authentication alone cannot establish billing status.
     if not (authorized and free_plan):
@@ -176,6 +258,8 @@ async def run(
     key = os.environ.get(KEY_ENV, "").strip()
     if not key:
         raise ValueError(f"{KEY_ENV} is missing in this process")
+    if mode not in MODES:
+        raise ValueError("Unknown Groq evaluation mode")
 
     targets = [
         Target(
@@ -198,18 +282,49 @@ async def run(
         max_input=MAX_INPUT,
         max_output=MAX_OUTPUT,
     )
-    quota = Quota(conn, revision, limits, TOTAL_REQUESTS)
+    quota = Quota(conn, revision, limits, TOTAL_REQUESTS, reviewed_from=reviewed_from)
     tasks = [case for case in corpus() if not case.actions]
     assert len(tasks) == benchmark.cases
     assert tasks[0].expected == ("lookup_order",)
+    smoke_id = tasks[0].name
+    recheck = quota.result(("qwen_recheck", MODELS[-1], smoke_id))
+    panel_stage = "oss_panel" if mode == "oss-only" else "panel"
+    panel_targets = targets[:2] if mode == "oss-only" else targets
+    stages = [("smoke", tasks[:1], panel_targets), (panel_stage, tasks, panel_targets)]
+    if mode == "qwen-diagnostic":
+        previous_qwen = quota.result(("smoke", MODELS[-1], smoke_id))
+        if (
+            previous_qwen is None
+            or smoke_passed(previous_qwen)
+            or not all(
+                smoke_passed(quota.result(("smoke", model, smoke_id)) or {})
+                for model in MODELS[:2]
+            )
+        ):
+            raise ValueError(
+                "Qwen recheck requires the original failed Qwen smoke and two passed OSS smokes"
+            )
+        stages = [("qwen_recheck", tasks[:1], targets[-1:])]
+    elif mode == "oss-only" and (recheck is None or smoke_passed(recheck)):
+        raise ValueError(
+            "Separate OSS panel requires a completed unsuccessful Qwen recheck"
+        )
+
     stop = None
-    for stage, cases in (("smoke", tasks[:1]), ("panel", tasks)):
+    for stage, cases, arms in stages:
+        gate = stage in ("smoke", "qwen_recheck")
         for case in cases:
-            for target in targets:
+            for target in arms:
                 identity = (stage, target.model, case.name)
                 previous = quota.result(identity)
+                if (
+                    stage == "smoke"
+                    and target.model == MODELS[-1]
+                    and recheck is not None
+                ):
+                    previous = recheck
                 if previous is not None:
-                    if stage == "smoke" and not smoke_passed(previous):
+                    if gate and not smoke_passed(previous):
                         stop = "smoke_failed"
                         break
                     continue
@@ -221,13 +336,18 @@ async def run(
                     break
                 budget = Budget(benchmark)
                 provider = GroqProvider(target, budget, key, quota, transport)
-                row = await execute(case, provider, provider.settings)
+                settings = (
+                    replace(provider.settings, max_steps=2)
+                    if stage == "qwen_recheck"
+                    else provider.settings
+                )
+                row = await execute(case, provider, settings)
                 attempts = [event for event in provider.events if event.get("sent")]
                 row["attempts"] = attempts
                 row["attempt_ids"] = provider.attempt_ids
                 stop = provider.pause or budget.halt
                 quota.save(identity, row, stop)
-                if stage == "smoke" and not stop and not smoke_passed(row):
+                if gate and not stop and not smoke_passed(row):
                     stop = "smoke_failed"
                 if stop:
                     break
@@ -239,6 +359,8 @@ async def run(
     rows = quota.rows()
     return {
         "revision": revision,
+        "revision_history": quota.revisions(),
+        "mode": mode,
         "suite": "v2.0 decisions",
         "endpoint": ENDPOINT,
         "reported_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -251,14 +373,80 @@ async def run(
         "retries": 0,
         "max_input_estimate": MAX_INPUT,
         "max_completion_tokens": MAX_OUTPUT,
-        "completed_panel_cases": sum(len(rows["panel"].get(m, [])) for m in MODELS),
+        "panel_stage": panel_stage,
+        "planned_panel_cases": len(tasks) * len(panel_targets)
+        if mode != "qwen-diagnostic"
+        else 0,
+        "completed_panel_cases": sum(
+            len(rows[panel_stage].get(t.model, [])) for t in panel_targets
+        ),
         "summary": [
-            progress_summary(t, rows["panel"].get(t.model, [])) for t in targets
+            progress_summary(t, rows[panel_stage].get(t.model, []))
+            for t in panel_targets
         ],
         "rows": rows,
         "interrupted": quota.interruptions(),
         "attempt_ledger": quota.attempts(),
     }
+
+
+def reviewed_checkpoint_revision(conn, revision):
+    """Allow only the reviewed transition from the original smoke revision."""
+    table = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='protocol'"
+    ).fetchone()
+    if not table:
+        return None
+    saved = conn.execute("SELECT revision FROM protocol WHERE id=1").fetchone()
+    if saved != (LEGACY_SMOKE_REVISION,) or revision == LEGACY_SMOKE_REVISION:
+        return None
+    module = "backend/src/reliable_ai/evaluation/groq_free.py"
+    changed = subprocess.check_output(
+        [
+            "git",
+            "diff",
+            "--name-only",
+            LEGACY_SMOKE_REVISION,
+            revision,
+            "--",
+            "backend/src",
+            "backend/pyproject.toml",
+            "backend/requirements.lock",
+        ],
+        text=True,
+    ).splitlines()
+    if set(changed) - {module, "backend/src/reliable_ai/evaluation/groq_quota.py"}:
+        raise ValueError("The historical smoke's application or dependencies changed")
+
+    def smoke_config(ref):
+        tree = ast.parse(
+            subprocess.check_output(["git", "show", f"{ref}:{module}"], encoding="utf8")
+        )
+        provider = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.ClassDef) and node.name == "GroqProvider"
+        )
+        methods = [
+            node
+            for node in provider.body
+            if isinstance(node, ast.FunctionDef) and node.name in {"__init__", "_body"}
+        ]
+        config = {"ENDPOINT", "MODELS", "MAX_INPUT", "MAX_OUTPUT"}
+        constants = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id in config
+                for target in node.targets
+            )
+        ]
+        return [ast.dump(node) for node in methods + constants]
+
+    if smoke_config(LEGACY_SMOKE_REVISION) != smoke_config(revision):
+        raise ValueError("Groq smoke request settings changed")
+    return LEGACY_SMOKE_REVISION
 
 
 def main():
@@ -267,6 +455,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--confirm-free-plan", action="store_true")
     parser.add_argument("--authorize-free-run", action="store_true")
+    parser.add_argument("--mode", choices=MODES, default="full")
     args = parser.parse_args()
     if not (args.confirm_free_plan and args.authorize_free_run):
         parser.error("Confirm the Free plan and explicitly authorize the run")
@@ -281,9 +470,20 @@ def main():
         if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
             raise ValueError("Use a clean checkout")
         directory = args.directory.resolve(strict=True)
+        if args.mode != "full" and not (directory / "checkpoint.sqlite3").is_file():
+            raise ValueError("Use the existing live checkpoint")
         with checkpoint(directory / "checkpoint.sqlite3") as conn:
+            previous = reviewed_checkpoint_revision(conn, revision)
             result = asyncio.run(
-                run(limits, conn, authorized=True, free_plan=True, revision=revision)
+                run(
+                    limits,
+                    conn,
+                    authorized=True,
+                    free_plan=True,
+                    revision=revision,
+                    mode=args.mode,
+                    reviewed_from=previous,
+                )
             )
             name = datetime.now(timezone.utc).strftime("report-%Y%m%dT%H%M%S%fZ.json")
             with (directory / name).open("x", encoding="utf8") as output:
@@ -292,9 +492,24 @@ def main():
         raise SystemExit(
             "Check the limits file, clean revision, archive directory and checkpoint lock"
         ) from None
-    print(
-        f"{result['status']}: {result['completed_panel_cases']}/123 panel cases. {name}"
-    )
+    if args.mode == "qwen-diagnostic":
+        rows = result["rows"]["qwen_recheck"].get(MODELS[-1], [])
+        if not rows:
+            rows = [
+                item["row"]
+                for item in result["interrupted"]
+                if item["stage"] == "qwen_recheck"
+            ]
+        if rows:
+            for event in rows[-1]["attempts"]:
+                diagnostics = event.get("provider_error", {})
+                print(f"Qwen HTTP {event['http']} {json.dumps(diagnostics)}")
+        print(f"{result['status']}: Qwen diagnostic. {name}")
+    else:
+        print(
+            f"{result['status']}: {result['completed_panel_cases']}/"
+            f"{result['planned_panel_cases']} {result['panel_stage']} cases. {name}"
+        )
     if result["status"] != "complete":
         raise SystemExit(2)
 

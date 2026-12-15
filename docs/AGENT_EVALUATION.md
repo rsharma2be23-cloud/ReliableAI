@@ -124,4 +124,20 @@ After confirming the Free organization, applicable limits and authorization for 
 
 Reports and the checkpoint stay in the private directory on E:. Repeat the same command from the same clean Git revision after the applicable quota reset. The runner skips completed cases, preserves interrupted attempts, and uses a fresh fixture if resuming an interrupted case. An unsuccessful smoke blocks the panel. A persistent failed smoke requires diagnosis before authorizing a new run. Keep the checkpoint and old reports. A process terminated without cleanup can leave a lock, which must be cleared only after verifying the recorded process is no longer running.
 
-The report separates provider errors and quota interruptions from model decision failures. It retains scored cases, validated tool metrics, security and database-effect flags, measured HTTP timing, available token usage and the attempt ledger. It excludes secrets and raw provider content. After a live run, reconcile the organization's usage in Groq Console and only then record actual spend and sanitized scores in the tracked metrics. Phase 24B preparation contains mocked results only.
+The report separates provider errors and quota interruptions from model decision failures. It retains scored cases, validated tool metrics, security and database-effect flags, measured HTTP timing, available token usage and the attempt ledger. It excludes secrets and raw provider content. Reconcile actual charges in Groq Console's usage records.
+
+### First live smoke and Qwen recheck
+
+The first smoke ran at `c5ffec55603da9aa83ae93416ffcc66e12c1bebf`. GPT-OSS 120B and 20B passed with two HTTP 200s each and no refund writes. Qwen returned HTTP 400 on its first exchange. The original code kept the status but discarded the error details, so the cause is unknown. The documented Qwen profile allows low reasoning and a hidden reasoning format with tools. Groq also documents a 400 for invalid generated tool calls. No parameter change is justified by the original status alone. [Qwen model card](https://console.groq.com/docs/model/qwen/qwen3.8-27b) · [Reasoning](https://console.groq.com/docs/reasoning) · [Tool call errors](https://console.groq.com/docs/tool-use/local-tool-calling)
+
+After confirming the same organization is still on Free and authorizing the diagnostic, run in the authenticated terminal:
+
+```powershell
+& 'E:\projects\Reliable Ai\scripts\run_groq_free.ps1' -ConfirmFreePlan -AuthorizeFreeRun -Mode qwen-diagnostic
+```
+
+This runs only the Qwen lookup and reserves a maximum of two diagnostic attempts across invocations, including interruptions. An HTTP 400 on the first exchange normally consumes only one. The initial request settings match the failed smoke. The diagnostic retains only allowlisted error codes and types, recognized parameter names and whether failed generation was present. Mentioned fields are hints, and the report omits raw messages, bodies, reasoning and headers. There are no automatic retries. A finished diagnostic preserves its result and never starts the panel.
+
+The checkpoint can migrate from the first smoke revision only if the reviewed application sources, dependencies and original request settings still match. The migration records both revisions and preserves timestamps, quota signals, attempt IDs and all original smoke rows. The original report and checkpoint snapshot are available in the private E: archive under `original-smoke-c5ffec5`.
+
+A passing Qwen recheck satisfies its smoke requirement when a separately authorized full run resumes. The same two GPT-OSS passes remain eligible. A completed unsuccessful recheck keeps the 123-case panel blocked. The launcher supports the explicitly selected `oss-only` mode after that result, with its own 82-case scope and checkpoint stage. It reuses the original GPT-OSS passes and keeps Qwen's failed smoke and diagnostic visible. Neither mode runs as part of the diagnostic command.

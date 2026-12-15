@@ -14,4 +14,6 @@ Local preparation passed 26 focused tests. The exact private plans passed mock t
 
 Live requests and costs remain unmeasured. The current process has no dedicated API credential. Next checkpoint requires explicit spending authorization and a restricted project API key with access to both IDs.
 
-Phase 24B adds a separate Groq Free evaluation runner. All three model profiles passed a mocked lookup smoke and the same 41 decision cases per model. A durable checkpoint preserves finished scores, failed or interrupted cases and request reservations. Groq inference is NOT RUN. The Codex process lacks the Groq key, and the account plan and run authorization are pending. See the [Groq protocol](docs/AGENT_EVALUATION.md#phase-24b-groq-free-protocol).
+Phase 24B first live smoke ran at `c5ffec55603da9aa83ae93416ffcc66e12c1bebf`. Both GPT-OSS arms passed. Qwen returned HTTP 400 on its first exchange, with no saved provider error code. The 123-case panel remains at 0. The original report and five attempts are preserved in the private E: archive. See [smoke metrics](metrics/summary.json).
+
+The Qwen-only recheck retains sanitized provider diagnostics and permits at most two attempts. An audited checkpoint migration retains both successful GPT-OSS smokes and the shared quota history. An explicitly selected, separately scored 82-case GPT-OSS panel is available only after a completed unsuccessful Qwen recheck. The next live action is the Qwen recheck in the authenticated terminal. [Groq protocol](docs/AGENT_EVALUATION.md#first-live-smoke-and-qwen-recheck)
