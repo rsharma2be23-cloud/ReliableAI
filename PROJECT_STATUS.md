@@ -13,3 +13,5 @@ Phase 24A prepared credential-free smoke and 41-case panel plans for `gpt-6-luna
 Local preparation passed 26 focused tests. The exact private plans passed mock transport verification at one smoke case and 41 panel cases per arm. The combined token-price reservation is $2.257920 USD for up to 336 attempts. The private archive holds the plans and result summaries.
 
 Live requests and costs remain unmeasured. The current process has no dedicated API credential. Next checkpoint requires explicit spending authorization and a restricted project API key with access to both IDs.
+
+Phase 24B adds a separate Groq Free evaluation runner. All three model profiles passed a mocked lookup smoke and the same 41 decision cases per model. A durable checkpoint preserves finished scores, failed or interrupted cases and request reservations. Groq inference is NOT RUN. The Codex process lacks the Groq key, and the account plan and run authorization are pending. See the [Groq protocol](docs/AGENT_EVALUATION.md#phase-24b-groq-free-protocol).

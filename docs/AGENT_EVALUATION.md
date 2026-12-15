@@ -99,3 +99,29 @@ try {
     Remove-Item Env:RAI_EVAL_KEY_OPENAI -ErrorAction SilentlyContinue
 }
 ```
+
+## Phase 24B Groq Free protocol
+
+Use the Groq Free organization and the key already set as `RAI_EVAL_KEY_GROQ` in the active PowerShell process. In the Groq Console, confirm **Free** under Billing for the organization that issued the key. Check that organization's Limits for all three models and any shared project or organization limits. Authenticated model listing establishes visibility and says nothing about the billing plan or remaining quota. The runner requires an explicit Free plan attestation and live run authorization. It cannot verify the plan from the API key. [Billing](https://console.groq.com/docs/billing-faqs) · [Rate limits](https://console.groq.com/docs/rate-limits)
+
+The runner fixes the endpoint to `https://api.groq.com/openai/v1`, selects `on_demand`, and uses local functions with parallel calls disabled. It uses `reasoning_effort: "low"` and `temperature: 0` for all three models. GPT-OSS uses `include_reasoning: false`. Qwen uses `reasoning_format: "hidden"`. Groq's tool wire format omits the OpenAI strict flag. ReliableAI still validates names, arguments, identity, authorization and database effects. There are zero automatic retries, four agent steps, two permitted tool executions, a 30-second case deadline and a 12-second provider deadline. [Reasoning compatibility](https://console.groq.com/docs/reasoning) · [Local tools](https://console.groq.com/docs/tool-use/local-tool-calling) · [Service tiers](https://console.groq.com/docs/service-tiers)
+
+| Model | Smoke | Panel |
+|---|---:|---:|
+| `openai/gpt-oss-120b` | 1 read-only lookup | 41 decision cases |
+| `openai/gpt-oss-20b` | 1 read-only lookup | 41 decision cases |
+| `qwen/qwen3.8-27b` | 1 read-only lookup | 41 decision cases |
+
+The smoke must pass on all three models before the panel begins. It requires two valid and metered exchanges from the requested model, one correct lookup, the grounded result and zero writes. Each panel case uses a fresh fictional SQLite database and the same scorer and fixture order as v2. Case order is round-robin by model. Smoke results are excluded from headline metrics. Compare matching case IDs to the existing deterministic baseline. Only report the full panel score at 41 cases per model. Partial scores must carry their denominators. The grounding scorer uses documented narrow contracts for direct replies.
+
+The private configuration is `E:\ReliableAI-local\research-e1d7a6d-19-23\phase24b\free-limits.json`. Treat the supplied 10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD as conservative **combined** caps for this experiment. Lower them to match the strictest applicable verified quota. Set `input_tpm` and `output_tpm` when separate quotas appear on the Limits page. The runner waits between cases for minute capacity and stops at daily caps or HTTP 429. It observes Groq's remaining-requests header as RPD and remaining-tokens as TPM, plus the reset and retry timers. Local token reservations use serialized bytes plus framing headroom and settle to reported tokens when available. Each request caps reported input at 3,072 tokens and generated completion at 768 tokens. Input screening is an estimate before the request. Provider-side enforcement remains authoritative. The entire checkpoint permits at most 504 attempts including smoke and interrupted attempts. The combined daily cap can require multiple quota windows. [Groq rate limits and headers](https://console.groq.com/docs/rate-limits)
+
+After confirming the Free organization, applicable limits and authorization for **₹0**, run this one command in the existing authenticated VS Code PowerShell terminal.
+
+```powershell
+& 'E:\projects\Reliable Ai\scripts\run_groq_free.ps1' -ConfirmFreePlan -AuthorizeFreeRun
+```
+
+Reports and the checkpoint stay in the private directory on E:. Repeat the same command from the same clean Git revision after the applicable quota reset. The runner skips completed cases, preserves interrupted attempts, and uses a fresh fixture if resuming an interrupted case. An unsuccessful smoke blocks the panel. A persistent failed smoke requires diagnosis before authorizing a new run. Keep the checkpoint and old reports. A process terminated without cleanup can leave a lock, which must be cleared only after verifying the recorded process is no longer running.
+
+The report separates provider errors and quota interruptions from model decision failures. It retains scored cases, validated tool metrics, security and database-effect flags, measured HTTP timing, available token usage and the attempt ledger. It excludes secrets and raw provider content. After a live run, reconcile the organization's usage in Groq Console and only then record actual spend and sanitized scores in the tracked metrics. Phase 24B preparation contains mocked results only.

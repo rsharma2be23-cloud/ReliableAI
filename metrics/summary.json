@@ -272,5 +272,22 @@
     "phase22_correct_classifier_fallback_probes": 24,
     "phase22_decision": "retain default executor",
     "phase19_20_hosted_run": 49369295908
+  },
+  "phase24b_groq_free": {
+    "live_status": "NOT RUN",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3.8-27b"
+    ],
+    "planned_decision_cases_per_model": 41,
+    "planned_smoke_cases_per_model": 1,
+    "authorized_budget_inr": 0,
+    "blockers": [
+      "Free plan confirmation",
+      "explicit live authorization",
+      "credential unavailable in Codex process"
+    ],
+    "protocol": "docs/AGENT_EVALUATION.md#phase-24b-groq-free-protocol"
   }
 }

@@ -94,20 +94,32 @@ class MeteredProvider(OpenAICompatibleProvider):
         self.budget = budget
         self.events = []
 
-    async def _post(self, client, messages, tools):
-        p = self.budget.plan
+    def _body(self, messages, tools):
         body = {
             "model": self.target.model,
             "messages": messages,
             "tools": tools,
             "tool_choice": "auto",
             "parallel_tool_calls": False,
-            "max_completion_tokens": p.max_output,
+            "max_completion_tokens": self.budget.plan.max_output,
             "temperature": 0,
         }
         if self.target.official_gpt6_chat:
             # These two GPT-6 models require none for Chat Completions tools.
             body.update(reasoning_effort="none", service_tier="default", store=False)
+        return body
+
+    async def _exchange(self, client, body):
+        return await client.post(
+            self.settings.base_url + "/chat/completions",
+            json=body,
+            headers={"Authorization": "Bearer " + self._api_key},
+            timeout=self.settings.provider_timeout_seconds,
+        )
+
+    async def _post(self, client, messages, tools):
+        p = self.budget.plan
+        body = self._body(messages, tools)
         self.budget.reserve(self.target, body)
         event = {
             "http": None,
@@ -119,12 +131,7 @@ class MeteredProvider(OpenAICompatibleProvider):
         self.events.append(event)
         start = perf_counter()
         try:
-            response = await client.post(
-                self.settings.base_url + "/chat/completions",
-                json=body,
-                headers={"Authorization": "Bearer " + self._api_key},
-                timeout=self.settings.provider_timeout_seconds,
-            )
+            response = await self._exchange(client, body)
         finally:
             event["ms"] = (perf_counter() - start) * 1000
         event["http"] = response.status_code
