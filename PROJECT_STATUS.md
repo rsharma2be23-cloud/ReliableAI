@@ -6,4 +6,6 @@ Phase 21 ran the frozen study at `64013b1b74213da707c9d6bcfc6dd328d699165e`. Raw
 
 Phase 22 benchmark code and evidence source are at `9ce210d7ef6aace0ca0211bd58d6807e650c86c1`. The paired trials completed 5,760 timed requests. A four-worker cap traded lower tail latency at 24 clients for lower throughput and worse p95 at 6 and 12 clients. The default executor was retained. Raw evidence is `phase22-load.json` in the private research archive on E:.
 
-Phase 23 curates the evaluation and benchmark evidence and verifies the final revision. Paid and live provider runs remain out of scope.
+Phase 23 adds the portfolio and role-specific résumé variants. The local integrated suite ran on `3e720cc5f2b849fac24174907244645cd6fcac58` and passed 115 backend and 18 frontend tests, all three offline evaluation gates, Ruff, TypeScript and the frontend production build. The private research archive contains a checksum index, raw samples and local test evidence. The Phase 19–20 hosted run passed all four jobs. The portfolio push is the next hosted verification checkpoint.
+
+Live comparison requires explicit authorization. The approved deterministic studies leave the application runtime and existing demos unchanged.

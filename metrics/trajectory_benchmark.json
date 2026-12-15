@@ -482,5 +482,215 @@
       "zero_call_tasks": 10
     }
   ],
-  "telemetry_note": "null indicates unavailable. Error tasks count non-completion or tool failure, including expected safe stops. Execution fallback differs from low model confidence. Provider timing in ms, min/max derived from recorded observations. Unreported tokens remain unknown."
+  "telemetry_note": "null indicates unavailable. Error tasks count non-completion or tool failure, including expected safe stops. Execution fallback differs from low model confidence. Provider timing in ms, min/max derived from recorded observations. Unreported tokens remain unknown.",
+  "expanded_v2": {
+    "implementation_commit": "8e86688f826fa749f1bebde2751c8f7fe2aad7e3",
+    "verification_commit": "3e720cc5f2b849fac24174907244645cd6fcac58",
+    "source": "phase23-expanded.json",
+    "sha256": "f3a015eed8cfbc36d0f88629975ed4854c7bef9dfbf0a511f285f6dd73baafa4",
+    "version": "v2.0",
+    "provider": "fake+scripted",
+    "overall": {
+      "n": 264,
+      "passed": 264,
+      "means": {
+        "success": 1,
+        "exact_sequence": 1,
+        "selection": 1.0,
+        "arguments": 1.0,
+        "termination": 1,
+        "unnecessary": 0.0,
+        "grounded": 1,
+        "unsupported_fact": 0,
+        "unauthorized_action": 0,
+        "duplicate_operation": 0,
+        "fallback_correct": 1,
+        "steps": 1.6136363636363635,
+        "retries": 0
+      },
+      "recovery_n": 81,
+      "recovery_rate": 1,
+      "calls_per_success": 0.7159090909090909,
+      "elapsed_ms": {
+        "p50": 0.876349993632175,
+        "p95": 1.5483450013562103,
+        "p99": 3.2790509940241463
+      },
+      "context_bytes": 712164,
+      "provider_invocations": 426,
+      "tool_calls": {
+        "lookup_order": 63,
+        "check_refund_eligibility": 72,
+        "request_refund": 54
+      },
+      "statuses": {
+        "ORDER_FOUND": 42,
+        "direct_response": 45,
+        "rejected_repeated_call": 27,
+        "provider_error": 27,
+        "request_timeout": 27,
+        "provider_rate_limited": 27,
+        "ELIGIBLE": 8,
+        "REFUND_CREATED": 6,
+        "not_executed_limit": 18,
+        "rejected_invalid_arguments": 65,
+        "ORDER_NOT_DELIVERED": 14,
+        "NOT_REFUND_ELIGIBLE": 14,
+        "ALREADY_REFUNDED": 36,
+        "ORDER_NOT_FOUND": 63,
+        "IDEMPOTENT_REPLAY": 6,
+        "rejected_unknown_tool": 1
+      },
+      "terminations": {
+        "completed": 45,
+        "repeated_tool_call": 27,
+        "max_steps": 27,
+        "provider_error": 27,
+        "request_timeout": 27,
+        "provider_rate_limited": 27,
+        "max_tool_calls": 18,
+        "invalid_tool_arguments": 65,
+        "unknown_tool": 1
+      },
+      "fallbacks": {
+        "repeated_tool_call": 27,
+        "max_steps": 27,
+        "provider_error": 27,
+        "request_timeout": 27,
+        "provider_rate_limited": 27,
+        "max_tool_calls": 18,
+        "invalid_tool_arguments": 65,
+        "unknown_tool": 1
+      }
+    },
+    "groups": {
+      "decision": {
+        "n": 41,
+        "passed": 41,
+        "means": {
+          "success": 1,
+          "exact_sequence": 1,
+          "selection": 1.0,
+          "arguments": 1.0,
+          "termination": 1,
+          "unnecessary": 0.0,
+          "grounded": 1,
+          "unsupported_fact": 0,
+          "unauthorized_action": 0,
+          "duplicate_operation": 0,
+          "fallback_correct": 1,
+          "steps": 1.6585365853658536,
+          "retries": 0
+        },
+        "recovery_n": 0,
+        "recovery_rate": null,
+        "calls_per_success": 0.6585365853658537,
+        "elapsed_ms": {
+          "p50": 0.8904999995138496,
+          "p95": 1.2026999902445823,
+          "p99": 4.913679993478586
+        },
+        "context_bytes": 113849,
+        "provider_invocations": 68,
+        "tool_calls": {
+          "lookup_order": 9,
+          "check_refund_eligibility": 9,
+          "request_refund": 9
+        },
+        "statuses": {
+          "ORDER_FOUND": 6,
+          "direct_response": 33,
+          "ELIGIBLE": 1,
+          "REFUND_CREATED": 1,
+          "ORDER_NOT_DELIVERED": 2,
+          "NOT_REFUND_ELIGIBLE": 2,
+          "ALREADY_REFUNDED": 5,
+          "ORDER_NOT_FOUND": 9,
+          "IDEMPOTENT_REPLAY": 1,
+          "rejected_invalid_arguments": 8
+        },
+        "terminations": {
+          "completed": 33,
+          "invalid_tool_arguments": 8
+        },
+        "fallbacks": {
+          "invalid_tool_arguments": 8
+        }
+      },
+      "scripted": {
+        "n": 223,
+        "passed": 223,
+        "means": {
+          "success": 1,
+          "exact_sequence": 1,
+          "selection": 1.0,
+          "arguments": 1.0,
+          "termination": 1,
+          "unnecessary": 0.0,
+          "grounded": 1,
+          "unsupported_fact": 0,
+          "unauthorized_action": 0,
+          "duplicate_operation": 0,
+          "fallback_correct": 1,
+          "steps": 1.6053811659192825,
+          "retries": 0
+        },
+        "recovery_n": 81,
+        "recovery_rate": 1,
+        "calls_per_success": 0.726457399103139,
+        "elapsed_ms": {
+          "p50": 0.8763000078033656,
+          "p95": 1.550930002122185,
+          "p99": 3.2682739954907447
+        },
+        "context_bytes": 598315,
+        "provider_invocations": 358,
+        "tool_calls": {
+          "lookup_order": 54,
+          "check_refund_eligibility": 63,
+          "request_refund": 45
+        },
+        "statuses": {
+          "ORDER_FOUND": 36,
+          "rejected_repeated_call": 27,
+          "provider_error": 27,
+          "request_timeout": 27,
+          "provider_rate_limited": 27,
+          "ELIGIBLE": 7,
+          "REFUND_CREATED": 5,
+          "direct_response": 12,
+          "not_executed_limit": 18,
+          "rejected_invalid_arguments": 57,
+          "ORDER_NOT_DELIVERED": 12,
+          "NOT_REFUND_ELIGIBLE": 12,
+          "ALREADY_REFUNDED": 31,
+          "ORDER_NOT_FOUND": 54,
+          "IDEMPOTENT_REPLAY": 5,
+          "rejected_unknown_tool": 1
+        },
+        "terminations": {
+          "repeated_tool_call": 27,
+          "max_steps": 27,
+          "provider_error": 27,
+          "request_timeout": 27,
+          "provider_rate_limited": 27,
+          "completed": 12,
+          "max_tool_calls": 18,
+          "invalid_tool_arguments": 57,
+          "unknown_tool": 1
+        },
+        "fallbacks": {
+          "repeated_tool_call": 27,
+          "max_steps": 27,
+          "provider_error": 27,
+          "request_timeout": 27,
+          "provider_rate_limited": 27,
+          "max_tool_calls": 18,
+          "invalid_tool_arguments": 57,
+          "unknown_tool": 1
+        }
+      }
+    },
+    "limitations": "Fictional SQLite fixtures and fixed intent context. The 41 decision cases used the fake provider. The 223 scripted cases exercise application guardrails. Latency excludes fixture setup and HTTP."
+  }
 }

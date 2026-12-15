@@ -10,6 +10,8 @@
 
 The model guessed a refund-related intent at 52% confidence. The order lookup still checked ownership and returned a verified delivery status. [Follow the recruiter demo, see mobile and metrics screenshots, or read the 90-second presentation](docs/DEMO.md).
 
+For the agent architecture, evaluation protocol, model selection findings and reproducible performance evidence, see the [engineering portfolio](AI_ENGINEER_PORTFOLIO.md) and [metrics index](metrics/MASTER_METRICS.md).
+
 ## Three-minute walkthrough
 
 1. Follow the Compose setup below. Open [the local support desk](http://127.0.0.1:8080) and sign in with the fictional account `demo-alpha` and demo password `AlphaDemo-2026!`.

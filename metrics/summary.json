@@ -246,5 +246,31 @@
     "Production performance and availability",
     "Code coverage percentage",
     "Independent security and accessibility audits"
-  ]
+  ],
+  "phases_19_to_23": {
+    "local_verification": {
+      "commit": "3e720cc5f2b849fac24174907244645cd6fcac58",
+      "pytest_passed": 115,
+      "pytest_warnings": 1,
+      "vitest_passed": 18,
+      "typescript": "passed",
+      "frontend_build": "passed",
+      "ruff": "passed",
+      "baseline": 50,
+      "policy": 16,
+      "expanded": 264,
+      "live_provider": "not_run"
+    },
+    "phase19_decisions": 41,
+    "phase19_scripted": 223,
+    "phase19_recovery": 81,
+    "phase20_mock_tests": 6,
+    "phase21_commit": "64013b1b74213da707c9d6bcfc6dd328d699165e",
+    "phase21_decision": "retain serving classifier",
+    "phase22_commit": "9ce210d7ef6aace0ca0211bd58d6807e650c86c1",
+    "phase22_timed_requests": 5760,
+    "phase22_correct_classifier_fallback_probes": 24,
+    "phase22_decision": "retain default executor",
+    "phase19_20_hosted_run": 49369295908
+  }
 }

@@ -1036,5 +1036,18 @@
       },
       "status": "Historical local inspection, no accuracy estimate"
     }
+  },
+  "phase23_local": {
+    "commit": "3e720cc5f2b849fac24174907244645cd6fcac58",
+    "pytest_passed": 115,
+    "pytest_warnings": 1,
+    "vitest_passed": 18,
+    "typescript": "passed",
+    "frontend_build": "passed",
+    "ruff": "passed",
+    "baseline": 50,
+    "policy": 16,
+    "expanded": 264,
+    "live_provider": "not_run"
   }
 }

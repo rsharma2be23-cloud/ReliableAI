@@ -1,5 +1,7 @@
 # Hosted verification history
 
+The [Phase 19–20 push](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49369295908) passed all four jobs at `fd8f75a69ae44478155a0d4311a8b86f66bbb3b7`. Earlier Phase 19 and 20 hashes were included in that push. The table below retains the historical snapshot through the original demo documentation commit.
+
 This snapshot covers the eight push runs located through `d0d97ec` before the metrics commit. GitHub Actions reported **7 of 8 runs successful (87.5%)** and **31 of 32 jobs successful (96.875%)**. The last seven runs passed consecutively. The first security job stopped before pip-audit. Other jobs on that same commit completed.
 
 | Revision | Commit | Run | Jobs passed | pytest · s | Vitest · s | Chromium · s | Vite ms | Screenshot archive bytes |
