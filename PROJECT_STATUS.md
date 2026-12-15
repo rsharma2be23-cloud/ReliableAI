@@ -8,4 +8,8 @@ Phase 22 benchmark code and evidence source are at `9ce210d7ef6aace0ca0211bd58d6
 
 Phase 23 adds the portfolio and role-specific résumé variants. The local integrated suite ran on `3e720cc5f2b849fac24174907244645cd6fcac58` and passed 115 backend and 18 frontend tests, all three offline evaluation gates, Ruff, TypeScript and the frontend production build. The private research archive contains a checksum index, raw samples and local test evidence. The Phase 19–20 hosted run passed all four jobs. The portfolio push is the next hosted verification checkpoint.
 
-Live comparison requires explicit authorization. The approved deterministic studies leave the application runtime and existing demos unchanged.
+Phase 24A prepared credential-free smoke and 41-case panel plans for `gpt-6-luna` and `gpt-6-sol` in the E: research archive under `phase24a`. The evaluator uses the documented Chat Completions tool mode for the two official endpoints. The preparation and execution protocol is in [agent evaluation](docs/AGENT_EVALUATION.md#phase-24-live-comparison-protocol).
+
+Local preparation passed 26 focused tests. The exact private plans passed mock transport verification at one smoke case and 41 panel cases per arm. The combined token-price reservation is $2.257920 USD for up to 336 attempts. The private archive holds the plans and result summaries.
+
+Live requests and costs remain unmeasured. The current process has no dedicated API credential. Next checkpoint requires explicit spending authorization and a restricted project API key with access to both IDs.

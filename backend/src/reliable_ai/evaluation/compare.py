@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
@@ -18,6 +19,8 @@ from reliable_ai.agent.provider import OpenAICompatibleProvider, ProviderError
 from .advanced import distribution, execute, summarize
 from .scenarios import corpus
 
+GPT6_CHAT_MODELS = {"gpt-6-luna", "gpt-6-sol"}
+
 
 class Target(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -27,6 +30,18 @@ class Target(BaseModel):
     key_env: str = Field(pattern=r"^RAI_EVAL_KEY_[A-Z0-9_]+$")
     input_usd_per_million: Decimal = Field(ge=0)
     output_usd_per_million: Decimal = Field(ge=0)
+    cache_write_usd_per_million: Decimal | None = Field(default=None, ge=0)
+
+    @property
+    def official_gpt6_chat(self) -> bool:
+        return (
+            self.base_url.rstrip("/") == "https://api.openai.com/v1"
+            and self.model in GPT6_CHAT_MODELS
+        )
+
+    @property
+    def input_reservation_rate(self) -> Decimal:
+        return max(self.input_usd_per_million, self.cache_write_usd_per_million or 0)
 
 
 class Plan(BaseModel):
@@ -54,7 +69,7 @@ class Budget:
         p = self.plan
         tokens = p.max_input + p.max_output
         cost = (
-            p.max_input * target.input_usd_per_million
+            p.max_input * target.input_reservation_rate
             + p.max_output * target.output_usd_per_million
         ) / 1_000_000
         if (
@@ -90,6 +105,9 @@ class MeteredProvider(OpenAICompatibleProvider):
             "max_completion_tokens": p.max_output,
             "temperature": 0,
         }
+        if self.target.official_gpt6_chat:
+            # These two GPT-6 models require none for Chat Completions tools.
+            body.update(reasoning_effort="none", service_tier="default", store=False)
         self.budget.reserve(self.target, body)
         event = {
             "http": None,
@@ -112,7 +130,8 @@ class MeteredProvider(OpenAICompatibleProvider):
         event["http"] = response.status_code
         if response.is_success:
             try:
-                usage = response.json()["usage"]
+                payload = response.json()
+                usage = payload["usage"]
                 i, o = usage["prompt_tokens"], usage["completion_tokens"]
                 if (
                     type(i) != int
@@ -131,6 +150,11 @@ class MeteredProvider(OpenAICompatibleProvider):
                         / 1_000_000
                     ),
                 )
+                if self.target.official_gpt6_chat:
+                    returned = payload.get("model")
+                    pattern = re.escape(self.target.model) + r"(?:-\d{4}-\d{2}-\d{2})?"
+                    if isinstance(returned, str) and re.fullmatch(pattern, returned):
+                        event["returned_model"] = returned
             except (KeyError, ValueError, TypeError, RecursionError):
                 self.budget.halt = "missing_or_invalid_usage"
                 raise ProviderError() from None
@@ -160,6 +184,10 @@ def report(target, rows):
             str(target.input_usd_per_million),
             str(target.output_usd_per_million),
         ],
+        "input_reservation_usd_per_million": str(target.input_reservation_rate),
+        "returned_models": sorted(
+            {event["returned_model"] for event in events if "returned_model" in event}
+        ),
         "summary": summarize(rows) if rows else None,
         "attempts": len(events),
         "usage_reports": len(known),

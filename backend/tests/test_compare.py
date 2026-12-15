@@ -1,5 +1,6 @@
 import asyncio
 import json
+from decimal import Decimal
 
 import httpx
 import pytest
@@ -53,6 +54,75 @@ def respond(request):
             "usage": {"prompt_tokens": 30, "completion_tokens": 5},
         },
     )
+
+
+def test_gpt6_tool_payload_and_conservative_reservation(monkeypatch):
+    original = setup(monkeypatch, max_output=256, retries=0)
+    targets = [
+        t.model_copy(
+            update={
+                "model": model,
+                "base_url": "https://api.openai.com/v1/",
+                "input_usd_per_million": Decimal(input_price),
+                "cache_write_usd_per_million": Decimal(cache_price),
+                "output_usd_per_million": Decimal(output_price),
+            }
+        )
+        for t, model, input_price, cache_price, output_price in zip(
+            original.targets,
+            ("gpt-6-luna", "gpt-6-sol"),
+            ("0.10", "2"),
+            ("0.125", "2.50"),
+            ("0.50", "10"),
+        )
+    ]
+    plan = original.model_copy(update={"targets": targets})
+
+    def respond_gpt6(request):
+        body = json.loads(request.content)
+        assert request.url == "https://api.openai.com/v1/chat/completions"
+        assert body["reasoning_effort"] == "none"
+        assert body["temperature"] == 0
+        assert body["service_tier"] == "default"
+        assert body["store"] is False
+        assert body["max_completion_tokens"] == 256
+        assert body["parallel_tool_calls"] is False
+        assert all(tool["function"]["strict"] for tool in body["tools"])
+        message = (
+            {
+                "tool_calls": [
+                    {
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                            "name": "lookup_order",
+                            "arguments": '{"order_id":"ORD-DEMO-1001"}',
+                        },
+                    }
+                ]
+            }
+            if len(body["messages"]) == 2
+            else {"content": "OK"}
+        )
+        return httpx.Response(
+            200,
+            json={
+                "model": body["model"],
+                "choices": [{"message": message}],
+                "usage": {"prompt_tokens": 30, "completion_tokens": 5},
+            },
+        )
+
+    result = asyncio.run(
+        compare(plan, authorized=True, transport=httpx.MockTransport(respond_gpt6))
+    )
+    assert result["complete"] and result["attempts"] == 4
+    assert Decimal(result["reserved_usd"]) == Decimal("0.02688")
+    assert [r["returned_models"] for r in result["targets"]] == [
+        ["gpt-6-luna"],
+        ["gpt-6-sol"],
+    ]
+    assert all(r["summary"]["passed"] == 1 for r in result["targets"])
 
 
 def test_identical_isolated_conditions_and_usage(monkeypatch):
