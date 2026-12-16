@@ -229,7 +229,7 @@ export default function App() {
         </div>
         {currentUser ? (
           <div className="authenticated-controls">
-            <span className="sandbox-pill"><span /> {currentUser.username}</span>
+            <span className="sandbox-pill"><span /> {publicDemo ? "Demo visitor" : currentUser.username}</span>
             <button className="clear-button" type="button" onClick={() => logout()} aria-label="Log out">Log out</button>
           </div>
         ) : <span className="sandbox-pill"><span /> Sandbox</span>}
@@ -259,8 +259,9 @@ export default function App() {
             <span className="context-avatar" aria-hidden="true"><PersonIcon /></span>
             <span><strong>Demo customer</strong><small>Signed in for this session</small></span>
           </div>
-          <strong className="authenticated-customer">{currentUser.customer_id}</strong>
-          {publicDemo && <span>Order <strong>{currentUser.customer_id.replace("CUST-", "ORD-")}</strong></span>}
+          <strong className="authenticated-customer">
+            {publicDemo ? "Order " + currentUser.customer_id.replace("CUST-", "ORD-") : currentUser.customer_id}
+          </strong>
           <span className="context-auth-label"><LockIcon /> Token verified</span>
         </div>}
         {currentUser && accessToken && <Reliability token={accessToken} logout={logout} />}
@@ -440,7 +441,7 @@ export default function App() {
 
         <footer className="page-footer">
           <span>ReliableAI <span className="footer-separator">·</span> Agent reliability demo</span>
-          <span><span className="footer-dot" /> Local sandbox</span>
+          <span><span className="footer-dot" /> {publicDemo ? "Public demo" : "Local sandbox"}</span>
         </footer>
       </main>
     </div>

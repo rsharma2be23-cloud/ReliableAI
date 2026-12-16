@@ -33,8 +33,8 @@ jobs:
           assert Path("/app/web/index.html").is_file()
           assert list(Path("/app/web/assets").glob("*.js"))
           assert not Path("/build").exists()
-          service = ModelService(model_path=os.environ["RELIABLEAI_MODEL_PATH"],
-              metadata_path=os.environ["RELIABLEAI_MODEL_METADATA_PATH"], confidence_threshold=0.65)
+          service = ModelService(model_path=Path(os.environ["RELIABLEAI_MODEL_PATH"]),
+              metadata_path=Path(os.environ["RELIABLEAI_MODEL_METADATA_PATH"]), confidence_threshold=0.65)
           service.load()
           prediction = service.predict("Where is my order?")
           assert prediction["predicted_intent"] == "track_order"
