@@ -1,0 +1,11 @@
+# Research only. CPU, CPython 3.12 x64, Phase 21 artifact compatibility.
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+onnxruntime==1.32.0
+tokenizers==0.22.2
+psutil==7.2.2
+pytest==9.2.0
+ruff==0.17.7
