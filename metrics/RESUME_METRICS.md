@@ -2,6 +2,14 @@
 
 Choose one or two bullets for the target role. Keep the workload, provider and dataset qualifiers with each number. [Measurement guide](MASTER_METRICS.md) · [Hosted verification](ci_history.md)
 
+## Phase 25 research bullets
+
+- **AI Engineer** — Raised accuracy from 57.1% to 98.4% on 126 held-out public queries mapped to four intents using quantized MiniLM and 247 additional examples. Blocked deployment after unsupported accepts rose from 2 to 38 out of 169.
+- **ML Engineer** — Isolated a 24.6 percentage-point gain from adding 247 mapped examples to the same embedding classifier, with a paired 95% bootstrap interval of +17.5 to +32.5 points on 126 test queries across four intents.
+- **Reliability** — Traced 31 of 38 unsupported accepts to confusion between withdrawal and cancellation fees despite an in-domain ECE reduction from .140 to .046 on a filtered four-intent evaluation.
+
+[Study evidence](MASTER_METRICS.md#phase-25--does-semantic-transfer-improve-safe-coverage). These are offline results for a research candidate. Keep the four-intent scope and deployment decision explicit.
+
 ## AI Engineer
 
 Three-bullet version

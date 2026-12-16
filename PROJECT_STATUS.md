@@ -1,5 +1,13 @@
 # ReliableAI continuation
 
+## Phase 25 research checkpoint
+
+Research branch only, based on 7803c872. Main stays pinned for Phase 24B. The operator reported the separate GPT-OSS panel paused at 46/82 on its local daily limit. No requests or checkpoint updates were part of this study. The Phase 24 notes below describe earlier milestones.
+
+The [frozen protocol](docs/TRANSFER_STUDY.md) at cdb9e12 and study at 4d04010 produced [verified results](metrics/MASTER_METRICS.md) at 1555305. The adapted head scored 124/126 vs 72/126 on four mapped intents but accepted 38/169 unsupported queries vs 2/169. Keep serving unchanged. Local tests passed 137/137 plus 50/50, 16/16 and 264/264 offline cases. Private evidence is in the research worktree under artifacts/phase25/run-v1. Next research needs independent OOD calibration and fresh full-taxonomy blind data. Keep the branch separate while Phase 24B is active.
+
+## Earlier checkpoints
+
 Phases 19–20 reached origin/main at `fd8f75a69ae44478155a0d4311a8b86f66bbb3b7`. Local evidence includes 115 backend tests, the original 50 and 16 case gates, and 264 expanded evaluation passes (41 fake-provider decisions and 223 scripted checks). Live evaluation has no authorization.
 
 Phase 21 ran the frozen study at `64013b1b74213da707c9d6bcfc6dd328d699165e`. Raw samples and the model and data hashes are in `phase21-study.json` in the private research archive on E:. Sparse logistic variants scored 24/54 on Shift-v2 versus 26/54 serving. Temperature scaling increased wrong accepted Shift-v2 cases from 0 to 9 versus the uncalibrated augmented candidate. The serving classifier was retained.

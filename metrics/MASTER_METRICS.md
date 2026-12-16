@@ -1,5 +1,60 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 25 • Does semantic transfer improve safe coverage?
+
+**Retain the serving classifier.** The adapted model classified 52 additional mapped examples correctly but accepted 36 more unsupported queries at its selected threshold. These are classification errors. No tools were invoked by the study.
+
+[Preregistered design, data and model card](../docs/TRANSFER_STUDY.md) · [Machine-readable results](ml_evaluation.json) under `phase25` · [Test evidence](test_results.json). Protocol commit `cdb9e12b9f1435dfc114beb726279373098da6b3`. Single frozen run at `4d040100d9dcd9eb778cb1081af079c14c6edddb`. Raw results SHA-256 `56d9070e1f292dde9c8883b4be77809b719f12c9379b99b3ebc110004e1783b9`.
+
+### Paired comparison
+
+The heads used 14,726 filtered Bitext rows and frozen MiniLM embeddings. Adaptation added 247 mapped examples. All predictions compete across 27 classes. The external test covers only four intents from filtered BANKING77 and CLINC150. The diagnostics are small and previously known. No set estimates production traffic.
+
+| Top label | Serving TF-IDF | MiniLM | MiniLM adapted | Adapted − serving, pp |
+|---|---:|---:|---:|---:|
+| External | 72/126 | 93/126 | 124/126 | +41.27 |
+| Synthetic | 3610/3642 | 3621/3642 | 3620/3642 | +0.27 |
+| Field-v1 | 8/24 | 13/24 | 13/24 | +20.83 |
+| Shift-v2 | 26/54 | 42/54 | 41/54 | +27.78 |
+| Frozen v3 | 3/27 | 19/27 | 20/27 | +62.96 |
+
+External accuracy rose from 57.14% to 98.41%. The paired 95% bootstrap interval for the difference was +32.54 to +50.00 points (52 gains, zero losses). Adding the 247 examples to the semantic arm alone gained 31 correct, +24.60 points [17.46, 32.54]. Compared with serving, the unadapted encoder gained 29 and lost eight. These are within-sample comparisons conditional on the four labels, one seed and this mapping. Resampling rows cannot account for shared templates or unseen classes.
+
+| External at 0.65 | Macro F1 | Weighted F1 | ECE10 | Top Brier | Multiclass Brier | Coverage | Correct among accepted | Wrong accepted |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Serving | .6091 | .6359 | .1400 | .2059 | .5847 | 22.22% | 26/28 | 2 |
+| MiniLM | .8221 | .8252 | .0968 | .1611 | .3760 | 61.11% | 69/77 | 8 |
+| Adapted | .9915 | .9919 | .0459 | .0215 | .0378 | 94.44% | 118/119 | 1 |
+
+Macro F1 averages only labels present in ground truth. Two adapted errors went to classes outside the four, so none of those four picked up a false positive. Order tracking recall improved from 4/26 to 25/26 and refund tracking from 16/35 to 34/35. Reported precision is conditional on this label mix. Risk curves in JSON list threshold, coverage and error among accepted predictions. Null denotes no accepted examples. Per-class arrays list precision, recall, F1 and support.
+
+### Why deployment was blocked
+
+Synthetic and external development macro F1 were .9949 and .8397 for MiniLM versus .9931 and .9793 adapted. The adapted head won by mean macro F1. On calibration, 0.68 accepted 1,663/1,685 synthetic (two wrong) and 76/83 external (zero wrong). This changed acceptance only. Probabilities were unchanged.
+
+| Rejected | Serving .65 | MiniLM .65 | Adapted .65 | Adapted .68 |
+|---|---:|---:|---:|---:|
+| External OOD | 167/169 | 124/169 | 126/169 | 131/169 |
+| Ambiguous | 4/4 | 4/4 | 3/4 | 3/4 |
+| Earlier unrelated | 11/12 | 12/12 | 12/12 | 12/12 |
+| Frozen v3 unrelated | 12/16 | 11/16 | 10/16 | 10/16 |
+
+At .68 the adapted head accepted 119/126 external (one wrong), 28/54 Shift-v2 (zero wrong) and 14/27 v3 (one wrong). It failed three rejection gates and accepted six wrong synthetic predictions versus two serving. External OOD acceptance increased from 1.18% to 22.49%. Post hoc inspection found 31/40 withdrawal-fee prompts labeled as cancellation fees, 6/30 recipes as placing orders and 1/30 weather requests as delivery periods. All 69 exchange-rate probes were rejected. The rejection mix matters. Improved in-domain calibration cannot establish open-set safety. Even top-label Brier worsened on v3 from .1395 to .1610. No test-driven retuning followed.
+
+### Resource tradeoffs
+
+Windows 11, Ryzen 7 5800HS, CPU single thread, batch one. Timing covers tokenization or vectorization through probability output. Each arm had 27 warmups and 270 timed predictions. Shared training encodings are counted in each standalone cost. Peak working set for the whole study was 278,544,384 bytes, including both heads, serving comparator and data. Per-arm memory and baseline training time were not measured here.
+
+| Arm | Model files, bytes | Training encode + fit, seconds | p50 / p95 / p99, ms |
+|---|---:|---:|---:|
+| Serving | 3,002,948 | existing artifact | 0.501 / 0.619 / 0.753 |
+| MiniLM | 23,557,964 | 46.721 + 0.808 | 2.954 / 3.680 / 4.868 |
+| Adapted | 23,557,964 | 47.580 + 0.907 | 3.054 / 4.152 / 5.246 |
+
+Byte counts include the tokenizer, ONNX graph and one numeric head or the serving joblib. Runtime libraries are excluded. Historical Phase 21 serialized the model and temperature together. Absolute latencies are local measurements.
+
+Local checks passed 137 backend tests and offline gates of 50/50 deterministic trajectories, 16/16 scripted policies and 264/264 expanded cases. No live provider or shared database participated.
+
 ## Phase 21 intent generalization
 
 The [frozen study](ml_evaluation.json) ran at `64013b1b74213da707c9d6bcfc6dd328d699165e`. It reused the recorded exact normalization and 0.88 character four-gram cosine overlap checks, segregated development and calibration cases, and reserved 27 AI-authored labeled prompts and 16 unrelated prompts before scoring. These small diagnostics contain fictional requests. Candidate training used 14,726 clean examples, plus 27 extra AI-authored examples for the augmentation arm. Each model used the same 0.65 acceptance threshold.
