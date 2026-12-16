@@ -148,6 +148,44 @@ def test_public_sessions():
                 == 1
             )
         for _ in range(7):
+            assert (
+                client.post(
+                    "/api/v1/agent/chat",
+                    headers=headers_b,
+                    json={"text": "Could you help?"},
+                ).status_code
+                == 200
+            )
+        # Exercise the actual visitor-specific limit independent of other visitors.
+        with patch.object(client.app.state.chat_budget, "limit", 1):
+            assert (
+                client.post(
+                    "/api/v1/agent/chat",
+                    headers=headers_b,
+                    json={"text": "Could you help?"},
+                ).status_code
+                == 429
+            )
+        assert client.post(
+            "/api/v1/auth/logout", json={}, headers=headers_b
+        ).json() == {"revoked": True}
+        assert client.get("/api/v1/auth/me", headers=headers_b).status_code == 401
+        assert (
+            client.post(
+                "/api/v1/agent/chat",
+                headers=headers_b,
+                json={"text": "Could you help?"},
+            ).status_code
+            == 401
+        )
+        with database.transaction() as conn:
+            assert (
+                conn.execute(
+                    "SELECT COUNT(*) AS n FROM refunds WHERE order_id=?", (order_b,)
+                ).fetchone()["n"]
+                == 1
+            )
+        for _ in range(7):
             assert client.post(path, json={}).status_code == 200
         # Account creation shares a global window with other login attempts.
         assert client.post(path, json={}).status_code == 429
