@@ -40,3 +40,7 @@ The four scripted response fixtures were forwarded verbatim in 4/4 baseline guar
 The visitor budget allocated 144,258 retained Python bytes and 145,542 peak traced bytes with 1,536 reservations. This excludes process RSS and temporary transport or database memory. The absolute helper timings are hardware-dependent and do not predict a hosted request latency.
 
 Run the backend pytest suite and the existing agent runner, reliability and advanced modules on disposable data. The optional PostgreSQL test expects `RELIABLEAI_TEST_PUBLIC_DATABASE_URL`, `RELIABLEAI_TEST_PUBLIC_WEB`, and local trusted model and metadata paths. Use a dedicated temporary database. Reuse the tracked [CI workflow](../.github/workflows/ci.yml) for pip-audit, npm audit, redacted Gitleaks and the hosted PostgreSQL concurrency test. Docker was unavailable on the local machine and the C: drive had 0.24 GiB free. No new scanners besides the matching Gitleaks diagnostic were required, and there was no paid infrastructure.
+
+### Scanner triage
+
+The first hosted history scan reported one generic API-key pattern. Its fingerprint identifies the Phase 25 tokenizer checksum in metrics/ml_evaluation.json at 15553058b2b8283cf32566e07320133cd58216b5, line 28541. The historical field contains exactly the SHA-256 recomputed from the archived tokenizer.json. The exception allows only that historical object, file, rule and line. It preserves other findings and the original research evidence.
