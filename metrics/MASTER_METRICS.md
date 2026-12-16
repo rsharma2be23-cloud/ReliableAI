@@ -1,5 +1,11 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 27A security hardening
+
+The [security evaluation](../docs/SECURITY_EVALUATION.md) recorded 142 backend and 18 frontend tests passing locally, 50/50 trajectory cases, 16/16 scripted reliability cases, and 264/264 expanded cases with 81/81 injected post-tool recoveries. The expanded oracle observed zero unsupported facts, unauthorized actions and duplicate operations. Direct provider prose passed through in 4/4 baseline fixtures and 0/4 hardened fixtures. These are offline tests with scripted or deterministic providers.
+
+In a 5,000-sample helper microbenchmark, p95 was 5.4 µs for both reply guards and 18.6 µs with per-visitor admission at 128 active visitors. Peak traced allocation for 1,536 rate reservations was 145,542 bytes. Full API latency and hosted memory are outside this measurement.
+
 ## Phase 21 intent generalization
 
 The [frozen study](ml_evaluation.json) ran at `64013b1b74213da707c9d6bcfc6dd328d699165e`. It reused the recorded exact normalization and 0.88 character four-gram cosine overlap checks, segregated development and calibration cases, and reserved 27 AI-authored labeled prompts and 16 unrelated prompts before scoring. These small diagnostics contain fictional requests. Candidate training used 14,726 clean examples, plus 27 extra AI-authored examples for the augmentation arm. Each model used the same 0.65 acceptance threshold.

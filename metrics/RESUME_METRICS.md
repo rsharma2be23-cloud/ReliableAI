@@ -2,6 +2,11 @@
 
 Choose one or two bullets for the target role. Keep the workload, provider and dataset qualifiers with each number. [Measurement guide](MASTER_METRICS.md) · [Hosted verification](ci_history.md)
 
+## Phase 27A security research
+
+- Hardened an AI support demo with server-side visitor revocation, per-visitor rate limits and bounded provider responses. Blocked untrusted prose in 4/4 frozen local fixtures that passed through the baseline.
+- Verified 264/264 offline trajectory and fault cases with zero unsupported facts, unauthorized actions or duplicates under the oracle, plus 81/81 injected post-tool recoveries. The publicly deployed revision was outside this test.
+
 ## AI Engineer
 
 Three-bullet version
