@@ -1067,5 +1067,18 @@
       "policy/",
       "advanced.json"
     ]
+  },
+  "phase25b": {
+    "commit": "33101e727d1b23f81c4f262ae2d07c25a0f1c6a0",
+    "conditions": "Local Windows CPU with Phase 25 virtual environment, SQLite and offline providers. Hosted CI separate.",
+    "pytest_passed": 145,
+    "pytest_seconds": 20.43,
+    "ruff": "passed",
+    "offline_passed": {
+      "deterministic_baseline": 50,
+      "scripted_policy": 16,
+      "expanded": 264
+    },
+    "evidence": "artifacts/phase25b/pytest.txt, baseline/, policy/, advanced.json"
   }
 }

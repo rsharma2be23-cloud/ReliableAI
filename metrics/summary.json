@@ -361,5 +361,18 @@
     "ood_accepted_serving": 2,
     "ood_accepted_adapted_selective": 38,
     "decision": "Retain historical TF-IDF logistic serving at 0.65. Four preregistered checks failed for adapted at 0.68."
+  },
+  "phase25b": {
+    "study": "ml_evaluation.json#phase25b",
+    "commit": "33101e727d1b23f81c4f262ae2d07c25a0f1c6a0",
+    "n": 696,
+    "supported": 106,
+    "unsupported_including_ambiguous": 590,
+    "methods_serving_adapted_binary": {
+      "supported_accepts": [12, 66, 65],
+      "wrong_supported_accepts": [1, 2, 2],
+      "unsupported_accepts": [27, 96, 28]
+    },
+    "decision": "Retain serving. Only the development winner could advance. Failed supported error count, near-domain and ambiguous acceptance gates."
   }
 }
