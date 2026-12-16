@@ -20,6 +20,9 @@ async def chat(
     user: AuthenticatedUser = Depends(get_current_user),
 ) -> AgentChatResponse:
     """Classify and safely handle a message using only approved local tools."""
+    budget = getattr(request.app.state, "chat_budget", None)
+    if budget is not None:
+        budget.check(user.username)
     model_service = getattr(request.app.state, "intent_model", None)
     agent_service = getattr(request.app.state, "agent_service", None)
     if model_service is None or not model_service.is_loaded or agent_service is None:

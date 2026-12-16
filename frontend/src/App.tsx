@@ -9,7 +9,7 @@ import {
   sendAgentChat,
   type AgentChatResponse,
 } from "./api/agent";
-import { AuthApiError, fetchCurrentUser, loginDemo, startPublicSession, type AuthenticatedUser } from "./api/auth";
+import { AuthApiError, fetchCurrentUser, loginDemo, revokePublicSession, startPublicSession, type AuthenticatedUser } from "./api/auth";
 import "./App.css";
 
 type ChatMessage = {
@@ -120,6 +120,7 @@ export default function App() {
       const result = await (publicDemo ? startPublicSession() : loginDemo(username, password));
       sessionStorage.setItem("reliableai_demo_token", result.access_token);
       setAccessToken(result.access_token);
+      session.current++;
       setCurrentUser(result.user);
       setPassword("");
       setMessages([]);
@@ -132,6 +133,14 @@ export default function App() {
 
   function logout(message = "") {
     session.current++;
+    const generation = session.current;
+    if (publicDemo && accessToken && !message) {
+      void revokePublicSession(accessToken).catch((error) => {
+        if (session.current === generation && !(error instanceof AuthApiError && error.status === 401)) {
+          setAuthError("This tab signed out. The server could not revoke the session early.");
+        }
+      });
+    }
     setDraft("");
     setIsLoading(false);
     sessionStorage.removeItem("reliableai_demo_token");

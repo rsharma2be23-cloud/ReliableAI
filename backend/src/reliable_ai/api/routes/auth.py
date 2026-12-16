@@ -1,5 +1,7 @@
 """Demo login and token-protected current-user endpoints."""
 
+import time
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -32,7 +34,16 @@ def get_current_user(
         raise _unauthorized() from None
 
     try:
-        user = database.get_auth_user(username)
+        if getattr(request.app.state, "public_demo", False):
+            with database.transaction() as connection:
+                user = connection.execute(
+                    """SELECT u.username, u.customer_id FROM demo_users u
+                       JOIN public_demo_sessions s ON s.username = u.username
+                       WHERE u.username = ? AND s.expires_at > ?""",
+                    (username, int(time.time())),
+                ).fetchone()
+        else:
+            user = database.get_auth_user(username)
     except DatabaseError:
         raise HTTPException(status_code=503, detail="Authentication service is unavailable") from None
     if user is None or user["customer_id"] != customer_id:

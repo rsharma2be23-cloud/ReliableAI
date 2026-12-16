@@ -80,6 +80,18 @@ export function startPublicSession(fetchImplementation: typeof fetch = fetch): P
   );
 }
 
+export function revokePublicSession(token: string): Promise<{ revoked: boolean }> {
+  return request<{ revoked: boolean }>(
+    "/api/v1/auth/logout",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: "{}",
+    },
+    fetch,
+  );
+}
+
 export function fetchCurrentUser(
   accessToken: string,
   fetchImplementation: typeof fetch = fetch,

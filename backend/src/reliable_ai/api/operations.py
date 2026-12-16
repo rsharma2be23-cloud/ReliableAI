@@ -5,7 +5,7 @@ import time
 import math
 from collections import Counter, deque
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 from reliable_ai.api.routes.auth import get_current_user
 
@@ -77,6 +77,30 @@ class RequestGuard:
             return await JSONResponse({"detail": "Invalid nesting"}, 422)(
                 scope, receive, send
             )
+
+
+class SessionChatBudget:
+    """Limit verified visitors independently of spoofable network identifiers."""
+
+    def __init__(self, limit=12):
+        self.limit = limit
+        self.windows = {}
+
+    def check(self, username):
+        # Called on the event loop after auth. No await between reading and reserving.
+        now = time.monotonic()
+        for key, window in list(self.windows.items()):
+            while window and window[0] <= now - 60:
+                window.popleft()
+            if not window:
+                del self.windows[key]
+        window = self.windows.setdefault(username, deque())
+        if len(window) >= self.limit:
+            raise HTTPException(
+                429, "Visitor chat limit reached",
+                headers={"Retry-After": str(max(1, math.ceil(window[0] + 60 - now)))},
+            )
+        window.append(now)
 
 
 class Metrics:

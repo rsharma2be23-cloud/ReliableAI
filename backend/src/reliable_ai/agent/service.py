@@ -267,6 +267,8 @@ class AgentOrchestrator:
                     try:
                         raw_arguments = call.arguments
                         if isinstance(raw_arguments, str):
+                            if len(raw_arguments) > 512:
+                                raise ValueError("Tool arguments exceed the supported length")
                             raw_arguments = json.loads(raw_arguments, object_pairs_hook=_unique_arguments)
                         if not isinstance(raw_arguments, dict):
                             raise ValueError("Tool arguments must be an object")
@@ -495,7 +497,9 @@ class AgentOrchestrator:
             word in lowered for word in ("order", "track", "delivery", "shipment", "status")
         ):
             return "I need to look up that order before I can confirm its details."
-        return response[:4000]
+        # Provider prose can contain invented facts or sensitive instructions
+        # that pattern matching cannot reliably detect.
+        return "I can help with support questions. Tell me what you need help with."
 
     @staticmethod
     def _grounded_message(tool_name: str | None, result: dict[str, Any] | None) -> str:

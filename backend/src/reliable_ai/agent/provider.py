@@ -152,7 +152,8 @@ class OpenAICompatibleProvider:
             await asyncio.sleep(delay)
 
     async def _post(self, client, messages, tools):
-        return await client.post(
+        async with client.stream(
+            "POST",
             timeout=self.settings.provider_timeout_seconds,
             url=f"{self.settings.base_url}/chat/completions",
             headers={"Authorization": f"Bearer {self._api_key}"},
@@ -163,7 +164,16 @@ class OpenAICompatibleProvider:
                 "tool_choice": "auto",
                 "parallel_tool_calls": False,
             },
-        )
+        ) as response:
+            if not response.is_success:
+                # The retry policy consumes status and Retry-After only.
+                return httpx.Response(response.status_code, headers=response.headers)
+            content = bytearray()
+            async for chunk in response.aiter_bytes(chunk_size=8192):
+                if len(content) + len(chunk) > 65536:
+                    raise ProviderError("provider_error")
+                content.extend(chunk)
+            return httpx.Response(response.status_code, content=bytes(content))
 
     @staticmethod
     def _parse(response):

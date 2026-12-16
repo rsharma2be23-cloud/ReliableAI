@@ -10,13 +10,15 @@ from urllib.parse import parse_qsl, urlsplit
 
 import anyio
 import certifi
-from fastapi import HTTPException
+from fastapi import Depends, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg import Error as PostgresError
 from psycopg.conninfo import make_conninfo
 
 from reliable_ai.agent.config import AgentSettings
+from reliable_ai.api.operations import SessionChatBudget
+from reliable_ai.api.routes.auth import get_current_user
 from reliable_ai.auth.config import AuthSettings
 from reliable_ai.auth.schemas import AccessTokenResponse, AuthenticatedUser
 from reliable_ai.auth.tokens import create_access_token
@@ -137,6 +139,7 @@ def create_public_app(database, secret: str, static_root: Path):
         expose_docs=False,
     )
     app.state.public_demo = True
+    app.state.chat_budget = SessionChatBudget()
     base_lifespan = app.router.lifespan_context
 
     @asynccontextmanager
@@ -157,6 +160,20 @@ def create_public_app(database, secret: str, static_root: Path):
             return issue_session(database, auth)
         except DatabaseError:
             raise HTTPException(503, "Demo database is unavailable") from None
+
+    @app.post("/api/v1/auth/logout")
+    def revoke_session(user: AuthenticatedUser = Depends(get_current_user)):
+        now = int(time.time())
+        try:
+            with database.transaction() as connection:
+                connection.execute(
+                    "UPDATE public_demo_sessions SET expires_at = ? "
+                    "WHERE username = ? AND expires_at > ?",
+                    (now, user.username, now),
+                )
+        except DatabaseError:
+            raise HTTPException(503, "Demo database is unavailable") from None
+        return {"revoked": True}
 
     @app.middleware("http")
     async def public_headers(request, call_next):

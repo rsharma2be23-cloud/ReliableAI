@@ -35,6 +35,8 @@ def create_access_token(
 
 def decode_access_token(token: str, settings: AuthSettings) -> tuple[str, str]:
     """Verify signature, fixed algorithm, expiry, and required identity claims."""
+    if len(token) > 2048:
+        raise InvalidAccessToken("Invalid token")
     try:
         claims = jwt.decode(
             token,
