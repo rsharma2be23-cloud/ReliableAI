@@ -1,5 +1,58 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 25B domain rejection
+
+**Retain the TF-IDF serving classifier.** The selected binary gate removed 68 of 96 unsupported accepts from adapted MiniLM at a cost of one correct supported accept. It failed three of 16 predefined criteria against serving. The result justifies further research only.
+
+[Protocol and replication](../docs/TRANSFER_STUDY.md#phase-25b--domain-rejection-protocol-v1) · [Detailed scores](ml_evaluation.json) under `phase25b` · [Regression evidence](test_results.json). Frozen definitions at `9b4c5971e0bf71b6442adfbdd01f8a45d0f5e072`, single evaluation at `33101e727d1b23f81c4f262ae2d07c25a0f1c6a0`. Private results SHA-256 `a707419cbbe69049cd749ecd00563c96ba27b649e9d4b27d0228ca0663640e43`.
+
+### Same 696 new cases across six arms
+
+The test includes 106 supported, 324 near-domain, 237 far-domain and 29 ambiguous cases. Unsupported totals include ambiguous cases. Operating points are fixed from prior work or calibration. Coverage is the fraction of supported queries accepted. Correctness among accepted queries excludes unsupported cases, whose false accepts are reported separately.
+
+| Arm | Cutoff | Supported accepted | Wrong | Rejected supported | Accepted accuracy | Near / far / ambiguous accepted | All unsupported rejected |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Serving | .65 | 12 (11.32%) | 1 | 94 | 91.67% | 16 / 10 / 1 | 563/590 (95.42%) |
+| Adapted | .68 | 66 (62.26%) | 2 | 40 | 96.97% | 85 / 5 / 6 | 494/590 (83.73%) |
+| **Binary** | .13 | 65 (61.32%) | 2 | 41 | 96.92% | 24 / 0 / 4 | 562/590 (95.25%) |
+| Hybrid | .32 | 62 (58.49%) | 2 | 44 | 96.77% | 23 / 0 / 4 | 563/590 (95.42%) |
+| Prototype | .51 | 48 (45.28%) | 0 | 58 | 100% | 27 / 0 / 3 | 560/590 (94.92%) |
+| Margin | .63 | 55 (51.89%) | 2 | 51 | 96.36% | 73 / 5 / 4 | 508/590 (86.10%) |
+
+All gates additionally require .68 intent confidence. The binary classifier won on development constraint excess (.00085 vs .01780 hybrid and prototype, .07005 margin). Its gate cutoff changed from .68 in development to .13 on calibration. The score comes from class-balanced logistic regression and is not a calibrated probability of support. Threshold sensitivity and only 59 supported examples per selection fold limit generalization. The hybrid had fewer calibration errors and the prototype made no supported errors on test. Neither was eligible to replace the locked winner.
+
+### Intent prediction before rejection
+
+| Arm | Correct | Macro / weighted F1 | ECE10 | Top / multiclass Brier | Public | Simulated |
+|---|---:|---:|---:|---:|---:|---:|
+| Serving | 63/106 (59.43%) | .4222 / .5809 | .2648 | .2758 / .6448 | 40/52 | 23/54 |
+| Adapted and every semantic gate | 86/106 (81.13%) | .8055 / .8241 | .1253 | .1193 / .2795 | 42/52 | 44/54 |
+
+The semantic head gained 21.70 percentage points over serving (paired 95% interval +11.32 to +32.08). **21 of the 23 net gains came from simulated prompts.** Public support covers only three intents. The simulated slice has two AI-authored prompts per intent. The binary gate accepted 32/52 public examples with zero wrong and 33/54 simulated with two wrong. It retained 65/66 accepted supported cases relative to adapted. Its correct supported acceptance gain over serving was 52 cases, +49.06 points [39.62, 58.49]. No inference about real traffic or the earlier 126-case study follows from this new mixture.
+
+### Domain ranking and inference cost
+
+Raw ranking treats supported as positive. AUPRC is average precision. FPR95 uses the first ROC point reaching ≥95% supported recall. Actual FPR includes the confidence floor. Warm p50, p95 and p99 use 270 single-message calls after 54 warmups per arm on the Ryzen 7 5800HS with one CPU thread.
+
+| Arm | AUROC | AUPRC | FPR95 | Actual FPR | p50 / p95 / p99 ms | File bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| Serving | .6383 | .2154 | .8593 | 4.58% | .492 / .608 / .688 | 3,002,948 |
+| Adapted | .8182 | .5088 | .6763 | 16.27% | 2.753 / 3.403 / 3.651 | 23,557,964 |
+| Binary | .9755 | .8865 | .1203 | 4.75% | 2.887 / 3.614 / 3.859 | 23,560,343 |
+| Hybrid | .9716 | .8766 | .1475 | 4.58% | 3.591 / 4.654 / 5.569 | 23,791,403 |
+| Prototype | .8685 | .6230 | .4441 | 5.08% | 2.834 / 3.598 / 3.934 | 23,599,677 |
+| Margin | .8012 | .4931 | .6797 | 13.90% | 2.822 / 3.712 / 4.312 | 23,557,964 |
+
+Training-vector extraction and fitting took 8.304 seconds combined. The study process peaked at 286,220,288 bytes across all models and evaluation buffers. This is not per-model residency. The binary gate added 2,379 serialized bytes. Timings exclude API overhead, disk loading and startup.
+
+### Decision and error analysis
+
+* Binary reduced unsupported accepts by 70.83% relative to adapted. Unsupported rejection gained 11.53 points [8.98, 14.24]. Against serving the difference was −0.17 points [−2.54, 2.20]. Intervals use 10,000 paired row bootstrap draws and ignore shared templates.
+* Near-domain false accepts increased from 16 to 24 against serving (+2.47 points, limit +2). Ambiguous accepts increased from one to four. Supported wrong accepts rose from one to two, confusing order changes with purchases and invoice requests with invoice inspection.
+* Post hoc, 14/40 held-out PIN changes passed the binary gate, accounting for half its 28 unsupported accepts. It accepted one of 40 transfer-fee queries versus 28 for adapted. These are new cases, distinct from the earlier ATM withdrawal study. Future work needs fresh held-out topics and more independently labeled in-domain examples. No thresholds were revised after scoring.
+
+Ruff, 145 backend tests and 50/50, 16/16 and 264/264 offline cases passed. Predictions never authorize operations. No serving configuration changed.
+
 ## Phase 25 • Does semantic transfer improve safe coverage?
 
 **Retain the serving classifier.** The adapted model classified 52 additional mapped examples correctly but accepted 36 more unsupported queries at its selected threshold. These are classification errors. No tools were invoked by the study.

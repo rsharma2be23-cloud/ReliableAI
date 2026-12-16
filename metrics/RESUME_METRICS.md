@@ -2,6 +2,14 @@
 
 Choose one or two bullets for the target role. Keep the workload, provider and dataset qualifiers with each number. [Measurement guide](MASTER_METRICS.md) · [Hosted verification](ci_history.md)
 
+## Phase 25B AI Engineer bullets
+
+- Built a binary MiniLM domain gate that cut unsupported accepts by 70.8% (96 to 28 of 590) while retaining 65 of 66 supported accepts in a frozen 696-case offline study.
+- Benchmarked four rejection strategies against two reference classifiers, reaching 0.976 domain AUROC and 3.61 ms CPU p95 with the selected gate. Blocked release on three predefined reliability criteria.
+- Improved correct supported acceptance from 11/106 to 63/106 compared with serving, a 49.1-point gain (paired 95% bootstrap interval +39.6 to +58.5 points).
+
+[Evidence](MASTER_METRICS.md#phase-25b-domain-rejection). Use as research achievements. The supported sample combines 52 mapped public queries across three labels and 54 AI-authored examples across 27 labels. The 70.8% comparison uses the ungated adapted model as reference.
+
 ## Phase 25 research bullets
 
 - **AI Engineer** — Raised accuracy from 57.1% to 98.4% on 126 held-out public queries mapped to four intents using quantized MiniLM and 247 additional examples. Blocked deployment after unsupported accepts rose from 2 to 38 out of 169.

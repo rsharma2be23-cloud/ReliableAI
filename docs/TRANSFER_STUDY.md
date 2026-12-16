@@ -81,3 +81,24 @@ Use the same licensed files and attribution above. BANKING77 contains public ann
 1. Search gate cutoffs 0 through 1 in .01 steps. Require coverage at least 80% of adapted coverage. Among eligible cutoffs minimize the sum of positive rate excesses over 5% near accepts, 2% far accepts, 10% ambiguous accepts and 5% supported wrong accepts (denominator all supported). Break ties by more correct accepts, fewer total errors including unsupported accepts, then higher cutoff. Choose family on development only, with remaining ties in the order binary, hybrid, prototype, margin. Refit each family's cutoff on calibration for reporting. Only the development winner can advance. Lock choices before test scoring.
 2. Score the final fold once. On supported rows report pre-rejection top-label accuracy, per-class results, macro F1 over present true labels, ECE10, top-label and multiclass Brier, coverage, false rejection, accepted accuracy, incorrect accepts and threshold risk curves. Domain AUROC, average precision (step AUPRC) and FPR at the first ROC point reaching 95% supported recall use raw gate scores or comparator top confidence. Supported is positive, all abstention targets are negative. Report the actual two-stage FPR separately. Pair 10,000 bootstrap resamples of rows with seed 42 for percentage-point differences, conditional on the chosen mixture. Measure warmed single-thread CPU p50/p95/p99 on the same 270 simulated queries per arm, file sizes excluding runtimes, and process memory. Keep all predictions and unfavorable arms.
 3. Require top accuracy and macro F1 above serving, at least baseline coverage, ≥80% of adapted coverage overall and ≥75% of adapted coverage separately on public and simulated positives. Require accepted accuracy ≥95% and no more supported wrong accepts than serving. Require overall unsupported acceptance ≤ serving +1 point and ≤ half adapted, near ≤ serving +2 points, far ≤ serving +1 point, ambiguous wrong count ≤ serving. Paired 95% intervals must favor the candidate over serving on correct supported accepts and over adapted on unsupported rejection (lower endpoint >0). Require p95 ≤10 ms and artifact bytes ≤35 MB. Failure retains serving. Passing permits an optional research configuration only. No second selection on test.
+
+### Reproduce Phase 25B
+
+Use the environment and pinned assets from Phase 25 above, including the existing verified `artifacts/phase25/run-v1/adapted.npz` with SHA-256 `c92be9894630e9c90d4972c18a25436cd1cf23c395f465dde07be4a77c662c8b`. No acquisition, intent refit or Phase 25 scoring is required. Run in a fresh isolated replica on E: with the original `protocol.json` and trusted baseline. Keep the original research outputs intact.
+
+```powershell
+. .\scripts\dev-storage.ps1
+$env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = "$PWD\backend\src"
+$py = "$PWD\.venv\Scripts\python.exe"
+& $py -m pytest -q backend/tests/test_domain_study.py
+& $py -m reliable_ai.ml.domain_data
+& $py -m reliable_ai.ml.domain_study
+```
+
+The builder verifies historical inputs and rebuilds partition membership without any inference. The original archive retained probabilities and heads, with no vector cache. Phase 25B encodes only its four folds and writes hash-checked NumPy caches. The binary and hybrid gates use balanced logistic regression with a 1,000-iteration cap and random state 42. A single encoder supplies both the domain score and the 27-way distribution. The reference implementation evaluates both for measurement, without early exit. The margin is the difference between the two highest intent probabilities.
+
+Keep `artifacts/phase25b/` private. It holds manifest, ordered folds, embedding cache, gate diagnostics, environment, tests and the evidence index. The exclusive `run-v1/` directory holds selection.json written before opening the test fold, original probabilities, gate scores, acceptance masks, models, latency samples, full risk curves, results and checksums. Read numerical predictions with pickle disabled. The gate joblib files are research outputs only. Never load untrusted serialized models.
+
+[Results, error analysis and decision](../metrics/MASTER_METRICS.md#phase-25b-domain-rejection) and [aggregate scores](../metrics/ml_evaluation.json) preserve every arm. In the private labels section the inherited diagnostic helper also emits legacy .65 acceptance fields. Use the scores section for actual gates. The public archive omits those legacy fields and samples risk curves every .10. Overall risk metrics depend on the prevalence of supported requests. No exchangeability guarantee or production estimate is implied.

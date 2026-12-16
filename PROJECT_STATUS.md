@@ -1,5 +1,9 @@
 # ReliableAI continuation
 
+## Phase 25B research checkpoint
+
+[Domain rejection](metrics/MASTER_METRICS.md#phase-25b-domain-rejection) froze at 9b4c597, ran at 33101e7 and recorded results at 2086700. The binary gate reduced unsupported accepts from 96 to 28 of 590 while retaining 65/66 supported accepts relative to adapted MiniLM. Three constraints failed against serving. Keep TF-IDF at .65. Research only, no optional model enabled. Local Ruff, 145 backend tests and all three offline gates passed. Private evidence is in artifacts/phase25b. Keep the branch separate from main and preserve the paused Groq evaluation.
+
 ## Phase 25 research checkpoint
 
 Research branch only, based on 7803c872. Main stays pinned for Phase 24B. The operator reported the separate GPT-OSS panel paused at 46/82 on its local daily limit. No requests or checkpoint updates were part of this study. The Phase 24 notes below describe earlier milestones.
