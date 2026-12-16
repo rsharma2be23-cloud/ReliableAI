@@ -51,6 +51,8 @@ def _unauthorized() -> HTTPException:
 @router.post("/demo-login", response_model=AccessTokenResponse)
 def demo_login(body: DemoLoginRequest, request: Request) -> AccessTokenResponse:
     """Validate a locally seeded demo user and issue a signed short-lived token."""
+    if getattr(request.app.state, "public_demo", False):
+        raise HTTPException(status_code=404, detail="Use a public demo session")
     settings: AuthSettings | None = getattr(request.app.state, "auth_settings", None)
     database: DemoDatabase | None = getattr(request.app.state, "demo_database", None)
     if settings is None or database is None:

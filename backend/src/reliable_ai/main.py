@@ -36,6 +36,7 @@ def create_app(
     auth_settings: AuthSettings | None = None,
     provider_factory: Callable[[AgentSettings], LLMProvider] | None = None,
     database: DemoDatabase | None = None,
+    expose_docs: bool = True,
 ) -> FastAPI:
     """Build the API and load its model once as the app enters its lifespan."""
     app_settings = settings or ApiSettings.from_environment()
@@ -81,6 +82,7 @@ def create_app(
         description="Health, intent, authentication, and customer-support agent APIs.",
         version="0.2.0",
         lifespan=lifespan,
+        openapi_url="/openapi.json" if expose_docs else None,
     )
     app.include_router(health_router)
     app.include_router(auth_router)
@@ -88,7 +90,7 @@ def create_app(
     app.include_router(agent_router)
     metrics = Metrics()
     app.get("/api/v1/metrics", tags=["operations"])(metrics.snapshot)
-    app.add_middleware(RequestGuard)
+    app.add_middleware(RequestGuard, public=not expose_docs)
 
     @app.middleware("http")
     async def trace_request(request: Request, call_next):

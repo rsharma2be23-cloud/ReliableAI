@@ -9,7 +9,7 @@ import {
   sendAgentChat,
   type AgentChatResponse,
 } from "./api/agent";
-import { AuthApiError, fetchCurrentUser, loginDemo, type AuthenticatedUser } from "./api/auth";
+import { AuthApiError, fetchCurrentUser, loginDemo, startPublicSession, type AuthenticatedUser } from "./api/auth";
 import "./App.css";
 
 type ChatMessage = {
@@ -19,6 +19,8 @@ type ChatMessage = {
   response?: AgentChatResponse;
   error?: boolean;
 };
+
+const publicDemo = import.meta.env.VITE_RELIABLEAI_PUBLIC_DEMO === "true";
 
 const examples = [
   {
@@ -43,6 +45,7 @@ function newMessageId(): string {
 }
 
 function welcomeForCustomer(user: AuthenticatedUser): string {
+  if (publicDemo) return "Your fictional order is ready. Try a lookup or simulated refund.";
   const firstName = user.username === "demo-beta" ? "Jamie" : "Alex";
   return `Hi ${firstName}. I can help with demo order questions and simulated refunds. What can I look into?`;
 }
@@ -114,7 +117,7 @@ export default function App() {
     setAuthLoading(true);
     setAuthError("");
     try {
-      const result = await loginDemo(username, password);
+      const result = await (publicDemo ? startPublicSession() : loginDemo(username, password));
       sessionStorage.setItem("reliableai_demo_token", result.access_token);
       setAccessToken(result.access_token);
       setCurrentUser(result.user);
@@ -246,7 +249,8 @@ export default function App() {
           </div>
           <div className="demo-notice" role="note">
             <span className="notice-icon" aria-hidden="true"><ShieldIcon /></span>
-            <span><strong>Private sandbox</strong><br />Fictional accounts only. All refunds are simulated.</span>
+            <span><strong>{publicDemo ? "Public demo · Deterministic agent" : "Private sandbox"}</strong><br />
+            Fictional accounts only. All refunds are simulated.{publicDemo && " Use fictional information only."}</span>
           </div>
         </section>
 
@@ -256,6 +260,7 @@ export default function App() {
             <span><strong>Demo customer</strong><small>Signed in for this session</small></span>
           </div>
           <strong className="authenticated-customer">{currentUser.customer_id}</strong>
+          {publicDemo && <span>Order <strong>{currentUser.customer_id.replace("CUST-", "ORD-")}</strong></span>}
           <span className="context-auth-label"><LockIcon /> Token verified</span>
         </div>}
         {currentUser && accessToken && <Reliability token={accessToken} logout={logout} />}
@@ -265,16 +270,18 @@ export default function App() {
         ) : !currentUser ? (
           <section className="login-card" aria-labelledby="login-heading">
             <span className="eyebrow">DEMO ACCESS</span>
-            <h2 id="login-heading">Sign in to continue</h2>
-            <p>Use the local demo credentials in the README. Only orders linked to your account are available.</p>
+            <h2 id="login-heading">{publicDemo ? "Start a demo session" : "Sign in to continue"}</h2>
+            <p>{publicDemo ? "Explore a fresh fictional order in a 15-minute session." : "Use the local demo credentials in the README. Only orders linked to your account are available."}</p>
             <form onSubmit={handleLogin} className="login-form">
+              {!publicDemo && <>
               <label htmlFor="demo-username">Demo username</label>
               <input id="demo-username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required disabled={authLoading} />
               <label htmlFor="demo-password">Password</label>
               <input id="demo-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={authLoading} />
+              </>}
               {authError && <p className="login-error" role="alert">{authError}</p>}
-              <button className="send-button" type="submit" disabled={authLoading || !username.trim() || !password}>
-                {authLoading ? "Signing in…" : "Sign in"}
+              <button className="send-button" type="submit" disabled={authLoading || (!publicDemo && (!username.trim() || !password))}>
+                {authLoading ? "Starting…" : publicDemo ? "Start demo" : "Sign in"}
               </button>
             </form>
             <p className="login-hint">Use fictional information only. Sign out to clear the conversation and remove this tab’s access token.</p>
@@ -311,7 +318,9 @@ export default function App() {
                         className="example-prompt"
                         type="button"
                         key={example.label}
-                        onClick={() => void submitMessage(currentUser.username === "demo-beta"
+                        onClick={() => void submitMessage(publicDemo
+                          ? example.message.replace("ORD-DEMO-1001", currentUser.customer_id.replace("CUST-", "ORD-"))
+                          : currentUser.username === "demo-beta"
                           ? example.message.replace("1001", "1002") : example.message)}
                         disabled={isLoading}
                       >

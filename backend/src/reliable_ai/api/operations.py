@@ -13,19 +13,26 @@ from reliable_ai.api.routes.auth import get_current_user
 class RequestGuard:
     """Bound uploads before the JSON parser, including chunked requests."""
 
-    def __init__(self, app):
+    def __init__(self, app, *, public=False):
         self.app = app
-        self.windows = {"login": deque(), "api": deque()}
+        self.public = public
+        self.windows = {"login": deque(), "api": deque(), "ready": deque()}
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
+        if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        login = scope["path"].rstrip("/") == "/api/v1/auth/demo-login"
-        window = self.windows["login" if login else "api"]
+        ready = self.public and scope["path"].rstrip("/") == "/ready"
+        if not ready and not scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+        login = scope["path"].rstrip("/") in {
+            "/api/v1/auth/demo-login", "/api/v1/auth/public-session"
+        }
+        window = self.windows["ready" if ready else "login" if login else "api"]
         now = time.monotonic()
         while window and window[0] <= now - 60:
             window.popleft()
-        if len(window) >= (12 if login else 600):
+        limit = 12 if (login or ready) else (120 if self.public else 600)
+        if len(window) >= limit:
             retry = str(max(1, math.ceil(window[0] + 60 - now)))
             return await JSONResponse(
                 {"detail": "Too many requests"}, 429, headers={"Retry-After": retry}

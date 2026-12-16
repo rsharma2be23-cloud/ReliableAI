@@ -1,5 +1,6 @@
 """Customer-support agent chat endpoint."""
 
+import hashlib
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -31,10 +32,14 @@ async def chat(
         logger.warning("Agent intent classification failed (%s)", type(error).__name__)
         raise HTTPException(status_code=503, detail="Agent service is unavailable") from None
 
+    request_key = body.idempotency_key
+    if request_key and getattr(request.app.state, "public_demo", False):
+        # Keep a visitor's client keys independent of any other visitor.
+        request_key = hashlib.sha256(f"{user.customer_id}:{request_key}".encode()).hexdigest()
     result = await agent_service.run(
         text=body.text,
         customer_id=user.customer_id,
-        idempotency_key=body.idempotency_key,
+        idempotency_key=request_key,
         intent=intent,
     )
     request.state.agent_summary = result.model_dump(include={

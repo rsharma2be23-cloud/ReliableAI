@@ -1,0 +1,42 @@
+name: Public demo image
+on:
+  push:
+    branches: [deploy/phase26-public-demo]
+    paths:
+      - Dockerfile.render
+      - .dockerignore
+      - backend/**
+      - frontend/**
+      - .github/workflows/public-demo.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build Render image
+        run: docker build --file Dockerfile.render --tag reliableai-public-check .
+      - name: Verify assets and model within the runtime memory limit
+        run: |
+          docker run --rm --network none --memory 512m --cpus 1 --entrypoint python reliableai-public-check -c '
+          import os
+          from pathlib import Path
+          from reliable_ai.api.services.model_service import ModelService
+          assert os.getuid() == 10001
+          assert Path("/app/web/index.html").is_file()
+          assert list(Path("/app/web/assets").glob("*.js"))
+          assert not Path("/build").exists()
+          service = ModelService(model_path=os.environ["RELIABLEAI_MODEL_PATH"],
+              metadata_path=os.environ["RELIABLEAI_MODEL_METADATA_PATH"], confidence_threshold=0.65)
+          service.load()
+          prediction = service.predict("Where is my order?")
+          assert prediction["predicted_intent"] == "track_order"
+          print("Non-root runtime, compiled assets and intent model verified under 512 MiB")
+          '

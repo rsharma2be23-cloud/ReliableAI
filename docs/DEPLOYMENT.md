@@ -40,3 +40,5 @@ For PostgreSQL use `pg_dump -Fc -f NEW.dump reliableai` from an authenticated cl
 ## Before any external access
 
 Use a private network, managed secrets with rotation, verified TLS at ingress and to remote storage, restricted egress, real identity lifecycle and operator roles, central abuse controls and alerting, redacted logs, tested disaster recovery, and reviewed privacy and dataset licensing. Remove demo seeding and public demo credentials first. Hosted CI services are disposable. No cloud resources are provisioned by these commands.
+
+For the separately configured recruiter demonstration, see [public deployment preparation](PUBLIC_DEPLOYMENT.md).

@@ -72,6 +72,14 @@ export function loginDemo(
   );
 }
 
+export function startPublicSession(fetchImplementation: typeof fetch = fetch): Promise<LoginResponse> {
+  return request<LoginResponse>(
+    "/api/v1/auth/public-session",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
+    fetchImplementation,
+  );
+}
+
 export function fetchCurrentUser(
   accessToken: string,
   fetchImplementation: typeof fetch = fetch,

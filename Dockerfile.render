@@ -1,0 +1,34 @@
+# One Render web service. Existing local Compose uses backend/Dockerfile.
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+ENV VITE_RELIABLEAI_PUBLIC_DEMO=true VITE_RELIABLEAI_API_BASE_URL=""
+RUN npm run build
+
+FROM python:3.12-slim-bookworm AS build
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PATH="/opt/venv/bin:$PATH" \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+WORKDIR /build
+RUN python -m venv /opt/venv
+COPY backend/pyproject.toml backend/requirements.lock ./
+COPY backend/src ./src
+RUN pip install -c requirements.lock ".[postgres]"
+RUN reliable-ai-download-data --output /build/input/bitext.csv \
+    && reliable-ai-prepare-data --input /build/input/bitext.csv --output-dir /build/processed --seed 42 \
+    && reliable-ai-train --data-dir /build/processed --output-dir /build/models --seed 42
+
+FROM python:3.12-slim-bookworm
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    RELIABLEAI_MODEL_PATH=/app/models/intent_classifier.joblib \
+    RELIABLEAI_MODEL_METADATA_PATH=/app/models/metadata.json
+WORKDIR /app
+RUN useradd --no-create-home --uid 10001 --shell /usr/sbin/nologin reliableai
+COPY --from=build /opt/venv /opt/venv
+COPY --from=build /build/models /app/models
+COPY --from=web /web/dist /app/web
+USER 10001
+EXPOSE 10000
+CMD ["sh","-c","exec uvicorn reliable_ai.public_demo:app_factory --factory --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --limit-concurrency 24 --backlog 64 --timeout-keep-alive 3 --timeout-graceful-shutdown 15 --no-proxy-headers --no-access-log"]
