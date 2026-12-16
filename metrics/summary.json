@@ -342,5 +342,24 @@
       ],
       "limitations": "One read-only fixture per model. Qwen failure cause and usage unavailable. Actual charges were not verified."
     }
+  },
+  "phase25": {
+    "study": "ml_evaluation.json#phase25",
+    "commit": "4d040100d9dcd9eb778cb1081af079c14c6edddb",
+    "test": "BANKING77 and CLINC150, four mapped intents, all 27 outcomes",
+    "n": 126,
+    "serving_correct": 72,
+    "semantic_correct": 93,
+    "adapted_correct": 124,
+    "adapted_vs_serving": {
+      "delta_pp": 41.269841269841265,
+      "ci95_pp": [32.53968253968254, 50.0],
+      "gains": 52,
+      "losses": 0
+    },
+    "ood_n": 169,
+    "ood_accepted_serving": 2,
+    "ood_accepted_adapted_selective": 38,
+    "decision": "Retain historical TF-IDF logistic serving at 0.65. Four preregistered checks failed for adapted at 0.68."
   }
 }

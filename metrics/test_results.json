@@ -1049,5 +1049,23 @@
     "policy": 16,
     "expanded": 264,
     "live_provider": "not_run"
+  },
+  "phase25": {
+    "commit": "4d040100d9dcd9eb778cb1081af079c14c6edddb",
+    "environment": "Local Windows, CPython 3.12.4, sklearn 1.9.1 for historical artifact, isolated SQLite. No hosted run or live LLM.",
+    "pytest_passed": 137,
+    "pytest_seconds": 22.13,
+    "ruff": "passed",
+    "offline_passed": {
+      "baseline": 50,
+      "scripted": 16,
+      "expanded": 264
+    },
+    "private_evidence": [
+      "pytest.txt",
+      "baseline/",
+      "policy/",
+      "advanced.json"
+    ]
   }
 }
