@@ -1,7 +1,7 @@
 name: Public demo image
 on:
   push:
-    branches: [deploy/phase26-public-demo]
+    branches: [deploy/phase26-public-demo, security/phase27a-hardening]
     paths:
       - Dockerfile.render
       - .dockerignore
@@ -25,8 +25,16 @@ jobs:
         run: docker build --file Dockerfile.render --tag reliableai-public-check .
       - name: Verify assets and model within the runtime memory limit
         run: |
-          docker run --rm --network none --memory 512m --cpus 1 --entrypoint python reliableai-public-check -c '
+          docker run --rm --network none --memory 512m --memory-swap 512m --cpus 1 --entrypoint python reliableai-public-check -c '
           import os
+          import asyncio
+          import resource
+          from tempfile import TemporaryDirectory
+          from reliable_ai.agent.config import AgentSettings
+          from reliable_ai.agent.provider import FakeProvider
+          from reliable_ai.agent.service import AgentOrchestrator
+          from reliable_ai.database.connection import DemoDatabase
+          from reliable_ai.database.seed import seed_demo_data
           from pathlib import Path
           from reliable_ai.api.services.model_service import ModelService
           assert os.getuid() == 10001
@@ -38,5 +46,16 @@ jobs:
           service.load()
           prediction = service.predict("Where is my order?")
           assert prediction["predicted_intent"] == "track_order"
+          with TemporaryDirectory() as tmp:
+              db = DemoDatabase(Path(tmp) / "smoke.sqlite3")
+              seed_demo_data(db)
+              agent = AgentOrchestrator(provider=FakeProvider(), database=db, settings=AgentSettings(routing="policy"))
+              for expected in ("REFUND_CREATED", "IDEMPOTENT_REPLAY"):
+                  text = "Please request a refund for ORD-DEMO-1001"
+                  owner = "CUST-DEMO-ALPHA"
+                  reply = asyncio.run(agent.run(text=text, customer_id=owner, idempotency_key="smoke",
+                      intent=service.predict_for_chat(text, owner)))
+                  assert reply.execution_trace[0].tool_result_status == expected and reply.tool_calls == 1
+          print("Image smoke process peak RSS KiB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
           print("Non-root runtime, compiled assets and intent model verified under 512 MiB")
           '

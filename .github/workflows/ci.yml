@@ -41,6 +41,12 @@ jobs:
       - run: reliable-ai-evaluate-agent --check --output-dir "$RUNNER_TEMP/baseline"
       - run: python -m reliable_ai.evaluation.reliability --output-dir "$RUNNER_TEMP/policy"
       - run: python -m reliable_ai.evaluation.advanced "$RUNNER_TEMP/advanced.json"
+      - name: Verify governed decisions and dry-run the future quota ledger
+        env:
+          PYTHONPATH: src
+        run: |
+          python ../scripts/evaluate_phase27.py development policy "$RUNNER_TEMP/development.json"
+          python ../scripts/phase27_protocol.py "$RUNNER_TEMP/plan.json"
 
   frontend:
     runs-on: ubuntu-latest
