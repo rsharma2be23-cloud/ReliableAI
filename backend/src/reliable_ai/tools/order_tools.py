@@ -154,11 +154,11 @@ def request_refund(
                     reason_code=eligibility.reason_code,
                 )
 
-            order = connection.execute(
-                "SELECT order_id, customer_id, amount_cents, currency FROM orders "
-                "WHERE order_id = ? AND customer_id = ?",
-                (request.order_id, request.customer_id),
-            ).fetchone()
+            # The offer was read inside this same locked transaction. Never
+            # re-fetch an amount or accept one from the caller.
+            offer = eligibility.offer
+            if offer is None:
+                raise DatabaseError("Missing verified offer")
             refund_id = str(uuid.uuid5(_REFUND_NAMESPACE, request.idempotency_key))
             created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
             connection.execute(
@@ -170,19 +170,19 @@ def request_refund(
                 """,
                 (
                     refund_id,
-                    order["order_id"],
-                    order["customer_id"],
-                    order["amount_cents"],
-                    order["currency"],
+                    offer.order_id,
+                    request.customer_id,
+                    offer.amount_cents,
+                    offer.currency,
                     request.idempotency_key,
                     created_at,
                 ),
             )
             refund = SimulatedRefund(
                 refund_id=refund_id,
-                order_id=order["order_id"],
-                amount_cents=order["amount_cents"],
-                currency=order["currency"],
+                order_id=offer.order_id,
+                amount_cents=offer.amount_cents,
+                currency=offer.currency,
                 status="simulated",
                 created_at=created_at,
             )

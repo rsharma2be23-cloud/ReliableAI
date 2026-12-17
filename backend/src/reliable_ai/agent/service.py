@@ -506,6 +506,13 @@ class AgentOrchestrator:
         if not result:
             return "I couldn't safely complete that request. Please try again."
         reason = result.get("reason_code")
+        if reason == "DATABASE_ERROR":
+            if tool_name == "request_refund":
+                return (
+                    "I couldn't complete the simulated refund request verification. "
+                    "The outcome is unknown. Check eligibility before retrying with the same key."
+                )
+            return "I couldn't verify the order right now. Please try again later."
         if tool_name == "lookup_order":
             order = result.get("order")
             if not result.get("found") or not order:
@@ -532,7 +539,11 @@ class AgentOrchestrator:
             return messages.get(reason, "I couldn't check refund eligibility right now.")
         if tool_name == "request_refund":
             refund = result.get("refund")
-            if result.get("success") and refund:
+            if (
+                result.get("success") and refund
+                and reason in {"REFUND_CREATED", "IDEMPOTENT_REPLAY"}
+                and refund.get("status") == "simulated"
+            ):
                 amount = refund["amount_cents"] / 100
                 return (
                     f"A simulated refund was recorded for order {refund['order_id']} for "
