@@ -1,0 +1,82 @@
+{
+  "historical_sha256": "48d47f65a77298e6d9738305915bb32e83d2620151abad162b9a56af3d1e4a12",
+  "historical_unique": 60659,
+  "raw": {
+    "curekart_test.csv": "47bf651cafa8b8f476ca4bea3052ee9a29c5bc6a4d841f2162f12ad16064f5a0",
+    "curekart_train.csv": "99620b357d20801cbbebe2823d606d1afecd9414074d97a7386aaf2493f8911f",
+    "powerplay11_test.csv": "a2d5d03202e8ca116444162560647d0a7633c622fa782c09fe5cb7e196d462a9",
+    "powerplay11_train.csv": "16847d06e62244ef902fe62a61261e8daec61d14335e535fcddf1752a8c8449b",
+    "sofmattress_test.csv": "9c4746f7cf445b5db276260e1c05b9e7b102fa2bca0ce1ace20f51df0ba53aae",
+    "sofmattress_train.csv": "0addf4dc4b9df1e71509da5318d5a9f6e9a5d6eb98b9584d55cab3da7badf4b1"
+  },
+  "removed": {
+    "calibration_history_exact": 7,
+    "calibration_history_near": 2,
+    "calibration_internal_exact": 3,
+    "development_history_exact": 5,
+    "development_history_near": 5,
+    "development_internal_exact": 1,
+    "holdout_history_exact": 6,
+    "holdout_history_near": 5,
+    "holdout_internal_exact": 2,
+    "holdout_internal_near": 3
+  },
+  "source": "99965c892ea9a6801a87083d3861b0b04c91a4e7",
+  "splits": {
+    "calibration": {
+      "n": 70,
+      "sha256": "4542fd66beb83f95da81f594424187848a94b90c1920b17c52a60fb0c748c290",
+      "sources": {
+        "authored": 19,
+        "public-far": 7,
+        "public-near": 15,
+        "public-status": 29
+      },
+      "targets": {
+        "check_refund_eligibility": 6,
+        "clarify": 1,
+        "decline": 4,
+        "lookup_order": 35,
+        "unsupported": 24
+      }
+    },
+    "development": {
+      "n": 106,
+      "sha256": "62711d4ce35b30aba6b1e9195d57468d1c80432f4d242c3930c9b8bbef35d255",
+      "sources": {
+        "authored": 39,
+        "public-far": 15,
+        "public-near": 30,
+        "public-status": 22
+      },
+      "targets": {
+        "check_refund_eligibility": 8,
+        "clarify": 3,
+        "decline": 9,
+        "lookup_order": 34,
+        "request_refund": 3,
+        "support": 1,
+        "unsupported": 48
+      }
+    },
+    "holdout": {
+      "n": 109,
+      "sha256": "1a4672566bf91a755ddb823163e01ac427364696c89e1dc9284d1a5239d4f2d6",
+      "sources": {
+        "authored": 64,
+        "public-far": 10,
+        "public-near": 20,
+        "public-status": 15
+      },
+      "targets": {
+        "check_refund_eligibility": 10,
+        "clarify": 6,
+        "decline": 20,
+        "lookup_order": 28,
+        "request_refund": 7,
+        "support": 3,
+        "unsupported": 35
+      }
+    }
+  }
+}
