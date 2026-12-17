@@ -61,6 +61,12 @@ def test_no_capability_for_unclear_or_out_of_scope_text(message):
     assert isinstance(decide(message), Guidance)
 
 
+def test_unsupported_operation_gets_explicit_boundary():
+    result = decide(f"Please reschedule delivery of {REF}")
+    assert isinstance(result, Guidance)
+    assert "can't act" in result.text and "order tracking" in result.text
+
+
 def test_new_read_path_cannot_grant_write_even_with_wrong_intent(tmp_path: Path):
     db = DemoDatabase(tmp_path / "case.db")
     seed_demo_data(db)

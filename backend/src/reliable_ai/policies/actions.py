@@ -72,7 +72,8 @@ _CHOOSE = Guidance(
     "Choose order tracking or a refund eligibility check. Neither creates a refund."
 )
 _SCOPE = Guidance(
-    "I can only help with order tracking, refund eligibility and simulated refund requests. "
+    "I can't act on that request. I can only help with order tracking, "
+    "refund eligibility and simulated refund requests. "
     "For other issues, please contact the appropriate support team."
 )
 _OUT_OF_SCOPE = re.compile(
