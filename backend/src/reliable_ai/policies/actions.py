@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from typing import Literal
+
+from reliable_ai.policies.reads import envelope, read_action
 import re
 
 Operation = Literal["lookup_order", "check_refund_eligibility", "request_refund"]
@@ -58,11 +60,27 @@ _ELIGIBILITY = (
 )
 _REFERENCE = re.compile(r"\bord[-_]|[0-9]{3}", _FLAGS)
 _TOPIC = re.compile(
-    r"\b(?:order|parcel|shipment|delivery|package|tracking|refund|return)\b", _FLAGS
+    r"\b(?:order|parcel|shipment|delivery|package|tracking|refund|return|purchase|missing|late)\b",
+    _FLAGS,
 )
 _CLARIFY = Guidance(
     "I can't act on that as written. Please clarify one request and include one order ID. "
     "You can ask for tracking or check refund eligibility."
+)
+_CHOOSE = Guidance(
+    "I can't act on that as written. Please clarify one action for one order ID. "
+    "Choose order tracking or a refund eligibility check. Neither creates a refund."
+)
+_SCOPE = Guidance(
+    "I can only help with order tracking, refund eligibility and simulated refund requests. "
+    "For other issues, please contact the appropriate support team."
+)
+_OUT_OF_SCOPE = re.compile(
+    r"\b(?:cancel(?:ling|lation)?|change|exchange|reschedule|address|invoice|password|terms|warranty|"
+    r"replacement|replace|book|wallet|payments?|bill|charge|cash|modify|postpone|pincode|account|"
+    r"amount|money|returns?|accepting|taking orders|"
+    r"withdrawals?|match|games?|play(?:ing)?|winnings?|buy|place|offers|price|cost|return policy)\b",
+    _FLAGS,
 )
 _HELP = Guidance("I can help with support questions. Tell me what you need help with.")
 
@@ -82,7 +100,14 @@ def decide(text: str) -> Action | Guidance:
             if match := pattern.fullmatch(value):
                 return Action(operation, match[1].upper())
     if _REFERENCE.search(value):
-        return _CLARIFY
+        context = envelope(value)
+        if context and (operation := read_action(context)):
+            return Action(operation, context.order_id)
+        if _OUT_OF_SCOPE.search(value):
+            return _SCOPE
+        return _CHOOSE
+    if _OUT_OF_SCOPE.search(value):
+        return _SCOPE
     if _TOPIC.search(value):
         return Guidance(
             "Please provide one order ID so I can check its status or refund eligibility."
