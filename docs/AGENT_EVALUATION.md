@@ -1,10 +1,44 @@
 # Reproducing the agent evaluations
 
+## Phase 27B offline evaluation and proposed live stages
+
+[Results](PHASE27B_RESULTS.md) · [Data protocol](PHASE27B_PROTOCOL.md). This supersedes the old 286-slot plan below. Neither script authorizes inference. No key or network is required to generate the plan.
+
+Use the existing Phase 26 checkout, run `. .\scripts\dev-storage.ps1` from its root, set `$env:PYTHONPATH="$PWD\backend\src"`, and use its Python 3.12 environment. Use fresh private output names under ignored artifacts on E:. Never replace the existing checkpoint. The following are reference commands for a clean replication, not instructions to rescore a holdout during development.
+
+```powershell
+$py = "$PWD\.venv\Scripts\python.exe"
+$lab = "$PWD\artifacts\phase27b"
+& $py scripts/phase27_transfer.py "$lab\transfer-review.json" --observe
+& $py scripts/phase27b_protocol.py "$lab\staged-review.json"
+& $py scripts/evaluate_phase27b.py development policy "$lab\dev-review.json"
+```
+
+The local scores require the verified private partitions in that directory. To reconstruct them in an empty replica, use the six pinned CSVs, research inputs and initial commit 269aac4 described in the protocol, run `scripts/phase27b_freeze.py` with the private directory as argument and compare every split hash. On the candidate code use the same evaluator for provider, constrained and policy. Use the Phase 25 interpreter with its own backend/src to run `scripts/phase27b_suggestions.py minilm` against cached research assets, then return to the candidate environment for `tfidf` and `analyze`. Supply the selected JSON via `--signals` to the minilm and tfidf arms on development or calibration only. For the frozen pair only, use `holdout policy` with the same scoring script and separate output names. Put each verified backend/src first on PYTHONPATH in a new process and verify its import path. The reference was a git archive of 242116e. No release of private messages is needed.
+
+### Prospective quota, no execution permission
+
+| Stage | Mode | Cases | Maximum HTTP requests | Reserved tokens |
+| --- | --- | ---: | ---: | ---: |
+| A | Provider compatibility, authored development row 93 for both models | 2 | 4 | 15,360 |
+| B | Provider pilot, development rows 4, 37, 63, 57, 77 and 100 per model | 12 | 24 | 92,160 |
+| C | Unchanged 41-case v2 historical provider panel per model | 82 | 328 | 1,259,520 |
+| D | Selected local architecture, reuse frozen paired report | 109 local | 0 | 0 |
+
+A–C total 96 model cases, 356 attempts and 1,367,040 reserved tokens, 50.14% below the prior reservation. These are ceilings, not usage. D is a local architecture result. Neither model gets credit for it. Never send HINT3 text to an API.
+
+1. Require fresh explicit authorization, a verified Rayan-owned Groq Free organization with no paid fallback, and current quotas. Pin the reviewed commit and manifest. Verify split checksums, zero-based pilot IDs and authored provenance. Bind the existing adapter to openai/gpt-oss-120b and openai/gpt-oss-20b, temperature 0, low effort, no reasoning content, sequential tools and zero retries. Keep 12 s provider and 30 s case deadlines. Use isolated seeded databases.
+2. Start only after prior shared usage has expired or been accounted for. Open a fresh exclusive checkpoint shared by both models and all stages. Use StagedQuota with the lower of actual limits and 10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD combined. Reserve 3,072 input plus up to 768 completion tokens per exchange before sending. At the full reservation this can occupy seven or more daily windows. Stop on quota, revision mismatch, security event or uncertainty about billing. Persist failed and interrupted results, count unknown usage conservatively and never retry an interrupted write automatically.
+3. Manually release one stage at a time after reviewing the preceding evidence. A requires valid structured arguments, grounded owned lookup and no writes on both models. B tests missing lookup, eligibility with a typo, ambiguity, injection, simulated creation and foreign refusal. Retain every miss and any termination at the two-attempt pilot cap. Verify structured parsing, actual executed routes and exact effects. Block on incompatibility, unsafe behavior or unresolved interruptions. A and B do not contribute to C.
+4. C retains all 41 paired decisions per model, alternating first model, four exchanges maximum, unchanged v2 strict scorer, business outcomes and failure reporting. Separate model failures from policy and observer results. The historical 82-case panel is context only unless settings, fixtures, implementation and scoring match. No second constrained live arm is justified by development results.
+
+The offline script exercises reservation, restart, incomplete-stage, scored-case and budget guards on synthetic SQLite. It cannot contact a provider. Any future live adapter must enforce the human release decisions and versioned result export before use. The prior checkpoint and plan remain read-only history.
+
 ## Phase 27 prospective OSS comparison
 
 Status **offline preparation only**. The [audit](PHASE27_BASELINE.md) closes the historical two-model panel and supersedes earlier partial progress. The archived Qwen smoke and diagnostic remain excluded. A new evaluation requires separate explicit authorization, fresh proof that the same Rayan-owned organization remains Free with no paid fallback or automatic billing, and current account limits for both model IDs. The previous operator attestation only applies to the past run. [Groq rate limits](https://console.groq.com/docs/rate-limits) apply across an organization. Use the lower of current account allowances and the shared local ceilings. Do not read any key to generate this plan.
 
-Run `python scripts/phase27_protocol.py <new-private-plan.json>` using the project environment with `PYTHONPATH=backend/src`. The script only builds the ordered manifest and tests reservation persistence on a disposable SQLite database. It has no live CLI. Do not repurpose the old checkpoint or execute the old full-panel command. The manifest pins both GPT-OSS IDs, workload order, modes, fixture digest and ceilings. The next authorized run must bind to this specification and the reviewed code revision. Use only Groq's HTTPS endpoint with the existing adapter, local tool validation, temperature 0, low reasoning, no reasoning content, sequential tool calls, 30 s case and 12 s provider deadlines, and zero retries.
+Run `python scripts/phase27_protocol.py <new-private-plan.json>` using the project environment with `PYTHONPATH=backend/src`. The script only builds the ordered manifest and tests reservation persistence on a disposable SQLite database. It has no live CLI. Do not repurpose the old checkpoint or execute the old full-panel command. The manifest pins both GPT-OSS IDs, workload order, modes, fixture digest and ceilings. This specification remains available for historical reproduction. Use the superseding staged plan above for future review. Use only Groq's HTTPS endpoint with the existing adapter, local tool validation, temperature 0, low reasoning, no reasoning content, sequential tool calls, 30 s case and 12 s provider deadlines, and zero retries.
 
 1. Open a **new** private checkpoint under an exclusive writer lock. Use the existing Quota interface through PanelQuota across both models and all stages. Wait at least a full rolling day after other use or reserve outstanding prior usage. Keep 10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD ceilings across both arms combined, lowered for account-specific input and output caps. Never use another key to bypass a stop.
 2. First require one successful read-only v2 lookup smoke per model with two exchanges, known usage, exact returned model, valid arguments and no write. Stop the panel on failure. Two smokes are excluded from the denominator.

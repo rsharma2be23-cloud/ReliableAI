@@ -1,5 +1,11 @@
 # Hosted verification history
 
+## Phase 27B candidate
+
+At 5808710fdf518e486720fc3803681b077fe34540, [CI 50139036018](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50139036018) passed all four jobs. Backend logged 208 passed and one skipped with PostgreSQL 16 writer tests. Local PostgreSQL 18 ran the separate public-session fixture, without the CI-only writer parameter, for 208 passes. Frontend logged 18 passes. Docker verified Compose, SQLite replay, six Chromium/axe journeys and PostgreSQL restart and restore. The security job reported no leaks or known Python dependency vulnerabilities.
+
+[Image 50139035156](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50139035156/job/154606252595) passed with no network, one CPU and 512 MiB without additional swap. Non-root execution, assets, real model, SQLite refund creation and replay passed. Peak Python RSS was 141,404 KiB (138.09 MiB). This does not measure Render or database service memory.
+
 ## Phase 27 frozen candidate
 
 [CI 50128210220](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50128210220) passed all four jobs after the transfer script and metrics were added at 99153722ed8b1dfbdfff7ac9181962fe1d842752. Its application, image and workflow trees matched the frozen candidate.

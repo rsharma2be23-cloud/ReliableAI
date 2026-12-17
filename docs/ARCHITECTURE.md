@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 27B read and write boundaries
+
+The [routing study](PHASE27B_RESULTS.md) keeps the single-action executor. Basic support returns direct guidance. A full positive refund command remains the sole route to a simulated write in local policy mode. Exact reads retain the existing grammar. An additional English parser combines shipment, progress, eligibility and inquiry cues around one unambiguous reference. It limits normalized text to 600 characters and 72 tokens outside the ID. Abbreviations and bounded single-edit correction apply only to read concepts. A narrow negative shipment-state construction and embedded eligibility inquiries are distinguished from commands. Unknown or conflicting clauses do not unlock an additional capability. Unclear requests prompt for one action and one reference. Unsupported operations receive scope guidance.
+
+Neither typo correction nor model scores can synthesize a write or change identity. The backend still binds trusted customer and idempotency context, enforces schema, tool budget and ownership, and verifies committed outcomes. The local path skips provider prompt construction. Classification reuse stays keyed to the verified identity and never caches authorization, eligibility or refund decisions. The research-only semantic index is absent from the serving path. The optional evaluation observer distinguishes validated arguments, dispatch, worker entry, completion and persisted deltas without adding raw values to the public API.
+
 ## Phase 27 decision boundary
 
 The application selects local policy routing by default and always in public mode. Explicit local provider configuration enables a constrained proposal. The historical evaluation path retains direct provider control over proposals with the original independent validation gates. The wire-level provider field describes the configured backend. A local step can have no provider timing. The classifier informs the user but cannot grant a capability. Full-request recognition produces either guidance or a typed tool and order pair. There is no execution after guidance. A permitted operation uses the same bounded worker and ends with a typed result, eliminating the second provider exchange. See [engineering results](PHASE27_RESULTS.md).

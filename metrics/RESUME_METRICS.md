@@ -1,5 +1,13 @@
 # ReliableAI résumé metrics
 
+## Phase 27B · defensible offline results
+
+- **AI engineering** — Built a policy-controlled support agent and improved strict task completion from 48/109 to 84/109 on a frozen, mixed public and synthetic offline suite. Completed 17/38 difficult reads with zero unnecessary tool executions on 64 direct-response cases.
+- **ML evaluation** — Screened against 60,659 normalized historical strings, compared lexical, TF-IDF and quantized MiniLM suggestions, and withheld MiniLM when its 4.02 ms p95 exceeded a 1 ms incremental budget despite three additional development hits.
+- **Backend reliability** — Separated proposed, validated and executed tools from persisted effects, verified 44/44 transfer database states and 81/81 offline recovery cases, and tested a non-root container under a 512 MiB limit.
+
+[Method and limitations](../docs/PHASE27B_RESULTS.md). These are bounded offline results. Do not describe them as live LLM accuracy, production speedups or proof of universal safety.
+
 ## Phase 27 evidence-backed options
 
 - **AI engineering** — Audited 82 archived live GPT-OSS decisions against 148 request reservations, separating 43 strict passes from 78 outcome passes and identifying all 18 refund contract failures. [Original scores and verification](../docs/PHASE27_BASELINE.md).

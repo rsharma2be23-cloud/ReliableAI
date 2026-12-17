@@ -2,7 +2,7 @@
 
 [Phase 27 engineering evidence](docs/PHASE27_RESULTS.md) · [Live failure analysis](docs/PHASE27_BASELINE.md)
 
-This security-branch candidate binds each chat turn to one supported operation. A local paired evaluation improved from 18/30 to 30/30 strict successes on developer-authored fixtures. A separate transfer check passed only 37/44. The [public demo](https://reliableai-demo.onrender.com) remains on Phase 26. No new live inference has run.
+[Phase 27B results](docs/PHASE27B_RESULTS.md) compare two offline routing policies on a frozen set of 109 requests. Strict successes rose from 48 to 84. Only 17 of 38 difficult reads passed. The branch remains under review and the [public demo](https://reliableai-demo.onrender.com) remains on Phase 26. No new live inference has run.
 
 [![ReliableAI CI](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml)
 

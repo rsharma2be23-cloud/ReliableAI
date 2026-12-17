@@ -2053,5 +2053,177 @@
         ]
       }
     }
+  },
+  "phase27b": {
+    "revision": "5808710fdf518e486720fc3803681b077fe34540",
+    "evidence": "docs/PHASE27B_RESULTS.md",
+    "method": "Single-client Windows. Before is Phase 27. Reference is bf3369b. Server plus client process peak working set, distinct from Linux smoke RSS.",
+    "in_process_fields": [
+      "p50_us",
+      "p95_us",
+      "p99_us",
+      "serial_per_s"
+    ],
+    "in_process_n": 800,
+    "in_process": {
+      "before_unique": [
+        1378.55,
+        1841.26,
+        2125.7,
+        704.9
+      ],
+      "before_mixed": [
+        1312.9,
+        1624.81,
+        1833.15,
+        830.6
+      ],
+      "before_repeat": [
+        574.65,
+        700.78,
+        778.75,
+        2146.0
+      ],
+      "after_unique": [
+        1288.95,
+        1456.68,
+        1590.14,
+        775.4
+      ],
+      "after_mixed": [
+        1247.45,
+        1444.61,
+        1558.97,
+        888.0
+      ],
+      "after_repeat": [
+        548.2,
+        668.22,
+        715.24,
+        2245.8
+      ]
+    },
+    "http_fields": [
+      "n",
+      "p50_ms",
+      "p95_ms",
+      "p99_ms",
+      "serial_per_s",
+      "peak_MiB"
+    ],
+    "http": {
+      "before": {
+        "unique": [
+          400,
+          4.5335,
+          5.5314,
+          6.5627,
+          217.06,
+          206.8
+        ],
+        "repeat": [
+          400,
+          3.1834,
+          3.8905,
+          4.3255,
+          313.27,
+          206.8
+        ]
+      },
+      "after": {
+        "unique": [
+          400,
+          4.5974,
+          5.5796,
+          6.3559,
+          215.34,
+          206.96
+        ],
+        "repeat": [
+          400,
+          3.4269,
+          4.279,
+          4.5641,
+          291.88,
+          206.96
+        ]
+      },
+      "reference_followup": {
+        "unique": [
+          200,
+          4.7289,
+          6.9147,
+          7.7427,
+          200.42,
+          206.45
+        ],
+        "repeat": [
+          200,
+          4.6338,
+          5.9763,
+          7.1503,
+          212.98,
+          206.45
+        ]
+      },
+      "before_followup": {
+        "unique": [
+          200,
+          4.6044,
+          5.9449,
+          6.5842,
+          212.53,
+          206.61
+        ],
+        "repeat": [
+          200,
+          3.2327,
+          4.0126,
+          4.4422,
+          308.43,
+          206.61
+        ]
+      },
+      "after_followup": {
+        "unique": [
+          200,
+          4.8319,
+          5.6908,
+          6.1958,
+          205.78,
+          206.61
+        ],
+        "repeat": [
+          200,
+          3.4538,
+          4.3191,
+          4.8561,
+          285.0,
+          206.61
+        ]
+      }
+    },
+    "hosted_image_peak_rss_KiB": 141404,
+    "hosted_cap_MiB": 512,
+    "suggestion_probe": {
+      "tfidf": {
+        "load_ms": 1413.4741,
+        "size": 3002973,
+        "p50_p95_p99_us": [
+          480.25,
+          538.975,
+          565.5500000000001
+        ]
+      },
+      "minilm": {
+        "load_ms": 475.5176,
+        "size": 23513036,
+        "p50_p95_p99_us": [
+          2594.7,
+          4021.725,
+          6624.55
+        ]
+      }
+    }
   }
 }

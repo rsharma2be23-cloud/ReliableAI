@@ -1076,5 +1076,59 @@
       "recovery_subset": 81
     },
     "evidence": "metrics/ci_history.md"
+  },
+  "phase27b": {
+    "revision": "5808710fdf518e486720fc3803681b077fe34540",
+    "evidence": "docs/PHASE27B_RESULTS.md",
+    "local": {
+      "pytest_passed": 208,
+      "frontend_passed": 18,
+      "postgres": 18,
+      "public_fixture": true
+    },
+    "hosted": {
+      "run": 50139036018,
+      "image": 50139035156,
+      "pytest_passed": 208,
+      "pytest_skipped": 1,
+      "postgres": 16,
+      "public_fixture": false,
+      "frontend_passed": 18,
+      "chromium_axe_passed": 6
+    },
+    "offline_passed_of_total": [
+      [
+        50,
+        50
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        264,
+        264
+      ],
+      [
+        81,
+        81
+      ],
+      [
+        30,
+        30
+      ],
+      [
+        39,
+        41
+      ]
+    ],
+    "order": [
+      "fake_v1",
+      "scripted",
+      "advanced",
+      "recovery_subset",
+      "old_synthetic",
+      "historic_policy"
+    ]
   }
 }

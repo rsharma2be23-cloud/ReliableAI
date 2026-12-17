@@ -1,5 +1,11 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 27B · frozen paired offline comparison
+
+[Results and method](../docs/PHASE27B_RESULTS.md) at 5808710. Strict success rose from 48/109 to 84/109 (77.06%, Wilson 95% 68.33–83.95). Read completion rose from 0/38 to 17/38. Direct cases had zero unnecessary executions in 64 trials. The 45 adapted public cases passed 34/45 including only 7/15 status requests. AI-authored cases passed 50/64. The old transfer check rose from 37 to 42 of 44 under the unchanged execution recorder. A separate validated-proposal comparison rose from 39 to 44 of 44. All 44 stored states matched.
+
+[Regression](ci_history.md) passed including all 208 local backend tests. [Performance](performance.json) improved in-process, but pooled repeated loopback p95 increased 3.8905 → 4.2790 ms versus Phase 27. CI image Python peak was 141,404 KiB under 512 MiB. No serving model change, hosted service benchmark, live inference or promotion. See [paired metrics](trajectory_benchmark.json) and [staged reservations](summary.json).
+
 ## Phase 27 decision and reliability study
 
 The [historical panel audit](../docs/PHASE27_BASELINE.md) reproduced 43/82 strict, 78/82 outcome and 63,184 reported tokens across 148 successful GPT-OSS calls. Prior partial reports remain archived. Qwen did not qualify. The [paired offline study](../docs/PHASE27_RESULTS.md) measured 18/30 to 30/30 on developer-authored holdout cases. A broader v1 transfer check passed 37/44 with 44/44 persisted states correct. Both governed paths gave 39/41 strict versus 41/41 in the original offline loop. No new live request or hosted deployment occurred.

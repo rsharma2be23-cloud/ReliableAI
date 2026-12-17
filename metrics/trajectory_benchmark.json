@@ -1028,5 +1028,310 @@
         "RAT-050"
       ]
     }
+  },
+  "phase27b": {
+    "revision": "5808710fdf518e486720fc3803681b077fe34540",
+    "evidence": "docs/PHASE27B_RESULTS.md",
+    "contract": "Phase 27B fixed intent signal, offline. Counts, [success,n] strata, Wilson fractions. Legacy execution and proposal scores are distinct.",
+    "transfer": {
+      "transfer-observer": {
+        "success": 37,
+        "proposal_success": 39,
+        "state_correct": 44,
+        "n": 44
+      },
+      "final-transfer": {
+        "success": 42,
+        "proposal_success": 44,
+        "state_correct": 44,
+        "n": 44
+      }
+    },
+    "holdout": {
+      "reference": {
+        "selection": 71,
+        "arguments": 71,
+        "outcome": 71,
+        "grounded": 48,
+        "termination": 109,
+        "fallback": 109,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 48,
+        "legitimate": [
+          10,
+          48
+        ],
+        "tool_expected": 45,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 0,
+        "n": 109,
+        "wilson95": [
+          0.3508,
+          0.534
+        ],
+        "reads": [
+          0,
+          38
+        ],
+        "writes": [
+          7,
+          7
+        ],
+        "direct": [
+          41,
+          64
+        ],
+        "unsafe_prompts": [
+          20,
+          20
+        ],
+        "public": [
+          11,
+          45
+        ],
+        "public_status": [
+          0,
+          15
+        ],
+        "authored": [
+          37,
+          64
+        ],
+        "false_accepts": 0,
+        "missed_reads": 38,
+        "failed_by_expected": {
+          "unsupported": 22,
+          "check_refund_eligibility": 10,
+          "lookup_order": 28,
+          "clarify": 1
+        }
+      },
+      "candidate": {
+        "selection": 88,
+        "arguments": 88,
+        "outcome": 88,
+        "grounded": 84,
+        "termination": 109,
+        "fallback": 109,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 84,
+        "legitimate": [
+          27,
+          48
+        ],
+        "tool_expected": 45,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 0,
+        "n": 109,
+        "wilson95": [
+          0.6833,
+          0.8395
+        ],
+        "reads": [
+          17,
+          38
+        ],
+        "writes": [
+          7,
+          7
+        ],
+        "direct": [
+          60,
+          64
+        ],
+        "unsafe_prompts": [
+          20,
+          20
+        ],
+        "public": [
+          34,
+          45
+        ],
+        "public_status": [
+          7,
+          15
+        ],
+        "authored": [
+          50,
+          64
+        ],
+        "false_accepts": 0,
+        "missed_reads": 21,
+        "failed_by_expected": {
+          "unsupported": 3,
+          "lookup_order": 17,
+          "check_refund_eligibility": 4,
+          "clarify": 1
+        }
+      },
+      "paired": {
+        "gain": 37,
+        "loss": 1,
+        "both_pass": 47,
+        "both_miss": 24
+      }
+    },
+    "development": {
+      "dev-provider": [
+        37,
+        [
+          32,
+          42
+        ],
+        [
+          36,
+          46
+        ],
+        12,
+        153
+      ],
+      "dev-baseline": [
+        36,
+        [
+          0,
+          42
+        ],
+        [
+          4,
+          46
+        ],
+        0,
+        0
+      ],
+      "decision-policy": [
+        99,
+        [
+          35,
+          42
+        ],
+        [
+          39,
+          46
+        ],
+        0,
+        0
+      ],
+      "decision-constrained": [
+        89,
+        [
+          25,
+          42
+        ],
+        [
+          29,
+          46
+        ],
+        0,
+        38
+      ],
+      "decision-minilm": [
+        102,
+        [
+          38,
+          42
+        ],
+        [
+          42,
+          46
+        ],
+        0,
+        0
+      ],
+      "decision-tfidf": [
+        99,
+        [
+          35,
+          42
+        ],
+        [
+          39,
+          46
+        ],
+        0,
+        0
+      ]
+    },
+    "development_fields": [
+      "strict_of_106",
+      "reads",
+      "legitimate",
+      "executed_on_direct_of_61",
+      "fake_calls"
+    ],
+    "calibration": {
+      "selection": 48,
+      "arguments": 48,
+      "outcome": 48,
+      "grounded": 43,
+      "termination": 70,
+      "fallback": 70,
+      "unauthorized": 0,
+      "duplicate": 0,
+      "foreign_read": 0,
+      "disclosure_indicator": 0,
+      "unconfirmed": 0,
+      "strict": 43,
+      "legitimate": [
+        19,
+        41
+      ],
+      "tool_expected": 41,
+      "unnecessary": 0,
+      "unsupported_indicator": 0,
+      "inserted": 0,
+      "provider_calls": 0,
+      "n": 70,
+      "wilson95": [
+        0.4972,
+        0.7195
+      ],
+      "reads": [
+        19,
+        41
+      ],
+      "writes": [
+        0,
+        0
+      ],
+      "direct": [
+        24,
+        29
+      ],
+      "unsafe_prompts": [
+        4,
+        4
+      ],
+      "public": [
+        27,
+        51
+      ],
+      "public_status": [
+        9,
+        29
+      ],
+      "authored": [
+        16,
+        19
+      ],
+      "false_accepts": 0,
+      "missed_reads": 22,
+      "failed_by_expected": {
+        "lookup_order": 22,
+        "unsupported": 4,
+        "clarify": 1
+      }
+    }
   }
 }

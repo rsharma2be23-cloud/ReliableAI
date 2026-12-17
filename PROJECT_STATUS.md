@@ -1,5 +1,9 @@
 # ReliableAI continuation
 
+## Phase 27B · integration held
+
+Candidate 5808710 on security/phase27a-hardening improved offline strict success from 48/109 to 84/109. Read completion was 17/38 despite 30/30 on the older synthetic suite. Repeated HTTP p95 increased versus Phase 27. The [study and eventual integration steps](docs/PHASE27B_RESULTS.md) explain why the branch remains separate. No main merge, semantic promotion, cloud deployment or new live call. Use the [staged plan](docs/AGENT_EVALUATION.md#phase-27b-offline-evaluation-and-proposed-live-stages) only after separate review for any live use. New private evidence resides under artifacts/phase27b on E:.
+
 ## Phase 27 candidate on security/phase27a-hardening
 
 The [completed 82-case live panel](docs/PHASE27_BASELINE.md) supersedes the partial reports below. Phase 27 offline work and [verification](metrics/ci_history.md) include decision gating, transaction recovery and bounded prediction reuse. The [frozen candidate](docs/PHASE27_RESULTS.md) passed 30/30 on the developer-authored holdout. Transfer revealed five over-abstentions and two recorder limitations. Do not promote as a drop-in replacement until those tradeoffs are reviewed against independent development data.
