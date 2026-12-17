@@ -41,6 +41,7 @@ class ModelService:
         self._model: Any | None = None
         self._intent_to_label: dict[str, int] = {}
         self._model_version: str | None = None
+        self._classes: tuple[str, ...] = ()
         self._salt = secrets.token_bytes(32)
         self._lock = Lock()
         self._recent: OrderedDict[bytes, tuple[float, dict]] = OrderedDict()
@@ -80,8 +81,8 @@ class ModelService:
                 raise ValueError("Model does not expose prediction classes")
             if not callable(getattr(model, "predict_proba", None)):
                 raise ValueError("Model does not expose prediction probabilities")
-            model_classes = {str(item) for item in classes}
-            if model_classes != set(intent_to_label):
+            labels = tuple(str(item) for item in classes)
+            if len(labels) != len(intent_to_label) or set(labels) != set(intent_to_label):
                 raise ValueError("Model classes do not match metadata")
 
             metadata_version = metadata.get("model_version")
@@ -94,6 +95,7 @@ class ModelService:
                 raise
             raise ModelArtifactError("Model artifact or metadata is incompatible") from error
 
+        self._classes = labels
         self._model = model
         self._intent_to_label = intent_to_label
         self._model_version = version
@@ -126,7 +128,7 @@ class ModelService:
 
         # The trained logistic and dummy classifiers both choose the largest probability.
         probabilities = model.predict_proba([text])[0]
-        classes = [str(label) for label in model.classes_]
+        classes = self._classes
         if len(probabilities) != len(classes) or not all(0 <= p <= 1 for p in probabilities):
             raise ValueError("Model returned an inconsistent prediction")
         best = max(range(len(classes)), key=probabilities.__getitem__)

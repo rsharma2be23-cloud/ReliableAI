@@ -63,6 +63,13 @@ def make_app(tmp_path, *, probabilities=(0.1, 0.9), loader=None, artifacts_exist
     ), fixture_model, load_calls
 
 
+def test_duplicate_probability_labels_fail_readiness(tmp_path):
+    app, model, _ = make_app(tmp_path)
+    model.classes_ = ["billing", "track_order", "track_order"]
+    with TestClient(app) as client:
+        assert client.get("/ready").status_code == 503
+
+
 def test_valid_prediction_uses_model_probability_and_loads_once(tmp_path):
     app, model, load_calls = make_app(tmp_path)
 

@@ -123,7 +123,8 @@ class AgentOrchestrator:
         # Only the historical harness offers multiple tools. In constrained mode
         # the provider can decline or propose the single permitted operation.
         tools = TOOL_DEFINITIONS
-        if isinstance(plan, Action):
+        messages: list[dict[str, Any]] = []
+        if isinstance(plan, Action) and self.settings.routing == "constrained":
             tools = [t for t in tools if t["function"]["name"] == plan.tool]
             messages = [
                 {"role": "system", "content": (
@@ -133,8 +134,8 @@ class AgentOrchestrator:
                 )},
                 {"role": "user", "content": text},
             ]
-        else:
-            messages: list[dict[str, Any]] = [
+        elif plan is None:
+            messages = [
                 {
                     "role": "system",
                     "content": (
@@ -313,10 +314,8 @@ class AgentOrchestrator:
                             "invalid_tool_arguments",
                         )
 
-                    canonical_arguments = json.dumps(
-                        {"order_id": validated.order_id}, sort_keys=True, separators=(",", ":")
-                    )
-                    signature = (call.name, canonical_arguments)
+                    # The sole model argument is already a validated string.
+                    signature = (call.name, validated.order_id)
                     if signature in seen_calls:
                         trace.append(
                             self._trace(
