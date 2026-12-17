@@ -1,0 +1,85 @@
+{
+  "history": 60978,
+  "history_sha256": "f513e09b9381a67455598edd60c4ea612b5efd235bbb501ff69523b4ca4bc3b2",
+  "removed": {
+    "cal_historical_exact": 57,
+    "cal_historical_near": 7,
+    "dev_historical_exact": 52,
+    "dev_historical_near": 4,
+    "test_earlier_exact": 2,
+    "test_earlier_near": 2,
+    "test_historical_exact": 42,
+    "test_historical_near": 7
+  },
+  "splits": {
+    "cal": {
+      "labels": {
+        "check_refund_eligibility": 7,
+        "clarify": 8,
+        "decline": 6,
+        "lookup_order": 9,
+        "request_refund": 2,
+        "support": 2,
+        "unsupported": 14
+      },
+      "n": 48,
+      "sha256": "f3e7a28e3a723f0493098ff9adffde33a6b410a221ca8c1cb0ea831045890eee",
+      "sources": {
+        "authored": 34,
+        "hint-train": 14
+      }
+    },
+    "dev": {
+      "labels": {
+        "check_refund_eligibility": 6,
+        "clarify": 8,
+        "decline": 7,
+        "lookup_order": 10,
+        "request_refund": 1,
+        "support": 2,
+        "unsupported": 12
+      },
+      "n": 46,
+      "sha256": "85ab33ec0b234add42af362c652f231ab223e6eb555f257c2e77b46c985849cd",
+      "sources": {
+        "authored": 32,
+        "hint-train": 14
+      }
+    },
+    "test": {
+      "labels": {
+        "check_refund_eligibility": 12,
+        "clarify": 11,
+        "decline": 14,
+        "lookup_order": 23,
+        "request_refund": 5,
+        "support": 3,
+        "unsupported": 18
+      },
+      "n": 86,
+      "sha256": "f410fc6764823bbdb24f8be80862986de96668f2cce7c6ad64f4989ca2970bbb",
+      "sources": {
+        "authored": 70,
+        "hint-test": 16
+      }
+    },
+    "train": {
+      "labels": {
+        "check_refund_eligibility": 22,
+        "clarify": 13,
+        "decline": 21,
+        "lookup_order": 116,
+        "request_refund": 9,
+        "support": 9,
+        "unsupported": 17
+      },
+      "n": 207,
+      "sha256": "360ebe7a21eb00774aa642b6b108ea49db81eb5fa488329f2cea4ecc9e1f727f",
+      "sources": {
+        "authored": 78,
+        "clinc": 90,
+        "legacy-dev": 39
+      }
+    }
+  }
+}
