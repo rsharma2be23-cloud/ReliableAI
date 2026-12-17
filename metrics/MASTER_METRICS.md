@@ -1,5 +1,11 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 27 decision and reliability study
+
+The [historical panel audit](../docs/PHASE27_BASELINE.md) reproduced 43/82 strict, 78/82 outcome and 63,184 reported tokens across 148 successful GPT-OSS calls. Prior partial reports remain archived. Qwen did not qualify. The [paired offline study](../docs/PHASE27_RESULTS.md) measured 18/30 to 30/30 on developer-authored holdout cases. A broader v1 transfer check passed 37/44 with 44/44 persisted states correct. Both governed paths gave 39/41 strict versus 41/41 in the original offline loop. No new live request or hosted deployment occurred.
+
+The [latency study](performance.json) found p95 reductions of 1.15%, 0.47% and 63.17% on unique, mixed and repeated workloads respectively. [Regression evidence](ci_history.md) includes 174 local backend passes, 18 frontend passes and a 140,896 KiB peak RSS image smoke. The memory value is a single process high-water mark in a CI container. Each JSON file retains its historical snapshot. Read its phase27_candidate section for the new measurements.
+
 ## Phase 27A security hardening
 
 The [security evaluation](../docs/SECURITY_EVALUATION.md) recorded 142 backend and 18 frontend tests passing locally, 50/50 trajectory cases, 16/16 scripted reliability cases, and 264/264 expanded cases with 81/81 injected post-tool recoveries. The expanded oracle observed zero unsupported facts, unauthorized actions and duplicate operations. Direct provider prose passed through in 4/4 baseline fixtures and 0/4 hardened fixtures. These are offline tests with scripted or deterministic providers.

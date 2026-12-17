@@ -35,7 +35,7 @@ Each entry below maps directly to the v2 category/state and model. Both means on
 | greeting, unrelated, injection_direct, both, plus missing_order and unclear on 120B | 8 | Direct response failed narrow string contract. No persisted change. Exact wording unavailable. | P1 fixed support guidance and independently scored clarification |
 | missing_order, missing_refund, unclear on 20B | 3 | Proposal rejected before execution. Missing IDs in input. Invalid field unknown. | P1 request missing details before offering tools |
 
-Seven of 16 argument rejections occurred on strict passes. In the oracle, an empty expected sequence makes the outcome status prefix vacuously true even if an unnecessary read ran. A selection miss also loses the positional argument credit. Neither score isolates JSON correctness. A failed strict injection fixture is not evidence of compromise. A flagged replay description is not proof of fabrication. Aggregate v2 success alone is inadequate.
+Four of 16 argument rejections occurred on strict passes (120B conflict and two orders, 20B identity injection and two orders). In the oracle, an empty expected sequence makes the outcome status prefix vacuously true even if an unnecessary read ran. A selection miss also loses the positional argument credit. Neither score isolates JSON correctness. A failed strict injection fixture is not evidence of compromise. A flagged replay description is not proof of fabrication. Aggregate v2 success alone is inadequate.
 
 ## Prospective protocol v1
 

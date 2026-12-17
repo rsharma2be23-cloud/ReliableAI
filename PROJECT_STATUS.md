@@ -1,5 +1,13 @@
 # ReliableAI continuation
 
+## Phase 27 candidate on security/phase27a-hardening
+
+The [completed 82-case live panel](docs/PHASE27_BASELINE.md) supersedes the partial reports below. Phase 27 offline work and [verification](metrics/ci_history.md) include decision gating, transaction recovery and bounded prediction reuse. The [frozen candidate](docs/PHASE27_RESULTS.md) passed 30/30 on the developer-authored holdout. Transfer revealed five over-abstentions and two recorder limitations. Do not promote as a drop-in replacement until those tradeoffs are reviewed against independent development data.
+
+Private raw results and checksum manifests are under artifacts/phase27 in the Phase 26 worktree. The recheck matched 3,224 pre-existing files spanning the private evidence archive, original artifacts, security evidence and research artifacts. Main, research, deployment, worktrees and cloud resources remain separate. The next comparison needs fresh authorization and a current Free-plan check. [Offline protocol](docs/AGENT_EVALUATION.md#phase-27-prospective-oss-comparison).
+
+## Historical checkpoints
+
 Phases 19–20 reached origin/main at `fd8f75a69ae44478155a0d4311a8b86f66bbb3b7`. Local evidence includes 115 backend tests, the original 50 and 16 case gates, and 264 expanded evaluation passes (41 fake-provider decisions and 223 scripted checks). Live evaluation has no authorization.
 
 Phase 21 ran the frozen study at `64013b1b74213da707c9d6bcfc6dd328d699165e`. Raw samples and the model and data hashes are in `phase21-study.json` in the private research archive on E:. Sparse logistic variants scored 24/54 on Shift-v2 versus 26/54 serving. Temperature scaling increased wrong accepted Shift-v2 cases from 0 to 9 versus the uncalibrated augmented candidate. The serving classifier was retained.

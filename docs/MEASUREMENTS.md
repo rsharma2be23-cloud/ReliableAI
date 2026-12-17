@@ -1,5 +1,7 @@
 # Measurements and threat model
 
+[Phase 27 profiles](PHASE27_RESULTS.md#local-service-performance) separate unique, mixed and repeated in-process turns. Only repeats cleared the 20% median and p95 goals. The current public service has not been reprofiled.
+
 ## Reproduction
 
 Use the README's editable backend install, processed splits, saved model and activated environment. From the repository root run `python scripts/load_demo.py` and `python -m reliable_ai.ml.field_eval`. On this Windows workspace first dot-source `. .\scripts\dev-storage.ps1` to put temporary files and caches on E: for the current terminal only. No global configuration or Docker disk changes are required.

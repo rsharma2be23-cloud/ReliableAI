@@ -1,5 +1,11 @@
 # ReliableAI public demo threat model
 
+## Candidate controls and remaining risk
+
+The [Phase 27 implementation](PHASE27_RESULTS.md) follows the least-authority and independent validation recommendations in [OWASP Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) and [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Full-command recognition precedes tool availability, including reads. Unsupported text, conflicting references, Unicode lookalikes and indirect instructions grant no operation. A model sees at most one offered function and cannot select a substitute. Business facts are rendered from the validated tool record and no tool output is fed back into the governed model path. Do not repair identity, keys, references or write permission. Optional provider abstention ends the turn.
+
+Admission, bearer verification, ownership checks, deadline, transaction and uniqueness constraints remain independent. Session revocation prevents later admission but cannot cancel an already running worker. Cache entries have bounded size and validity but may remain allocated until eviction or process shutdown. Trusted operation classification is deliberately English-only. Valid paraphrases can be declined. A compromised host, unbounded distributed clients, copied bearer credentials and universal jailbreak resistance are outside the measured scope. No tests targeted the hosted service.
+
 Phase 27A starts from deployed commit 8c3fcee. The live service uses a deterministic provider, one non-root worker and a dedicated PostgreSQL store with verified TLS. The threat model also covers an optional untrusted provider in local runs.
 
 | Boundary | Protected assets and failure mode | Existing controls | Priority |

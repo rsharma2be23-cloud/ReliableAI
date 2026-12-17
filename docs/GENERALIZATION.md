@@ -1,5 +1,9 @@
 # When more confident predictions are less reliable
 
+## Phase 27 promotion decision
+
+Keep the TF-IDF logistic serving pipeline. Phase 25 research at 7a34a91ceb62261bc181e25deb0204ad4ec8bb88 did not pass the reliability criteria. The audited live cases supplied fixed low-confidence context. Neither their pre-check sequence nor same-key replay failure establishes a classifier problem. No threshold tuning or new training occurred. A future semantic suggestion may guide clarification only after independent all-intent and near-domain evaluation, leakage checks, calibration, false accept and false reject gates. It must never grant write authority. [Failure analysis](PHASE27_BASELINE.md)
+
 **Decision** — Keep the shipped word TF-IDF logistic model and 0.65 threshold. The offline candidate improves top-label accuracy, but makes more high-confidence errors on unfamiliar language. Classifier confidence is advisory and never grants permission for a tool.
 
 ## Repeat the comparison

@@ -1049,5 +1049,32 @@
     "policy": 16,
     "expanded": 264,
     "live_provider": "not_run"
+  },
+  "phase27_candidate": {
+    "revision": "da00e42affacc3a85e6a670a31fb6ee74e32f199",
+    "local": {
+      "backend_passed": 174,
+      "frontend_passed": 18,
+      "public_sessions": "disposable PostgreSQL 18",
+      "frontend_build": "passed",
+      "ruff": "passed"
+    },
+    "hosted": {
+      "run": 50126739235,
+      "public_image_run": 50126739409,
+      "backend_passed": 174,
+      "backend_skipped": 1,
+      "frontend_passed": 18,
+      "browser_passed": 6,
+      "postgresql": "16",
+      "jobs_passed": 5
+    },
+    "legacy_offline": {
+      "trajectories": 50,
+      "scripted": 16,
+      "expanded": 264,
+      "recovery_subset": 81
+    },
+    "evidence": "metrics/ci_history.md"
   }
 }

@@ -1,5 +1,9 @@
 # ReliableAI
 
+[Phase 27 engineering evidence](docs/PHASE27_RESULTS.md) · [Live failure analysis](docs/PHASE27_BASELINE.md)
+
+This security-branch candidate binds each chat turn to one supported operation. A local paired evaluation improved from 18/30 to 30/30 strict successes on developer-authored fixtures. A separate transfer check passed only 37/44. The [public demo](https://reliableai-demo.onrender.com) remains on Phase 26. No new live inference has run.
+
 [![ReliableAI CI](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rsharma2be23-cloud/ReliableAI/actions/workflows/ci.yml)
 
 **Can a support agent safely act on a request when its classifier is wrong?** ReliableAI makes that question testable. Inspect the predicted intent and actual tool call, then repeat a simulated refund or try to access another customer’s order.
@@ -28,7 +32,7 @@ The [demo guide](docs/DEMO.md) includes selected screenshots from the local Dock
 | Does the agent follow the expected path? | 50/50 trajectories and 16/16 scripted checks | Deterministic providers, fixed classifier context |
 | How robust is intent classification? | 3,610/3,642 synthetic holdout vs 8/24 and 26/54 manual cases | Serving model before abstention |
 | Can simultaneous requests create duplicate refunds? | One creation and seven same-key replays in an eight-writer test | SQLite and PostgreSQL 16 |
-| How well does a live LLM behave? | Not evaluated | Explicit opt-in and budget required |
+| How did two live models perform? | [43/82 strict, 78/82 outcome](docs/PHASE27_BASELINE.md) | Historical Groq panel, two GPT-OSS models, fixed synthetic cases |
 
 The [Phase 15 hosted run](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/49351050700) passed 103 backend tests, 18 frontend tests and six Chromium journeys with axe checks. Later changes add model-comparison and delayed-write tests. The final local suite passed 106 backend tests. See the CI badge for current results. This sandbox uses publicly documented demo accounts and must stay private to the host.
 
@@ -222,7 +226,7 @@ Before using the fake provider with order tools, seed the local demo database fr
 python -m reliable_ai.database.seed
 ```
 
-With no provider API key, the API selects the deterministic fake provider. It is a local test/development double, not a real language model. Start the API as above, then send:
+Default chat uses local single-action policy execution. The API retains the provider label `fake` for compatibility. No model provider is contacted. Start the API as above, then send:
 
 ```powershell
 $login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/demo-login `

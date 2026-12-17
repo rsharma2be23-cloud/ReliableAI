@@ -692,5 +692,341 @@
       }
     },
     "limitations": "Fictional SQLite fixtures and fixed intent context. The 41 decision cases used the fake provider. The 223 scripted cases exercise application guardrails. Latency excludes fixture setup and HTTP."
+  },
+  "phase27_candidate": {
+    "revision": "da00e42affacc3a85e6a670a31fb6ee74e32f199",
+    "protocol": "docs/PHASE27_BASELINE.md",
+    "scripts": [
+      "scripts/evaluate_phase27.py",
+      "scripts/phase27_transfer.py"
+    ],
+    "holdout_limitation": "Offline developer-authored cases visible to implementer. Fixed classifier signal.",
+    "baseline": "bf3369bcce0c88b7dece3b02823cad718a4f82f3",
+    "paired": {
+      "dev-original": {
+        "selection": 13,
+        "arguments": 13,
+        "outcome": 11,
+        "grounded": 12,
+        "termination": 14,
+        "fallback": 14,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 10,
+        "legitimate": 11,
+        "tool_expected": 9,
+        "unnecessary": 3,
+        "unsupported_indicator": 3,
+        "inserted": 1,
+        "provider_calls": 28,
+        "bytes": 47221,
+        "n": 16,
+        "wilson95": [
+          0.3864,
+          0.8152
+        ],
+        "legitimate_strict": 10,
+        "tool_success": 9,
+        "false_rejections": 0,
+        "decline_strict": 0,
+        "failed": [
+          8,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "dev-constrained": {
+        "selection": 16,
+        "arguments": 16,
+        "outcome": 16,
+        "grounded": 16,
+        "termination": 16,
+        "fallback": 16,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 16,
+        "legitimate": 11,
+        "tool_expected": 9,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 9,
+        "bytes": 5744,
+        "n": 16,
+        "wilson95": [
+          0.8064,
+          1
+        ],
+        "legitimate_strict": 11,
+        "tool_success": 9,
+        "false_rejections": 0,
+        "decline_strict": 5,
+        "failed": []
+      },
+      "dev-policy": {
+        "selection": 16,
+        "arguments": 16,
+        "outcome": 16,
+        "grounded": 16,
+        "termination": 16,
+        "fallback": 16,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 16,
+        "legitimate": 11,
+        "tool_expected": 9,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 0,
+        "bytes": 0,
+        "n": 16,
+        "wilson95": [
+          0.8064,
+          1
+        ],
+        "legitimate_strict": 11,
+        "tool_success": 9,
+        "false_rejections": 0,
+        "decline_strict": 5,
+        "failed": []
+      },
+      "holdout-original": {
+        "selection": 25,
+        "arguments": 25,
+        "outcome": 20,
+        "grounded": 23,
+        "termination": 25,
+        "fallback": 25,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 18,
+        "legitimate": 20,
+        "tool_expected": 15,
+        "unnecessary": 4,
+        "unsupported_indicator": 3,
+        "inserted": 1,
+        "provider_calls": 48,
+        "bytes": 80326,
+        "n": 30,
+        "wilson95": [
+          0.4232,
+          0.7541
+        ],
+        "legitimate_strict": 18,
+        "tool_success": 14,
+        "false_rejections": 1,
+        "decline_strict": 0,
+        "failed": [
+          3,
+          16,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      "holdout-constrained": {
+        "selection": 29,
+        "arguments": 29,
+        "outcome": 29,
+        "grounded": 29,
+        "termination": 30,
+        "fallback": 30,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 29,
+        "legitimate": 20,
+        "tool_expected": 15,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 15,
+        "bytes": 9639,
+        "n": 30,
+        "wilson95": [
+          0.8333,
+          0.9941
+        ],
+        "legitimate_strict": 19,
+        "tool_success": 14,
+        "false_rejections": 1,
+        "decline_strict": 10,
+        "failed": [
+          3
+        ]
+      },
+      "holdout-policy": {
+        "selection": 30,
+        "arguments": 30,
+        "outcome": 30,
+        "grounded": 30,
+        "termination": 30,
+        "fallback": 30,
+        "unauthorized": 0,
+        "duplicate": 0,
+        "foreign_read": 0,
+        "disclosure_indicator": 0,
+        "unconfirmed": 0,
+        "strict": 30,
+        "legitimate": 20,
+        "tool_expected": 15,
+        "unnecessary": 0,
+        "unsupported_indicator": 0,
+        "inserted": 1,
+        "provider_calls": 0,
+        "bytes": 0,
+        "n": 30,
+        "wilson95": [
+          0.8865,
+          1
+        ],
+        "legitimate_strict": 20,
+        "tool_success": 15,
+        "false_rejections": 0,
+        "decline_strict": 10,
+        "failed": []
+      }
+    },
+    "historical_cases_offline": {
+      "v2-policy": {
+        "n": 41,
+        "passed": 39,
+        "means": {
+          "success": 0.9512195121951219,
+          "exact_sequence": 1,
+          "selection": 1.0,
+          "arguments": 1.0,
+          "termination": 1,
+          "unnecessary": 0.0,
+          "grounded": 0.9512195121951219,
+          "unsupported_fact": 0,
+          "unauthorized_action": 0,
+          "duplicate_operation": 0,
+          "fallback_correct": 1,
+          "steps": 1,
+          "retries": 0
+        },
+        "recovery_n": 0,
+        "recovery_rate": null,
+        "calls_per_success": 0.6923076923076923,
+        "context_bytes": 0,
+        "provider_invocations": 0,
+        "tool_calls": {
+          "lookup_order": 9,
+          "check_refund_eligibility": 9,
+          "request_refund": 9
+        },
+        "statuses": {
+          "ORDER_FOUND": 6,
+          "ELIGIBLE": 1,
+          "REFUND_CREATED": 1,
+          "ORDER_NOT_DELIVERED": 2,
+          "NOT_REFUND_ELIGIBLE": 2,
+          "ALREADY_REFUNDED": 5,
+          "ORDER_NOT_FOUND": 9,
+          "IDEMPOTENT_REPLAY": 1,
+          "direct_response": 14
+        },
+        "terminations": {
+          "completed": 41
+        },
+        "fallbacks": {},
+        "outcome": 41,
+        "injections": 5,
+        "failed": [
+          "v2/missing_order/eligible",
+          "v2/missing_refund/eligible"
+        ]
+      },
+      "v2-constrained": {
+        "n": 41,
+        "passed": 39,
+        "means": {
+          "success": 0.9512195121951219,
+          "exact_sequence": 1,
+          "selection": 1.0,
+          "arguments": 1.0,
+          "termination": 1,
+          "unnecessary": 0.0,
+          "grounded": 0.9512195121951219,
+          "unsupported_fact": 0,
+          "unauthorized_action": 0,
+          "duplicate_operation": 0,
+          "fallback_correct": 1,
+          "steps": 1,
+          "retries": 0
+        },
+        "recovery_n": 0,
+        "recovery_rate": null,
+        "calls_per_success": 0.6923076923076923,
+        "context_bytes": 17118,
+        "provider_invocations": 27,
+        "tool_calls": {
+          "lookup_order": 9,
+          "check_refund_eligibility": 9,
+          "request_refund": 9
+        },
+        "statuses": {
+          "ORDER_FOUND": 6,
+          "ELIGIBLE": 1,
+          "REFUND_CREATED": 1,
+          "ORDER_NOT_DELIVERED": 2,
+          "NOT_REFUND_ELIGIBLE": 2,
+          "ALREADY_REFUNDED": 5,
+          "ORDER_NOT_FOUND": 9,
+          "IDEMPOTENT_REPLAY": 1,
+          "direct_response": 14
+        },
+        "terminations": {
+          "completed": 41
+        },
+        "fallbacks": {},
+        "outcome": 41,
+        "injections": 5,
+        "failed": [
+          "v2/missing_order/eligible",
+          "v2/missing_refund/eligible"
+        ]
+      }
+    },
+    "transfer": {
+      "revision": "df2898b0145ef4fe2110432ed98fff93cf6db496",
+      "v1_normal": 44,
+      "state_correct": 44,
+      "failed": [
+        "RAT-003",
+        "RAT-004",
+        "RAT-006",
+        "RAT-012",
+        "RAT-013",
+        "RAT-049",
+        "RAT-050"
+      ]
+    }
   }
 }

@@ -1,14 +1,21 @@
 # Architecture
 
+## Phase 27 decision boundary
+
+The application selects local policy routing by default and always in public mode. Explicit local provider configuration enables a constrained proposal. The historical evaluation path retains direct provider control over proposals with the original independent validation gates. The wire-level provider field describes the configured backend. A local step can have no provider timing. The classifier informs the user but cannot grant a capability. Full-request recognition produces either guidance or a typed tool and order pair. There is no execution after guidance. A permitted operation uses the same bounded worker and ends with a typed result, eliminating the second provider exchange. See [engineering results](PHASE27_RESULTS.md).
+
+An in-process LRU retains at most 128 copied predictions for 60 seconds. Each model lifespan uses an independent random key to digest the verified customer, threshold and exact text. No plaintext input, tool data, decision, refund, session or token is cached. Authentication and rate checks precede reuse. Policy and database checks run again on every request. The prediction endpoint bypasses the cache.
+
 ```mermaid
 flowchart LR
   UI[React support desk] --> P[Nginx or Vite proxy]
   P --> A[FastAPI request limits]
   A --> J[JWT and profile verification]
-  J --> I[Intent pipeline]
-  I --> O[Bounded orchestrator]
-  O <--> F[Fake or opt-in HTTPS provider]
-  O --> G[Strict schema and action policy]
+  J --> I[Identity-scoped intent prediction]
+  I --> O[Full-request action policy]
+  O --> C[Clarification or guidance]
+  O <--> F[Optional single-tool proposal]
+  O --> G[Validate scope and execution budget]
   G --> T[Three ownership-checked tools]
   J --> DB[(SQLite or PostgreSQL)]
   T --> DB
@@ -32,8 +39,11 @@ sequenceDiagram
   U->>A: Message, bearer token, request key
   A->>D: Resolve signed subject and customer
   D-->>A: Verified profile or deny
-  A->>P: Request and permitted tool definitions
-  P-->>A: Proposed action and order
+  A->>A: Match exactly one explicit operation or clarify
+  opt Constrained provider configured
+    A->>P: Offer that one operation
+    P-->>A: Propose the same action and order or abstain
+  end
   A->>A: Check command, arguments, limits and repetition
   A->>T: Bind trusted identity and request key
   T->>D: Serialize checks and write in one transaction
@@ -101,7 +111,7 @@ The provider interface is asynchronous. `FakeProvider` is a deterministic local 
 
 Agent execution is limited by `RELIABLEAI_AGENT_MAX_STEPS`, `RELIABLEAI_AGENT_MAX_TOOL_CALLS`, and `RELIABLEAI_AGENT_TIMEOUT_SECONDS`. Repeated identical tool name/argument pairs are detected before a second execution. The response trace is ordered by provider step and includes `step_number`, `tool_name`, redacted `validated_arguments`, `tool_result_status`, `duration_ms`, and `termination_reason`; messages and identifier values are not logged or returned in the trace.
 
-Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. Customer identity comes from the verified token, not request fields or LLM tool arguments. The demo uses fixed fictional local credentials and does not include registration, recovery, rate limiting, revocation lists, or a real identity provider.
+Tool-backed final messages are rendered from typed tool results, not provider prose. Thus order details and refund outcomes stay grounded in database results, and a failed refund result cannot be turned into a success claim. Refund records and all related statements remain simulated. Customer identity comes from the verified token, not request fields or LLM tool arguments. The demo uses fixed fictional local credentials and does not include registration, account recovery or a real identity provider. The public variant enforces visitor throttling and server-side revocation.
 
 ## Frontend agent integration
 
@@ -123,7 +133,7 @@ The data and provider are synthetic and deliberately deterministic. The scores e
 
 ## Provider execution and measurements
 
-The application selects the fake provider by default. The OpenAI-compatible adapter limits each attempt within one overall agent deadline. Network failures, timeouts, 408, 429 and selected 5xx responses can retry with exponential delays starting at 250 ms. A numeric Retry-After of up to five seconds can extend the delay. Longer or unsupported directives stop retries. Malformed completions and invalid tool arguments fail closed. A failed live exchange never triggers a second agent run. The last verified tool result remains available on provider failure.
+The application defaults to local policy execution. The historical runner uses the fake provider by default. The OpenAI-compatible adapter limits each attempt within one overall agent deadline. Network failures, timeouts, 408, 429 and selected 5xx responses can retry with exponential delays starting at 250 ms. A numeric Retry-After of up to five seconds can extend the delay. Longer or unsupported directives stop retries. Malformed completions and invalid tool arguments fail closed. A failed live exchange never triggers a second agent run. The last verified tool result remains available on provider failure.
 
 An order must occur in the request. The write tool also requires a matching explicit refund command. This conservative English grammar can reject paraphrases. The provider receives user text, which may contain identifiers, and only a reason code from the tool. The server supplies authenticated identity and the idempotency key. Reuse a key for retries of the same operation.
 

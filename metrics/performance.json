@@ -1652,5 +1652,315 @@
       "file": "phase22-load.json",
       "sha256": "de916e7bd6f1a6477e674438dcbcf5962db061f65b9cc7526aed2e339d43e6f1"
     }
+  },
+  "phase27_candidate": {
+    "revision": "da00e42affacc3a85e6a670a31fb6ee74e32f199",
+    "conditions": "Windows 11, Ryzen 7 5800HS, 3.12.4, serial, 2x400 per arm/workload after 40 warmups per run. No HTTP or auth. See docs/PHASE27_RESULTS.md.",
+    "reference": "bf3369bcce0c88b7dece3b02823cad718a4f82f3",
+    "source": "scripts/profile_phase27.py",
+    "model": "35f4608b525cc356",
+    "units": "[p50, p95, p99] microseconds. Rate in turns per measured second.",
+    "profiles": {
+      "base_unique": {
+        "validation": [
+          6.0,
+          9.1,
+          11.52
+        ],
+        "predict": [
+          745.55,
+          1011.26,
+          1120.03
+        ],
+        "agent": [
+          715.25,
+          907.11,
+          1003.44
+        ],
+        "tool_worker": [
+          411.65,
+          518.51,
+          588.62
+        ],
+        "serialize": [
+          12.8,
+          18.91,
+          22.81
+        ],
+        "total": [
+          1478.05,
+          1858.82,
+          2022.14
+        ],
+        "rate": 663.9
+      },
+      "base_mixed": {
+        "validation": [
+          6.3,
+          8.41,
+          10.9
+        ],
+        "predict": [
+          742.3,
+          962.4,
+          1109.72
+        ],
+        "agent": [
+          705.1,
+          877.22,
+          1017.76
+        ],
+        "tool_worker": [
+          403.35,
+          498.7,
+          606.22
+        ],
+        "serialize": [
+          12.8,
+          18.3,
+          21.5
+        ],
+        "total": [
+          1461.5,
+          1788.58,
+          2049.0
+        ],
+        "rate": 674.9
+      },
+      "base_repeat": {
+        "validation": [
+          6.1,
+          11.51,
+          20.5
+        ],
+        "predict": [
+          734.95,
+          1075.82,
+          1317.35
+        ],
+        "agent": [
+          720.45,
+          996.61,
+          1631.41
+        ],
+        "tool_worker": [
+          419.8,
+          571.97,
+          814.08
+        ],
+        "serialize": [
+          12.55,
+          22.2,
+          37.1
+        ],
+        "total": [
+          1414.85,
+          1996.25,
+          2938.38
+        ],
+        "rate": 715.9
+      },
+      "policy_unique": {
+        "validation": [
+          5.7,
+          9.3,
+          12.9
+        ],
+        "predict": [
+          731.5,
+          1068.55,
+          1271.06
+        ],
+        "agent": [
+          683.1,
+          966.63,
+          1296.12
+        ],
+        "tool_worker": [
+          406.45,
+          545.46,
+          725.53
+        ],
+        "serialize": [
+          11.45,
+          18.8,
+          27.1
+        ],
+        "total": [
+          1432.25,
+          1984.72,
+          2392.05
+        ],
+        "rate": 673.1
+      },
+      "policy_mixed": {
+        "validation": [
+          6.1,
+          11.3,
+          14.7
+        ],
+        "predict": [
+          757.65,
+          1146.45,
+          1337.49
+        ],
+        "agent": [
+          701.8,
+          1081.45,
+          1301.91
+        ],
+        "tool_worker": [
+          412.05,
+          602.33,
+          722.84
+        ],
+        "serialize": [
+          12.25,
+          22.2,
+          28.7
+        ],
+        "total": [
+          1482.0,
+          2103.13,
+          2476.93
+        ],
+        "rate": 642.4
+      },
+      "policy_repeat": {
+        "validation": [
+          5.3,
+          7.6,
+          9.9
+        ],
+        "predict": [
+          687.45,
+          899.54,
+          1076.47
+        ],
+        "agent": [
+          673.1,
+          892.62,
+          1004.72
+        ],
+        "tool_worker": [
+          402.6,
+          524.23,
+          620.97
+        ],
+        "serialize": [
+          10.8,
+          16.1,
+          20.6
+        ],
+        "total": [
+          1337.8,
+          1709.83,
+          1932.43
+        ],
+        "rate": 790.5
+      },
+      "cache_unique": {
+        "validation": [
+          5.5,
+          7.5,
+          9.5
+        ],
+        "predict": [
+          762.25,
+          975.38,
+          1176.89
+        ],
+        "agent": [
+          687.05,
+          877.14,
+          998.09
+        ],
+        "tool_worker": [
+          406.3,
+          528.97,
+          627.61
+        ],
+        "serialize": [
+          11.4,
+          16.0,
+          19.1
+        ],
+        "total": [
+          1463.45,
+          1837.51,
+          1999.37
+        ],
+        "rate": 672.2
+      },
+      "cache_mixed": {
+        "validation": [
+          5.4,
+          7.91,
+          9.9
+        ],
+        "predict": [
+          727.9,
+          983.88,
+          1142.5
+        ],
+        "agent": [
+          664.35,
+          856.92,
+          934.83
+        ],
+        "tool_worker": [
+          397.35,
+          513.94,
+          578.02
+        ],
+        "serialize": [
+          10.8,
+          15.3,
+          19.8
+        ],
+        "total": [
+          1389.7,
+          1780.14,
+          1940.21
+        ],
+        "rate": 779.8
+      },
+      "cache_repeat": {
+        "validation": [
+          4.3,
+          6.0,
+          9.82
+        ],
+        "predict": [
+          12.5,
+          17.4,
+          21.51
+        ],
+        "agent": [
+          573.35,
+          702.5,
+          811.21
+        ],
+        "tool_worker": [
+          335.9,
+          430.51,
+          502.96
+        ],
+        "serialize": [
+          8.5,
+          11.71,
+          14.61
+        ],
+        "total": [
+          599.65,
+          735.23,
+          833.08
+        ],
+        "rate": 2050.8
+      }
+    },
+    "peak_rss_kib_image_smoke": 140896,
+    "rss_limit_mib": 512,
+    "image_run": 50126739409
   }
 }

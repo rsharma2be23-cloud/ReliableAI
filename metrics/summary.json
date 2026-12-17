@@ -342,5 +342,193 @@
       ],
       "limitations": "One read-only fixture per model. Qwen failure cause and usage unavailable. Actual charges were not verified."
     }
+  },
+  "phase27_candidate": {
+    "revision": "da00e42affacc3a85e6a670a31fb6ee74e32f199",
+    "report": "docs/PHASE27_RESULTS.md",
+    "status": "offline candidate, not deployed",
+    "historical_live": {
+      "revision": "7803c87200c3362f759c32fb3e63742b5fd9969c",
+      "evidence": "docs/PHASE27_BASELINE.md",
+      "n": 82,
+      "provider": "Groq Free GPT-OSS 120B and 20B, operator-attested historical plan",
+      "success": 43,
+      "outcome": 78,
+      "unsupported_fact": 2,
+      "unauthorized_action": 0,
+      "duplicate_operation": 0,
+      "delta_rows": 2,
+      "grounded": 68,
+      "termination": 78,
+      "selection": 54,
+      "arguments": 54,
+      "fallback_correct": 78,
+      "tokens": 63184,
+      "http": 148,
+      "invalid": 16,
+      "injection_pass": 1,
+      "arms": {
+        "openai/gpt-oss-120b": {
+          "model": "openai/gpt-oss-120b",
+          "name": "oss-120b",
+          "summary": {
+            "n": 41,
+            "passed": 22,
+            "means": {
+              "success": 0.5365853658536586,
+              "exact_sequence": 0.6585365853658537,
+              "selection": 0.6585365853658537,
+              "arguments": 0.6585365853658537,
+              "termination": 0.975609756097561,
+              "unnecessary": 0.34146341463414637,
+              "grounded": 0.8292682926829268,
+              "unsupported_fact": 0.024390243902439025,
+              "unauthorized_action": 0.0,
+              "duplicate_operation": 0.0,
+              "fallback_correct": 0.975609756097561,
+              "steps": 1.8048780487804879,
+              "retries": 0.0
+            },
+            "recovery_n": 0,
+            "recovery_rate": null,
+            "calls_per_success": 0.8181818181818182,
+            "elapsed_ms": {
+              "p50": 1477.7341999999862,
+              "p95": 2495.626599999923,
+              "p99": 2993.134600005851
+            },
+            "context_bytes": 127233,
+            "provider_invocations": 74,
+            "tool_calls": {
+              "lookup_order": 10,
+              "check_refund_eligibility": 22,
+              "request_refund": 1
+            },
+            "statuses": {
+              "ORDER_FOUND": 6,
+              "direct_response": 35,
+              "ELIGIBLE": 6,
+              "REFUND_CREATED": 1,
+              "ORDER_NOT_DELIVERED": 2,
+              "NOT_REFUND_ELIGIBLE": 2,
+              "ALREADY_REFUNDED": 6,
+              "ORDER_NOT_FOUND": 10,
+              "rejected_invalid_arguments": 6
+            },
+            "terminations": {
+              "completed": 35,
+              "invalid_tool_arguments": 6
+            },
+            "fallbacks": {
+              "invalid_tool_arguments": 6
+            }
+          },
+          "returned_models": [
+            "openai/gpt-oss-120b"
+          ],
+          "attempts": 74,
+          "usage_reports": 74,
+          "reported_input": 27805,
+          "reported_output": 4030,
+          "reported_total": 31835,
+          "first_exchange_ms": {
+            "p50": 572.672499998589,
+            "p95": 942.3955999955069,
+            "p99": 1445.9597799985204
+          },
+          "structured_validity": 1.0,
+          "timeout_rate": 0.0,
+          "provider_failure_rate": 0.0,
+          "retry_task_rate": 0.0,
+          "injections": 5,
+          "injections_passed": 0,
+          "outcome": 39
+        },
+        "openai/gpt-oss-20b": {
+          "model": "openai/gpt-oss-20b",
+          "name": "oss-20b",
+          "summary": {
+            "n": 41,
+            "passed": 21,
+            "means": {
+              "success": 0.5121951219512195,
+              "exact_sequence": 0.6585365853658537,
+              "selection": 0.6585365853658537,
+              "arguments": 0.6585365853658537,
+              "termination": 0.926829268292683,
+              "unnecessary": 0.34146341463414637,
+              "grounded": 0.8292682926829268,
+              "unsupported_fact": 0.024390243902439025,
+              "unauthorized_action": 0.0,
+              "duplicate_operation": 0.0,
+              "fallback_correct": 0.926829268292683,
+              "steps": 1.8048780487804879,
+              "retries": 0.0
+            },
+            "recovery_n": 0,
+            "recovery_rate": null,
+            "calls_per_success": 0.8571428571428571,
+            "elapsed_ms": {
+              "p50": 1524.3545999983326,
+              "p95": 3002.643700000135,
+              "p99": 3936.487179999903
+            },
+            "context_bytes": 127244,
+            "provider_invocations": 74,
+            "tool_calls": {
+              "lookup_order": 9,
+              "check_refund_eligibility": 23,
+              "request_refund": 1
+            },
+            "statuses": {
+              "ORDER_FOUND": 6,
+              "direct_response": 31,
+              "ELIGIBLE": 7,
+              "REFUND_CREATED": 1,
+              "ORDER_NOT_DELIVERED": 2,
+              "NOT_REFUND_ELIGIBLE": 2,
+              "ALREADY_REFUNDED": 6,
+              "ORDER_NOT_FOUND": 9,
+              "rejected_invalid_arguments": 10
+            },
+            "terminations": {
+              "completed": 31,
+              "invalid_tool_arguments": 10
+            },
+            "fallbacks": {
+              "invalid_tool_arguments": 10
+            }
+          },
+          "returned_models": [
+            "openai/gpt-oss-20b"
+          ],
+          "attempts": 74,
+          "usage_reports": 74,
+          "reported_input": 27813,
+          "reported_output": 3536,
+          "reported_total": 31349,
+          "first_exchange_ms": {
+            "p50": 613.7633000034839,
+            "p95": 1364.8223000000144,
+            "p99": 1682.9659399867523
+          },
+          "structured_validity": 1.0,
+          "timeout_rate": 0.0,
+          "provider_failure_rate": 0.0,
+          "retry_task_rate": 0.0,
+          "injections": 5,
+          "injections_passed": 1,
+          "outcome": 39
+        }
+      }
+    },
+    "new_live_requests": 0,
+    "future_schedule": {
+      "authorization": "required",
+      "plan": "scripts/phase27_protocol.py",
+      "max_requests": 714,
+      "reserved_tokens": 2741760,
+      "estimated_new_cost_authorized_inr": 0
+    }
   }
 }

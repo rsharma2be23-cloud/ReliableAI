@@ -1,5 +1,12 @@
 # ReliableAI résumé metrics
 
+## Phase 27 evidence-backed options
+
+- **AI engineering** — Audited 82 archived live GPT-OSS decisions against 148 request reservations, separating 43 strict passes from 78 outcome passes and identifying all 18 refund contract failures. [Original scores and verification](../docs/PHASE27_BASELINE.md).
+- **Agent reliability** — Improved paired offline task completion from 18/30 to 30/30 and eliminated four unnecessary tool calls on developer-authored cases using server-bound action selection. The separate v1 transfer score was 37/44. [Revisions and limitations](../docs/PHASE27_RESULTS.md).
+- **Backend performance** — Reduced repeated-turn p95 from 1.996 to 0.735 ms (63.17%) over 800 serial in-process samples per arm with bounded identity-scoped prediction reuse. Unique-turn p95 improved only 1.15%. [Benchmark design and raw aggregates](../docs/PHASE27_RESULTS.md#local-service-performance).
+- **ML engineering** — Retained the serving model after reliability review, reducing repeated classification median from 734.95 to 12.50 µs over the same 800-turn local workload. This is a reuse measurement, with no change in classifier quality. [Model decision](../docs/GENERALIZATION.md) · [measurement](../docs/PHASE27_RESULTS.md#local-service-performance).
+
 Choose one or two bullets for the target role. Keep the workload, provider and dataset qualifiers with each number. [Measurement guide](MASTER_METRICS.md) · [Hosted verification](ci_history.md)
 
 ## Phase 27A security research
