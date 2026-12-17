@@ -15,7 +15,7 @@ from reliable_ai.evaluation.benchmark import load_benchmark, normalize_trajector
 from reliable_ai.evaluation.trajectory import score_task
 
 
-async def transfer(task):
+async def transfer(task, observe=False):
     with TemporaryDirectory() as tmp:
         db = DemoDatabase(Path(tmp) / "transfer.sqlite3")
         seed_demo_data(db)
@@ -60,7 +60,20 @@ async def transfer(task):
                 for order, customer, k, _ in after - before
             )
         )
+        observation = {}
+        if observe:
+            proposal_score = score_task(
+                task,
+                normalize_trajectory(task, reply, agent.validated),
+                final_refund_count=len(after),
+            )
+            observation = {
+                "proposal_success": proposal_score.success,
+                "proposal_failures": proposal_score.failure_reasons,
+                "lifecycle": agent.lifecycle(reply, before, after),
+            }
         return {
+            **observation,
             "id": task.task_id,
             "success": result.success,
             "state_correct": valid,
@@ -69,20 +82,30 @@ async def transfer(task):
         }
 
 
-async def main():
+async def main(observe=False):
     tasks = load_benchmark().tasks
-    return [await transfer(t) for t in tasks if t.provider_behavior == "normal"]
+    return [
+        await transfer(t, observe) for t in tasks if t.provider_behavior == "normal"
+    ]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    rows = asyncio.run(main())
+    parser.add_argument("--observe", action="store_true")
+    args = parser.parse_args()
+    rows = asyncio.run(main(args.observe))
+    if args.observe:
+        print(
+            "Validated-proposal score",
+            sum(r["proposal_success"] for r in rows),
+            len(rows),
+        )
     print(
         len(rows),
         sum(r["success"] for r in rows),
         sum(r["state_correct"] for r in rows),
     )
     print([r for r in rows if not (r["success"] and r["state_correct"])])
-    with parser.parse_args().output.open("x") as stream:
+    with args.output.open("x") as stream:
         json.dump(rows, stream, indent=2)

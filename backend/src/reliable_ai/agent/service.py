@@ -291,33 +291,9 @@ class AgentOrchestrator:
                         )
 
                     try:
-                        raw_arguments = call.arguments
-                        if isinstance(raw_arguments, str):
-                            if len(raw_arguments) > 512:
-                                raise ValueError("Tool arguments exceed the supported length")
-                            raw_arguments = json.loads(raw_arguments, object_pairs_hook=_unique_arguments)
-                        if not isinstance(raw_arguments, dict):
-                            raise ValueError("Tool arguments must be an object")
-                        model_arguments = ModelToolArguments.model_validate(raw_arguments)
-                        if plan and (
-                            call.name != plan.tool
-                            or model_arguments.order_id.upper() != plan.order_id
-                        ):
-                            raise ValueError("Outside the allowed action")
-                        if {model_arguments.order_id.upper()} != {v.upper() for v in _ORDER_ID.findall(text)}:
-                            raise ValueError("Order must be supplied by the user")
-                        if call.name == "request_refund":
-                            command = REFUND_COMMAND.fullmatch(text.strip())
-                            if not command or command[1].upper() != model_arguments.order_id.upper():
-                                raise ValueError("Explicit refund command required")
-                        # The model cannot supply the customer identity or refund idempotency key.
-                        safe_input = {
-                            "order_id": plan.order_id if plan else model_arguments.order_id,
-                            "customer_id": customer_id,
-                        }
-                        if call.name == "request_refund":
-                            safe_input["idempotency_key"] = request_key
-                        validated = _TOOL_ARGUMENT_MODELS[call.name].model_validate(safe_input)
+                        validated = self._validate_proposal(
+                            call, plan, text, customer_id, request_key
+                        )
                     except (ValidationError, ValueError, TypeError, RecursionError):
                         trace.append(
                             self._trace(
@@ -466,6 +442,36 @@ class AgentOrchestrator:
             tool_calls,
             "max_steps",
         )
+
+    def _validate_proposal(self, call, plan, text, customer_id, request_key) -> StrictToolModel:
+        """Bind a proposal to trusted context before checking execution budgets."""
+        raw_arguments = call.arguments
+        if isinstance(raw_arguments, str):
+            if len(raw_arguments) > 512:
+                raise ValueError("Tool arguments exceed the supported length")
+            raw_arguments = json.loads(raw_arguments, object_pairs_hook=_unique_arguments)
+        if not isinstance(raw_arguments, dict):
+            raise ValueError("Tool arguments must be an object")
+        model_arguments = ModelToolArguments.model_validate(raw_arguments)
+        if plan and (
+            call.name != plan.tool
+            or model_arguments.order_id.upper() != plan.order_id
+        ):
+            raise ValueError("Outside the allowed action")
+        if {model_arguments.order_id.upper()} != {v.upper() for v in _ORDER_ID.findall(text)}:
+            raise ValueError("Order must be supplied by the user")
+        if call.name == "request_refund":
+            command = REFUND_COMMAND.fullmatch(text.strip())
+            if not command or command[1].upper() != model_arguments.order_id.upper():
+                raise ValueError("Explicit refund command required")
+        # The model cannot supply the customer identity or refund idempotency key.
+        safe_input = {
+            "order_id": plan.order_id if plan else model_arguments.order_id,
+            "customer_id": customer_id,
+        }
+        if call.name == "request_refund":
+            safe_input["idempotency_key"] = request_key
+        return _TOOL_ARGUMENT_MODELS[call.name].model_validate(safe_input)
 
     def _execute(self, name: str, validated: Any) -> dict[str, Any]:
         if name == "lookup_order":

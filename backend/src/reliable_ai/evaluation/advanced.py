@@ -53,6 +53,50 @@ class ObservedAgent(AgentOrchestrator):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.calls = []
+        self.validated = []
+
+    def _validate_proposal(self, call, *args):
+        # Controlled fixtures only. Keep arguments ephemeral for the original
+        # argument comparator. Export counts and redacted trace events only.
+        proposal = super()._validate_proposal(call, *args)
+        self.validated.append((call.name, {"order_id": proposal.order_id}))
+        return proposal
+
+    def lifecycle(self, response, before, after):
+        rejected = {
+            "rejected_invalid_arguments",
+            "rejected_unknown_tool",
+            "rejected_repeated_call",
+            "not_executed_limit",
+        }
+        events = []
+        for step in response.execution_trace:
+            if step.tool_name is None:
+                continue
+            status = step.tool_result_status
+            events.append(
+                {
+                    "tool": step.tool_name,
+                    "validated": status
+                    not in {"rejected_invalid_arguments", "rejected_unknown_tool"},
+                    "rejected": status in rejected,
+                    "dispatched": status not in rejected,
+                    "completed": status
+                    not in rejected | {"request_timeout", "DATABASE_ERROR"},
+                    "status": status,
+                }
+            )
+        return {
+            "proposed": len(events),
+            "validated": len(self.validated),
+            "rejected": sum(e["rejected"] for e in events),
+            "executed": len(self.calls),
+            "completed": sum(e["completed"] for e in events),
+            "inserted": len(after - before),
+            "removed": len(before - after),
+            "terminal": response.termination_reason,
+            "events": events,
+        }
 
     def _execute(self, name, validated):
         self.calls.append(
