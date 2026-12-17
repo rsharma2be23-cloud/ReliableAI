@@ -63,6 +63,17 @@ Six separate processes in baseline, policy, reuse, reuse, policy, baseline order
 
 Final median and p95 reductions were 0.99% and 1.15% unique, 4.91% and 0.47% mixed, 57.62% and 63.17% repeated. The 20% objective holds only for repeats. Policy alone regressed unique and mixed p95. A hit reduced median classification from 734.95 to 12.5 µs on repeats. Unique classifier cost rose from 745.55 to 762.25 µs. Two runs per cell cannot distinguish small effects from scheduling noise. Model load including lazy imports was 1.484–1.537 s in six processes after an earlier 6.445 s exploratory load. No hosted cold start or current service latency is inferred.
 
+### Loopback HTTP follow-up
+
+A separate Windows run exercised the same service and archived reference through actual HTTP over 127.0.0.1, using one Uvicorn worker, a kept-alive httpx connection, verified bearer tokens, the real classifier and a new SQLite store per arm. At 99153722ed8b1dfbdfff7ac9181962fe1d842752, 12 warmups and 100 serial requests per cell yielded the following measurements. The warmed repeat cycle included an owned lookup, eligibility after refund, same-key replay and a greeting. The unique workload used missing orders. Both versions rejected unauthenticated and foreign requests, returned different eligibility before and after a write, and retained one new record through repeated calls.
+
+| Workload | Reference p50 / p95 ms | Candidate p50 / p95 ms | Median and p95 reductions |
+|---|---:|---:|---:|
+| Unique | 4.6359 / 5.1551 | 4.5252 / 4.9535 | 2.39% / 3.91% |
+| Repeat | 4.5871 / 5.1681 | 3.4114 / 4.0077 | 25.63% / 22.45% |
+
+One sequential baseline-then-candidate pass, with local routing, SQL and response timing instrumentation. OS and file caches were not controlled. No statistical or hosted speedup is inferred. Repeated candidate median policy selection was 14.9 µs and tool reply rendering was 4.7 µs. See [performance aggregates](../metrics/performance.json). The private archive contains loopback.py, both sample files and http-comparison.json.
+
 ## Reproduction
 
 From the security worktree, use the project virtual environment and a fresh private output directory. The example uses the archived 27A Python package directly without a checkout. Set the model path to a trusted existing Phase 26 model directory. Keep each output exclusive and reproduce the paired holdout only on the frozen code for verification.

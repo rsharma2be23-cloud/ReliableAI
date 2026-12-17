@@ -2,6 +2,8 @@
 
 ## Phase 27 frozen candidate
 
+[CI 50128210220](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50128210220) passed all four jobs after the transfer script and metrics were added at 99153722ed8b1dfbdfff7ac9181962fe1d842752. Its application, image and workflow trees matched the frozen candidate.
+
 At da00e42affacc3a85e6a670a31fb6ee74e32f199, [CI 50126739235](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50126739235) passed backend, frontend, security and Docker. Backend logged 174 passed, 1 skipped. It includes the PostgreSQL 16 races and skips the separate public-session fixture. Local pytest included that fixture with PostgreSQL 18 and omitted the CI-only PostgreSQL parameter. Frontend logged 18 passes and npm audit found zero known vulnerabilities. Gitleaks reported no leaks and pip-audit found no known vulnerabilities. Docker logged 6 Chromium/axe passes and successful PostgreSQL restart and restore.
 
 [Image 50126739409](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50126739409) passed on a standard Ubuntu runner. The non-root public image loaded the serving model, checked compiled assets and executed simulated refund creation and replay in SQLite under 512 MiB, no additional swap, one CPU and no network. The Python smoke process peaked at 140,896 KiB (137.59 MiB). This excludes Render service traffic and Neon.
