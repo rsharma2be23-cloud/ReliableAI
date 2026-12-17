@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 import hashlib
+import secrets
+from threading import Lock
+from time import monotonic
 import json
 import math
 from pathlib import Path
@@ -37,6 +41,9 @@ class ModelService:
         self._model: Any | None = None
         self._intent_to_label: dict[str, int] = {}
         self._model_version: str | None = None
+        self._salt = secrets.token_bytes(32)
+        self._lock = Lock()
+        self._recent: OrderedDict[bytes, tuple[float, dict]] = OrderedDict()
 
     @property
     def is_loaded(self) -> bool:
@@ -90,6 +97,26 @@ class ModelService:
         self._model = model
         self._intent_to_label = intent_to_label
         self._model_version = version
+
+    def predict_for_chat(self, text: str, customer_id: str) -> dict[str, str | float | bool]:
+        """Reuse only short-lived classification output within one verified identity."""
+        # This lifespan owns one immutable model. Retain no input or identifier.
+        digest = hashlib.blake2b(key=self._salt)
+        digest.update(json.dumps([customer_id, self.confidence_threshold, text]).encode())
+        key = digest.digest()
+        with self._lock:
+            hit = self._recent.get(key)
+            if hit and hit[0] > monotonic():
+                self._recent.move_to_end(key)
+                return hit[1].copy()
+        # Never hold the lock over inference, or retain a failed prediction.
+        result = self.predict(text)
+        with self._lock:
+            self._recent[key] = (monotonic() + 60, result.copy())
+            self._recent.move_to_end(key)
+            if len(self._recent) > 128:
+                self._recent.popitem(last=False)
+        return result
 
     def predict(self, text: str) -> dict[str, str | float | bool]:
         """Predict an intent and its probability without inventing a fallback label."""

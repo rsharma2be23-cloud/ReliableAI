@@ -29,7 +29,7 @@ async def chat(
         raise HTTPException(status_code=503, detail="Agent service is unavailable")
 
     try:
-        intent = model_service.predict(body.text)
+        intent = model_service.predict_for_chat(body.text, user.customer_id)
     except Exception as error:
         # Only the exception type is logged; the user message and internal details are omitted.
         logger.warning("Agent intent classification failed (%s)", type(error).__name__)
