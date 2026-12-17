@@ -68,11 +68,13 @@ def protocol():
 class PanelQuota(Quota):
     """Attempt accounting survives restart even for a partially executed case."""
 
+    specification = staticmethod(protocol)
+
     def __init__(self, conn, revision, limits):
-        spec = protocol()
+        spec = self.specification()
         signature = sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
-        super().__init__(conn, revision + "/" + signature, limits, CAP)
-        self.caps = {slot[:3]: slot[3] for slot in schedule()}
+        super().__init__(conn, revision + "/" + signature, limits, spec["request_cap"])
+        self.caps = {tuple(slot[:3]): slot[3] for slot in spec["slots"]}
 
     async def reserve(self, in_tokens, out_tokens):
         cap = self.caps.get(self.identity, 0)

@@ -47,6 +47,7 @@ jobs:
         run: |
           python ../scripts/evaluate_phase27.py development policy "$RUNNER_TEMP/development.json"
           python ../scripts/phase27_protocol.py "$RUNNER_TEMP/plan.json"
+          python ../scripts/phase27b_protocol.py "$RUNNER_TEMP/staged.json"
 
   frontend:
     runs-on: ubuntu-latest

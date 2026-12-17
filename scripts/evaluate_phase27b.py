@@ -94,7 +94,7 @@ async def evaluate(split, arm, output, signals):
     if arm in ("tfidf", "minilm"):
         from reliable_ai.policies.reads import envelope
 
-        suggestions = json.loads(signals.read_bytes())[arm]["development"]
+        suggestions = json.loads(signals.read_bytes())[arm][split]
 
     for i, (source, text, state, label) in enumerate(items):
 
@@ -114,6 +114,7 @@ async def evaluate(split, arm, output, signals):
             started = perf_counter_ns()
             row = await scenario((text, state, label), settings)
             elapsed = perf_counter_ns() - started
+        row["legitimate"] = label in (CHECK, LOOK, WRITE, "support")
         rows.append(dict(row, id=i, source=source, fixture_ns=elapsed))
     summary = summarize(rows)
     output.write(json.dumps({"summary": summary, "rows": rows}, indent=2))
