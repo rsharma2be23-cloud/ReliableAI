@@ -80,7 +80,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "request_refund",
-            "description": "Request a local simulated refund for an order. It never transfers money.",
+            "description": "Use once for an explicit simulated refund command. Includes eligibility and same-key replay. No prior check needed. Never transfers money.",
             "strict": True,
             "parameters": {
                 "type": "object",
@@ -91,6 +91,12 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
 ]
+
+
+def _unique_fields(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("Duplicate response field")
+    return dict(pairs)
 
 
 class OpenAICompatibleProvider:
@@ -178,7 +184,7 @@ class OpenAICompatibleProvider:
     @staticmethod
     def _parse(response):
         try:
-            payload = response.json()
+            payload = response.json(object_pairs_hook=_unique_fields)
             usage = payload.get("usage")
             tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
             if type(tokens) is not int or tokens < 0:
@@ -188,6 +194,8 @@ class OpenAICompatibleProvider:
                 raise ProviderError()
             choice = choices[0]
             message = choice["message"]
+            if message.get("role", "assistant") != "assistant":
+                raise ProviderError()
             calls = message.get("tool_calls", [])
             if calls is None:
                 calls = []

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from urllib.parse import urlsplit
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -18,8 +19,13 @@ class AgentSettings:
     provider_timeout_seconds: float = 4.0
     max_retries: int = 2
     missing_credentials: bool = False
+    # Direct construction keeps the historical evaluation loop reproducible.
+    # Application composition explicitly chooses a governed route.
+    routing: Literal["provider", "constrained", "policy"] = "provider"
 
     def __post_init__(self) -> None:
+        if self.routing not in ("provider", "constrained", "policy"):
+            raise ValueError("Unsupported routing mode")
         if not 0.1 <= self.provider_timeout_seconds <= 60 or not 0 <= self.max_retries <= 4:
             raise ValueError("Provider timeout must be 0.1–60 seconds and retries 0–4")
         if self.provider not in {"fake", "openai"}:
@@ -45,6 +51,7 @@ class AgentSettings:
             raise ValueError("RELIABLEAI_LLM_PROVIDER must be 'fake' or 'openai'")
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
         return cls(
+            routing="constrained" if requested_provider == "openai" and api_key else "policy",
             provider="openai" if requested_provider == "openai" and api_key else "fake",
             missing_credentials=requested_provider == "openai" and not api_key,
             provider_timeout_seconds=float(os.getenv("RELIABLEAI_PROVIDER_TIMEOUT_SECONDS", "4")),

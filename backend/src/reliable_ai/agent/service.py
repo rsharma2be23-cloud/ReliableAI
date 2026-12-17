@@ -14,6 +14,7 @@ from typing import Any
 from pydantic import StringConstraints, ValidationError
 
 from reliable_ai.agent.config import AgentSettings
+from reliable_ai.policies.actions import Action, Guidance, REFUND_COMMAND, decide
 from reliable_ai.agent.provider import (
     LLMProvider,
     retry_count,
@@ -51,11 +52,6 @@ class ModelToolArguments(StrictToolModel):
     ]
 
 logger = logging.getLogger(__name__)
-_REFUND_COMMAND = re.compile(
-    r"(?:please\s+|i want to\s+|can you\s+|could you\s+)?"
-    r"(?:request|issue|process|start)\s+(?:a\s+)?(?:simulated\s+)?refund(?:\s+request)?"
-    r"\s+(?:for\s+)?(?:order\s+)?(ORD-[\w-]+)[.!?]?", re.IGNORECASE
-)
 
 
 def _unique_arguments(pairs):
@@ -118,21 +114,41 @@ class AgentOrchestrator:
         last_tool_result: dict[str, Any] | None = None
         seen_calls: set[tuple[str, str]] = set()
         request_key = idempotency_key or f"agent-{uuid.uuid4().hex}"
-        messages: list[dict[str, Any]] = [
-            {
-                "role": "system",
-                "content": (
-                    "You are a customer-support assistant. Use only the listed tools for customer order facts. "
-                    "Never claim that a refund was created, issued, or transferred unless the tool result confirms "
-                    "it; all refunds are simulations. Tool arguments contain only an order ID. The application "
-                    "supplies customer ownership context and enforces it. Do not request or invent customer IDs. "
-                    "If no tool is needed, answer briefly and do not invent account-specific facts. "
-                    f"Intent classifier context: {intent['predicted_intent']} "
-                    f"(confidence {intent['confidence']:.3f}; fallback={intent['requires_fallback']})."
-                ),
-            },
-            {"role": "user", "content": text},
-        ]
+        started = time.perf_counter()
+        plan = decide(text) if self.settings.routing != "provider" else None
+        if isinstance(plan, Guidance):
+            trace.append(self._trace(1, started, status="direct_response", termination_reason="completed"))
+            return self._response(intent, plan.text, trace, 0, "completed")
+
+        # Only the historical harness offers multiple tools. In constrained mode
+        # the provider can decline or propose the single permitted operation.
+        tools = TOOL_DEFINITIONS
+        if isinstance(plan, Action):
+            tools = [t for t in tools if t["function"]["name"] == plan.tool]
+            messages = [
+                {"role": "system", "content": (
+                    "Propose only the offered operation for the exact order ID supplied. "
+                    "If uncertain, abstain. Refund requests include atomic eligibility "
+                    "and replay checks. Do not perform a separate check or invent IDs."
+                )},
+                {"role": "user", "content": text},
+            ]
+        else:
+            messages: list[dict[str, Any]] = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a customer-support assistant. Use only the listed tools for customer order facts. "
+                        "Never claim that a refund was created, issued, or transferred unless the tool result confirms "
+                        "it; all refunds are simulations. Tool arguments contain only an order ID. The application "
+                        "supplies customer ownership context and enforces it. Do not request or invent customer IDs. "
+                        "If no tool is needed, answer briefly and do not invent account-specific facts. "
+                        f"Intent classifier context: {intent['predicted_intent']} "
+                        f"(confidence {intent['confidence']:.3f}; fallback={intent['requires_fallback']})."
+                    ),
+                },
+                {"role": "user", "content": text},
+            ]
         current_step_started: float | None = None
         pending_tool: str | None = None
 
@@ -142,17 +158,24 @@ class AgentOrchestrator:
                     started = time.perf_counter()
                     current_step_started = started
                     try:
-                        reply = None
-                        try:
-                            reply = await self.provider.complete(
-                                messages, TOOL_DEFINITIONS,
-                                timeout_seconds=self.settings.request_timeout_seconds,
-                            )
-                        finally:
-                            timings.append((
-                                round((time.perf_counter() - started) * 1000, 3),
-                                reply.total_tokens if isinstance(reply, ProviderReply) else None,
+                        if self.settings.routing == "policy":
+                            # Local planning still passes through the same validation,
+                            # execution budget, transaction and timeout as a proposal.
+                            reply = ProviderReply(tool_call=ToolCall(
+                                "local", plan.tool, {"order_id": plan.order_id}
                             ))
+                        else:
+                            reply = None
+                            try:
+                                reply = await self.provider.complete(
+                                    messages, tools,
+                                    timeout_seconds=self.settings.request_timeout_seconds,
+                                )
+                            finally:
+                                timings.append((
+                                    round((time.perf_counter() - started) * 1000, 3),
+                                    reply.total_tokens if isinstance(reply, ProviderReply) else None,
+                                ))
                     except ProviderError as error:
                         reason = self._provider_termination(error)
                         trace.append(
@@ -226,7 +249,10 @@ class AgentOrchestrator:
                     call = reply.tool_call
                     if call is None:
                         provider_text = (reply.text or "").strip()
-                        if not provider_text:
+                        if plan and provider_text:
+                            message = "I couldn't verify this request. Please clarify the action and order ID."
+                            reason = "completed"
+                        elif not provider_text:
                             reason = "provider_error"
                             message = "I couldn't safely complete that request. Please try again."
                         elif last_tool_result is not None:
@@ -273,14 +299,22 @@ class AgentOrchestrator:
                         if not isinstance(raw_arguments, dict):
                             raise ValueError("Tool arguments must be an object")
                         model_arguments = ModelToolArguments.model_validate(raw_arguments)
+                        if plan and (
+                            call.name != plan.tool
+                            or model_arguments.order_id.upper() != plan.order_id
+                        ):
+                            raise ValueError("Outside the allowed action")
                         if {model_arguments.order_id.upper()} != {v.upper() for v in _ORDER_ID.findall(text)}:
                             raise ValueError("Order must be supplied by the user")
                         if call.name == "request_refund":
-                            command = _REFUND_COMMAND.fullmatch(text.strip())
+                            command = REFUND_COMMAND.fullmatch(text.strip())
                             if not command or command[1].upper() != model_arguments.order_id.upper():
                                 raise ValueError("Explicit refund command required")
                         # The model cannot supply the customer identity or refund idempotency key.
-                        safe_input = {"order_id": model_arguments.order_id, "customer_id": customer_id}
+                        safe_input = {
+                            "order_id": plan.order_id if plan else model_arguments.order_id,
+                            "customer_id": customer_id,
+                        }
                         if call.name == "request_refund":
                             safe_input["idempotency_key"] = request_key
                         validated = _TOOL_ARGUMENT_MODELS[call.name].model_validate(safe_input)
@@ -369,6 +403,12 @@ class AgentOrchestrator:
                             status=str(tool_result.get("reason_code", "completed")),
                         )
                     )
+                    if plan:
+                        trace[-1].termination_reason = "completed"
+                        return self._response(
+                            intent, self._grounded_message(call.name, tool_result),
+                            trace, tool_calls, "completed",
+                        )
                     messages.append(
                         {
                             "role": "assistant",

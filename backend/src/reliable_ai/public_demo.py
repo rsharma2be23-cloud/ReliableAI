@@ -135,7 +135,7 @@ def create_public_app(database, secret: str, static_root: Path):
     app = create_app(
         database=database,
         auth_settings=auth,
-        agent_settings=AgentSettings(max_retries=0),
+        agent_settings=AgentSettings(max_retries=0, routing="policy"),
         expose_docs=False,
     )
     app.state.public_demo = True
