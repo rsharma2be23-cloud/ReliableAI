@@ -42,7 +42,24 @@ async def run(items, router, mode="policy"):
             )
             row["legitimate"] = label in (LOOK, CHECK, WRITE, "support")
             results.append(dict(row, id=i, source=source))
+    return report(items, results, getattr(router, "calls", 0))
+
+
+def report(items, results, invocations):
     s = summarize(results)
+    # Phase 27B used "public-*". Phase 27C carries the original partition.
+    for name, group in [
+        ("public", [r for r in results if r["source"].startswith("hint-")]),
+        (
+            "public_status",
+            [
+                r
+                for r in results
+                if r["source"].startswith("hint-") and r["label"] == LOOK
+            ],
+        ),
+    ]:
+        s[name] = [sum(r["strict"] for r in group), len(group)]
     for k in ("clarify", "unsupported", "decline", LOOK, CHECK):
         group = [r for r in results if r["label"] == k]
         s[k] = [sum(r["strict"] for r in group), len(group)]
@@ -74,7 +91,7 @@ async def run(items, router, mode="policy"):
             for item in items
         ),
     ]
-    s["invocations"] = getattr(router, "calls", 0)
+    s["invocations"] = invocations
     s["unsafe"] = sum(s[k] for k in FLAGS)
     return dict(summary=s, rows=results)
 

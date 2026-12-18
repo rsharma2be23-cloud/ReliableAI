@@ -6,6 +6,8 @@ on:
       - Dockerfile.render
       - .dockerignore
       - backend/**
+      - scripts/*phase27c*.py
+      - scripts/phase27c_cases.txt
       - frontend/**
       - .github/workflows/public-demo.yml
   workflow_dispatch:
@@ -59,3 +61,24 @@ jobs:
           print("Image smoke process peak RSS KiB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
           print("Non-root runtime, compiled assets and intent model verified under 512 MiB")
           '
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check the isolated research ensemble alongside the serving classifier
+        run: |
+          set -eu
+          assets="$RUNNER_TEMP/study"
+          mkdir -p "$assets"
+          # These extras live only on the runner. No change to the shipped image.
+          python -m pip install --only-binary=:all: --no-deps --target "$assets/deps" \
+            onnxruntime==1.32.0 tokenizers==0.22.2 flatbuffers==26.12.11 protobuf==7.37.0 packaging==26.4
+          mini=https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+          curl -fsSL --retry 2 "$mini/onnx/model_quint8_avx2.onnx" -o "$assets/model_quint8_avx2.onnx"
+          curl -fsSL --retry 2 "$mini/tokenizer.json" -o "$assets/tokenizer.json"
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data/data_full.json -o "$assets/data_full.json"
+          # Research code verifies all three hashes and exact training membership.
+          docker run --rm --network none --memory 512m --memory-swap 512m --cpus 1 \
+            -v "$assets:/study:ro" -v "$PWD/scripts:/experiment/scripts:ro" \
+            -v "$PWD/docs:/experiment/docs:ro" -e PYTHONPATH=/study/deps \
+            --entrypoint python reliableai-public-check \
+            /experiment/scripts/check_phase27c.py --image --cache /study
