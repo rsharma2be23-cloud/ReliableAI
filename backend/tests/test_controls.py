@@ -34,6 +34,19 @@ def test_stream_limits_headers_and_origin(tmp_path):
         assert response.headers["x-content-type-options"] == "nosniff"
 
 
+def test_trace_headers_on_rejected_body_and_missing_identity(tmp_path):
+    client, _ = make_auth_client(tmp_path)
+    with client:
+        empty = client.post("/api/v1/agent/chat", content=b"")
+        missing = client.get("/api/v1/auth/me")
+        assert (empty.status_code, missing.status_code) == (422, 401)
+        for response in (empty, missing):
+            assert response.headers["cache-control"] == "no-store"
+            assert response.headers["referrer-policy"] == "no-referrer"
+            assert len(response.headers["x-request-id"]) == 32
+        assert empty.headers["x-request-id"] != missing.headers["x-request-id"]
+
+
 def test_rate_limits(tmp_path):
     client, _ = make_auth_client(tmp_path)
     with client:

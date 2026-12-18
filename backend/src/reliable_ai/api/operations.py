@@ -1,13 +1,63 @@
 """Single-process demo controls. Aggregates never retain messages or identities."""
 
 import asyncio
-import time
+import json
+import logging
 import math
+import time
+import uuid
 from collections import Counter, deque
 
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
+
 from reliable_ai.api.routes.auth import get_current_user
+
+
+class RequestTrace:
+    """Observe response headers without creating an extra task or buffering the body."""
+
+    def __init__(self, app, metrics):
+        self.app = app
+        self.metrics = metrics
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        request_id = uuid.uuid4().hex
+        started = time.perf_counter()
+        status = 500
+        elapsed = None
+
+        async def traced_send(message):
+            nonlocal status, elapsed
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                elapsed = time.perf_counter() - started
+                headers = MutableHeaders(scope=message)
+                headers["X-Request-ID"] = request_id
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["X-Frame-Options"] = "DENY"
+                headers["Referrer-Policy"] = "no-referrer"
+                if scope["path"].startswith("/api/"):
+                    headers["Cache-Control"] = "no-store"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, traced_send)
+        finally:
+            state = scope.get("state", {})
+            if elapsed is None:
+                elapsed = time.perf_counter() - started
+            event = {
+                "event": "http_request", "request_id": request_id,
+                "route": getattr(scope.get("route"), "path", "unmatched"), "status": status,
+                "duration_ms": round(elapsed * 1000, 3),
+                "agent": state.get("agent_summary"),
+            }
+            self.metrics.record(event, state.get("prediction_fallback"))
+            logging.getLogger("uvicorn.error").info(json.dumps(event))
 
 
 class RequestGuard:

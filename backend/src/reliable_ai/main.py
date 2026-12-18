@@ -2,9 +2,6 @@
 
 from contextlib import asynccontextmanager
 import logging
-import json
-import uuid
-import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -21,7 +18,7 @@ from reliable_ai.api.routes.health import router as health_router
 from reliable_ai.api.routes.prediction import router as prediction_router
 from reliable_ai.api.services.model_service import ModelArtifactError, ModelService
 from reliable_ai.api.settings import ApiSettings
-from reliable_ai.api.operations import Metrics, RequestGuard
+from reliable_ai.api.operations import Metrics, RequestGuard, RequestTrace
 from reliable_ai.auth.config import AuthSettings
 from reliable_ai.database.connection import DatabaseError, DemoDatabase, configured_database
 
@@ -92,31 +89,7 @@ def create_app(
     app.get("/api/v1/metrics", tags=["operations"])(metrics.snapshot)
     app.add_middleware(RequestGuard, public=not expose_docs)
 
-    @app.middleware("http")
-    async def trace_request(request: Request, call_next):
-        request_id = uuid.uuid4().hex
-        started = time.perf_counter()
-        status = 500
-        try:
-            response = await call_next(request)
-            status = response.status_code
-            response.headers["X-Request-ID"] = request_id
-            response.headers["X-Content-Type-Options"] = "nosniff"
-            response.headers["X-Frame-Options"] = "DENY"
-            response.headers["Referrer-Policy"] = "no-referrer"
-            if request.url.path.startswith("/api/"):
-                response.headers["Cache-Control"] = "no-store"
-            return response
-        finally:
-            route = request.scope.get("route")
-            event = {
-                "event": "http_request", "request_id": request_id,
-                "route": getattr(route, "path", "unmatched"), "status": status,
-                "duration_ms": round((time.perf_counter() - started) * 1000, 3),
-                "agent": getattr(request.state, "agent_summary", None),
-            }
-            metrics.record(event, getattr(request.state, "prediction_fallback", None))
-            logging.getLogger("uvicorn.error").info(json.dumps(event))
+    app.add_middleware(RequestTrace, metrics=metrics)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
