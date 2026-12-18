@@ -1,5 +1,11 @@
 # ReliableAI metrics and verification evidence
 
+## Phase 27C · conditional research result
+
+[Frozen comparison](../docs/PHASE27C_RESULTS.md) at af2fcaa. Strict went from 51/86 to 63/86, 12 gains and zero losses. The conditional ensemble executed 17/35 required reads correctly, declined 18 and executed no extra tools on 46 direct cases. The 95% targets were missed. Historical 109 cases improved 84 → 90 strict in a separate diagnostic. Scores use isolated fixtures and fixed intent context. Classifier accuracy alone was 57/86. [Model card](../docs/ACTION_ROUTER_MODEL_CARD.md).
+
+Optimized default repeat HTTP p95 improved 4.019 → 3.676 ms and throughput 303.01 → 356.64/s versus the interleaved 27B baseline. The research mixed p95 was 9.427 ms. [Performance](performance.json) and [hosted evidence](ci_history.md). Keep the default lexical path. The staged adapter ran against mocks only.
+
 ## Phase 27B · frozen paired offline comparison
 
 [Results and method](../docs/PHASE27B_RESULTS.md) at 5808710. Strict success rose from 48/109 to 84/109 (77.06%, Wilson 95% 68.33–83.95). Read completion rose from 0/38 to 17/38. Direct cases had zero unnecessary executions in 64 trials. The 45 adapted public cases passed 34/45 including only 7/15 status requests. AI-authored cases passed 50/64. The old transfer check rose from 37 to 42 of 44 under the unchanged execution recorder. A separate validated-proposal comparison rose from 39 to 44 of 44. All 44 stored states matched.

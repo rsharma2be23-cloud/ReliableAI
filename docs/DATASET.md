@@ -1,5 +1,13 @@
 # Dataset and Phase 2 intent baseline
 
+## Phase 27C · separate action study
+
+See [label rules](PHASE27C_PROTOCOL.md), [model card](ACTION_ROUTER_MODEL_CARD.md) and [source and split fingerprints](phase27c_manifest.json). Local source files are the previously pinned CLINC data_full.json and MiniLM assets in the Phase 25 cache plus Phase 27B raw HINT3 v2, partitions and historical inventories. Original [CLINC150](https://github.com/clinc/oos-eval/tree/828f8093932c8fe6ca7936c3d2e52903b1c523de) crowd prompts by Larson et al. ([CC BY 3.0](https://github.com/clinc/oos-eval/blob/828f8093932c8fe6ca7936c3d2e52903b1c523de/LICENSE)) were filtered for physical order status and adapted with a fictional ID. Prior development and new scenario families were AI-authored. Only the AI-authored raw cases are included in source. The balanced head is retrained from verified inputs, with no uploaded model weights.
+
+The [HINT3 attribution and license](PHASE27B_PROTOCOL.md#freeze-and-attribution) apply to the local adapted diagnostic rows. Source test prompts came from users and source training prompts from experts. Normalize spaces, exclude contact and long-number markers and replace numeric runs with the word some. Add a demo ID on status and a deterministic subset of unsupported cases. The mapped delay labels are treated as complaints needing clarification. Public adaptation and labels may be imperfect. Historical overlap exclusions are applied to development, calibration and test. Known training reuse is intentional. Variants of an authored family share one split. Hash splitting and trigram screening cannot guarantee semantic separation or exclude pretraining overlap.
+
+The private review.csv offers up to two fictional test examples per class with labels hidden. Ask two reviewers to independently mark the single contract, ambiguity and reasoning before reconciling disagreements against the protocol. Preserve original labels and record proposed amendments separately. No reviewer judgments are claimed.
+
 ## Dataset attribution
 
 - **Dataset:** Bitext - Customer Service Tagged Training Dataset for LLM-based Virtual Assistants (also listed on Hugging Face as Bitext-customer-support-llm-chatbot-training-dataset).

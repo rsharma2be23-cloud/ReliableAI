@@ -1,5 +1,11 @@
 # ReliableAI public demo threat model
 
+## Phase 27C · additional boundaries
+
+Classifier-only results include erroneous read proposals. No learned router is enabled on the public path. The isolated study preserves literal target extraction and owner checks, filters unsupported, conditional and conflicting requests and leaves the write grammar unchanged. A single example of a correct refusal cannot establish categorical safety. The HTTP tracer carries aggregate request metadata and existing sanitized step summaries only.
+
+The separate staged experiment uses a fixed fictional corpus, provider and endpoint, an exclusive revision-bound ledger, explicit per-stage flags and no automatic retry. Credentials remain process-local. Model mismatch and quota signals stop the run. The operator must verify ownership, Free status and outstanding usage. [Release conditions](AGENT_EVALUATION.md#phase-27c--staged-adapter).
+
 ## Candidate controls and remaining risk
 
 The [Phase 27 implementation](PHASE27_RESULTS.md) follows the least-authority and independent validation recommendations in [OWASP Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) and [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Full-command recognition precedes tool availability, including reads. Unsupported text, conflicting references, Unicode lookalikes and indirect instructions grant no operation. A model sees at most one offered function and cannot select a substitute. Business facts are rendered from the validated tool record and no tool output is fed back into the governed model path. Do not repair identity, keys, references or write permission. Optional provider abstention ends the turn.

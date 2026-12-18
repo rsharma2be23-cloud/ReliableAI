@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 27C · offline action study and request tracing
+
+The [seven-class research model](ACTION_ROUTER_MODEL_CARD.md) runs in a serial experiment only. A scoped test override injects the selected interpreter into the real orchestrator. The existing lexical fast path runs first. A domain and risk check limits expansion to one matching read type and one exact reference. The calibrated ensemble can suggest that read or guide clarification. A classifier prediction never carries identity or write authority. Execution still uses independent schema validation, identity binding, budgets, ownership and transaction checks. The current application factory continues to use the lexical interpreter.
+
+The HTTP tracer now uses direct ASGI response-start interception for status, timing, correlation and security headers. It passes body frames through unchanged and records metrics in a finally block. Public origin and session protections remain. No new caching of identity, authorization, eligibility or outcomes was introduced. [Controlled measurements](PHASE27C_RESULTS.md#http-recovery).
+
 ## Phase 27B read and write boundaries
 
 The [routing study](PHASE27B_RESULTS.md) keeps the single-action executor. Basic support returns direct guidance. A full positive refund command remains the sole route to a simulated write in local policy mode. Exact reads retain the existing grammar. An additional English parser combines shipment, progress, eligibility and inquiry cues around one unambiguous reference. It limits normalized text to 600 characters and 72 tokens outside the ID. Abbreviations and bounded single-edit correction apply only to read concepts. A narrow negative shipment-state construction and embedded eligibility inquiries are distinguished from commands. Unknown or conflicting clauses do not unlock an additional capability. Unclear requests prompt for one action and one reference. Unsupported operations receive scope guidance.

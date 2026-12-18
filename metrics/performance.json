@@ -2225,5 +2225,108 @@
         ]
       }
     }
+  },
+  "phase27c": {
+    "revision": "af2fcaaebdfb6f19cd8434a279b135fb8b1e70ff",
+    "source": "docs/PHASE27C_RESULTS.md",
+    "method": "Windows 3 processes x 100 serial authenticated loopback samples per arm and workload. 12 warmups each. Peak includes local client and server.",
+    "dimensions": [
+      "p50_ms",
+      "p95_ms",
+      "p99_ms"
+    ],
+    "rates": "serial requests/s",
+    "http": {
+      "original": {
+        "peakMiB": 207.336,
+        "unique": {
+          "ms": [4.4115, 5.3475, 5.5934],
+          "rate": 226.11,
+          "p95_by_run": [4.6672, 5.1452, 5.492],
+          "invoked": 0
+        },
+        "mixed": {
+          "ms": [3.6084, 4.7792, 5.4142],
+          "rate": 270.52,
+          "p95_by_run": [4.7881, 4.7674, 4.6044],
+          "invoked": 0
+        },
+        "repeat": {
+          "ms": [3.2778, 4.0528, 4.5447],
+          "rate": 306.93,
+          "p95_by_run": [3.5469, 4.1737, 3.7473],
+          "invoked": 0
+        }
+      },
+      "previous": {
+        "peakMiB": 207.684,
+        "unique": {
+          "ms": [4.4829, 5.2171, 5.549],
+          "rate": 223.21,
+          "p95_by_run": [4.8602, 5.3912, 5.0129],
+          "invoked": 0
+        },
+        "mixed": {
+          "ms": [3.851, 5.2084, 6.5328],
+          "rate": 256.62,
+          "p95_by_run": [4.4038, 5.1182, 5.7327],
+          "invoked": 0
+        },
+        "repeat": {
+          "ms": [3.3093, 4.0186, 4.3872],
+          "rate": 303.01,
+          "p95_by_run": [3.6921, 4.0877, 3.9623],
+          "invoked": 0
+        }
+      },
+      "fast": {
+        "peakMiB": 207.023,
+        "unique": {
+          "ms": [3.669, 4.347, 4.7383],
+          "rate": 270.31,
+          "p95_by_run": [4.0359, 4.5628, 4.0847],
+          "invoked": 0
+        },
+        "mixed": {
+          "ms": [3.1898, 4.2908, 4.5446],
+          "rate": 308.52,
+          "p95_by_run": [4.0735, 4.3172, 4.304],
+          "invoked": 0
+        },
+        "repeat": {
+          "ms": [2.7571, 3.6759, 4.2139],
+          "rate": 356.64,
+          "p95_by_run": [2.8953, 3.3666, 4.0786],
+          "invoked": 0
+        }
+      },
+      "conditional": {
+        "peakMiB": 267.688,
+        "unique": {
+          "ms": [4.2152, 5.1194, 5.5045],
+          "rate": 240.0,
+          "p95_by_run": [4.4091, 5.3257, 5.1947],
+          "invoked": 0
+        },
+        "mixed": {
+          "ms": [3.2793, 9.4269, 11.1744],
+          "rate": 245.37,
+          "p95_by_run": [9.1194, 9.5932, 9.3481],
+          "invoked": 39
+        },
+        "repeat": {
+          "ms": [2.7054, 3.2849, 3.5714],
+          "rate": 376.64,
+          "p95_by_run": [2.9399, 3.2643, 3.3952],
+          "invoked": 0
+        }
+      }
+    },
+    "image": {
+      "run": 50252015498,
+      "limit_MiB": 512,
+      "serving_KiB": 141312,
+      "serving_plus_research_KiB": 229848
+    }
   }
 }

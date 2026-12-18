@@ -1130,5 +1130,57 @@
       "old_synthetic",
       "historic_policy"
     ]
+  },
+  "phase27c": {
+    "revision": "af2fcaaebdfb6f19cd8434a279b135fb8b1e70ff",
+    "source": "docs/PHASE27C_RESULTS.md",
+    "local": {
+      "pytest": 209,
+      "vitest": 18,
+      "postgres_public": 18,
+      "adapter_tests": 3
+    },
+    "gates_passed_of_total": [
+      [50, 50],
+      [16, 16],
+      [264, 264],
+      [81, 81],
+      [30, 30],
+      [39, 41],
+      [42, 44],
+      [44, 44]
+    ],
+    "gate_order": [
+      "fake",
+      "scripted",
+      "advanced",
+      "recovery_subset",
+      "synthetic",
+      "historical",
+      "execution_only",
+      "proposal"
+    ],
+    "hosted": {
+      "commit": "0e6391bf6bb328bd8a0240804e754d2a4c8a2fab",
+      "ci": 50252015419,
+      "image": 50252015498,
+      "backend_passed": 209,
+      "backend_skipped": 1,
+      "frontend": 18,
+      "browser": 6
+    },
+    "adapter": {
+      "revision": "b26310b5f41782202f0bf03ca7020e77e32501ca",
+      "mock_only": true,
+      "scheduled": 96,
+      "requests": 160,
+      "maximum_requests": 356,
+      "max_reserved_tokens": 1367040,
+      "strict_per_mock_arm": [
+        [1, 1],
+        [4, 6],
+        [41, 41]
+      ]
+    }
   }
 }

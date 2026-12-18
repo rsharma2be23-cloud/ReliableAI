@@ -1,5 +1,9 @@
 # ReliableAI continuation
 
+## Phase 27C · conditional acceptance
+
+[Offline results](docs/PHASE27C_RESULTS.md) show 51 → 63 strict successes on a frozen 86-case comparison, with 17/35 completed reads. Keep the optimized lexical application as the consolidation candidate. The trained ensemble remains research-only. No merge, deployment or live inference. [Separate provider adapter and release gates](docs/AGENT_EVALUATION.md#phase-27c--staged-adapter). Private results and checksums are under artifacts/phase27c in the existing security checkout.
+
 ## Phase 27B · integration held
 
 Candidate 5808710 on security/phase27a-hardening improved offline strict success from 48/109 to 84/109. Read completion was 17/38 despite 30/30 on the older synthetic suite. Repeated HTTP p95 increased versus Phase 27. The [study and eventual integration steps](docs/PHASE27B_RESULTS.md) explain why the branch remains separate. No main merge, semantic promotion, cloud deployment or new live call. Use the [staged plan](docs/AGENT_EVALUATION.md#phase-27b-offline-evaluation-and-proposed-live-stages) only after separate review for any live use. New private evidence resides under artifacts/phase27b on E:.

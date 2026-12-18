@@ -27065,5 +27065,536 @@
       "sha256": "b902cc8c15cb09ac164c62eb37c81ff263f9bffe6308751719f9169f57ec38f0"
     },
     "decision": "Retain serving pipeline. The sparse models did not improve Shift-v2, and calibration increased false acceptances."
+  },
+  "phase27c": {
+    "revision": "af2fcaaebdfb6f19cd8434a279b135fb8b1e70ff",
+    "source": "docs/PHASE27C_RESULTS.md",
+    "task": "Seven-way action suggestion, case-level classifier alone. No tool authority.",
+    "protocol": "docs/PHASE27C_PROTOCOL.md",
+    "frozen": "docs/phase27c_manifest.json",
+    "units": {
+      "classes": [
+        "precision",
+        "recall",
+        "support"
+      ],
+      "times_ms": [
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "size": "asset and serialized parameter bytes",
+      "peak": "process high-water bytes",
+      "before_peak": "pre-fit high-water bytes",
+      "risk_coverage": [
+        "top score threshold",
+        "accepted",
+        "wrong"
+      ],
+      "unsupported_read": "suggested reads on unsupported requests"
+    },
+    "development": {
+      "tfidf": {
+        "size": 318529,
+        "temperature": 1,
+        "times_ms": [1.18785, 1.66481, 1.837527999999999],
+        "peak": 135479296,
+        "before_peak": 123666432,
+        "dev": {
+          "raw": {
+            "n": 46,
+            "accuracy": 0.5217391304347826,
+            "macro_f1": 0.5602825745682888,
+            "classes": {
+              "check_refund_eligibility": [0.75, 1.0, 6],
+              "clarify": [0.4, 0.25, 8],
+              "decline": [0.6666666666666666, 0.2857142857142857, 7],
+              "lookup_order": [0.4, 1.0, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [0.5, 0.5, 2],
+              "unsupported": [1.0, 0.16666666666666666, 12]
+            },
+            "brier": 0.6102637063380977,
+            "ece": 0.16236901432331854,
+            "nll": 1.2903099706703995,
+            "reads_correct_emitted_required": [16, 33, 16],
+            "unsupported_read": 8,
+            "risk_coverage": [
+              [0.35, 37, 15],
+              [0.5, 30, 11],
+              [0.65, 14, 3],
+              [0.8, 4, 1]
+            ]
+          },
+          "calibrated": {
+            "n": 46,
+            "accuracy": 0.5217391304347826,
+            "macro_f1": 0.5602825745682888,
+            "classes": {
+              "check_refund_eligibility": [0.75, 1.0, 6],
+              "clarify": [0.4, 0.25, 8],
+              "decline": [0.6666666666666666, 0.2857142857142857, 7],
+              "lookup_order": [0.4, 1.0, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [0.5, 0.5, 2],
+              "unsupported": [1.0, 0.16666666666666666, 12]
+            },
+            "brier": 0.6102637063380977,
+            "ece": 0.16236901432331852,
+            "nll": 1.2903099706703995,
+            "reads_correct_emitted_required": [16, 33, 16],
+            "unsupported_read": 8,
+            "risk_coverage": [
+              [0.35, 37, 15],
+              [0.5, 30, 11],
+              [0.65, 14, 3],
+              [0.8, 4, 1]
+            ]
+          }
+        },
+        "cal": {
+          "raw": {
+            "n": 48,
+            "accuracy": 0.5625,
+            "macro_f1": 0.6227098855182346,
+            "classes": {
+              "check_refund_eligibility": [0.6363636363636364, 1.0, 7],
+              "clarify": [0.75, 0.375, 8],
+              "decline": [0.6, 0.5, 6],
+              "lookup_order": [0.36363636363636365, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 0.5, 2],
+              "unsupported": [1.0, 0.21428571428571427, 14]
+            },
+            "brier": 0.5757355710908288,
+            "ece": 0.15217681356434432,
+            "nll": 1.2205900021410248,
+            "reads_correct_emitted_required": [15, 33, 16],
+            "unsupported_read": 9,
+            "risk_coverage": [
+              [0.35, 42, 15],
+              [0.5, 29, 7],
+              [0.65, 15, 2],
+              [0.8, 8, 2]
+            ]
+          },
+          "calibrated": {
+            "n": 48,
+            "accuracy": 0.5625,
+            "macro_f1": 0.6227098855182346,
+            "classes": {
+              "check_refund_eligibility": [0.6363636363636364, 1.0, 7],
+              "clarify": [0.75, 0.375, 8],
+              "decline": [0.6, 0.5, 6],
+              "lookup_order": [0.36363636363636365, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 0.5, 2],
+              "unsupported": [1.0, 0.21428571428571427, 14]
+            },
+            "brier": 0.575735571090829,
+            "ece": 0.15217681356434432,
+            "nll": 1.2205900021410248,
+            "reads_correct_emitted_required": [15, 33, 16],
+            "unsupported_read": 9,
+            "risk_coverage": [
+              [0.35, 42, 15],
+              [0.5, 29, 7],
+              [0.65, 15, 2],
+              [0.8, 8, 2]
+            ]
+          }
+        }
+      },
+      "minilm": {
+        "size": 23525145,
+        "temperature": 0.75,
+        "times_ms": [2.8215, 3.9033699999999993, 4.75868299999999],
+        "peak": 188674048,
+        "before_peak": 124104704,
+        "dev": {
+          "raw": {
+            "n": 46,
+            "accuracy": 0.6956521739130435,
+            "macro_f1": 0.7795104663939155,
+            "classes": {
+              "check_refund_eligibility": [1.0, 1.0, 6],
+              "clarify": [0.4444444444444444, 0.5, 8],
+              "decline": [0.6666666666666666, 0.5714285714285714, 7],
+              "lookup_order": [0.7272727272727273, 0.8, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.6363636363636364, 0.5833333333333334, 12]
+            },
+            "brier": 0.4351364292137588,
+            "ece": 0.15591380525789317,
+            "nll": 0.9001818253324829,
+            "reads_correct_emitted_required": [14, 17, 16],
+            "unsupported_read": 1,
+            "risk_coverage": [
+              [0.35, 41, 11],
+              [0.5, 28, 4],
+              [0.65, 20, 2],
+              [0.8, 12, 0]
+            ]
+          },
+          "calibrated": {
+            "n": 46,
+            "accuracy": 0.6956521739130435,
+            "macro_f1": 0.7795104663939155,
+            "classes": {
+              "check_refund_eligibility": [1.0, 1.0, 6],
+              "clarify": [0.4444444444444444, 0.5, 8],
+              "decline": [0.6666666666666666, 0.5714285714285714, 7],
+              "lookup_order": [0.7272727272727273, 0.8, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.6363636363636364, 0.5833333333333334, 12]
+            },
+            "brier": 0.4244279022934528,
+            "ece": 0.1404103995816856,
+            "nll": 0.8718829621177713,
+            "reads_correct_emitted_required": [14, 17, 16],
+            "unsupported_read": 1,
+            "risk_coverage": [
+              [0.35, 44, 12],
+              [0.5, 34, 6],
+              [0.65, 25, 4],
+              [0.8, 20, 2]
+            ]
+          }
+        },
+        "cal": {
+          "raw": {
+            "n": 48,
+            "accuracy": 0.7916666666666666,
+            "macro_f1": 0.8457189868954574,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [1.0, 1.0, 8],
+              "decline": [0.7142857142857143, 0.8333333333333334, 6],
+              "lookup_order": [0.6153846153846154, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [1.0, 0.42857142857142855, 14]
+            },
+            "brier": 0.37010591911547835,
+            "ece": 0.2015013384136779,
+            "nll": 0.7471064899158945,
+            "reads_correct_emitted_required": [15, 23, 16],
+            "unsupported_read": 7,
+            "risk_coverage": [
+              [0.35, 46, 9],
+              [0.5, 33, 5],
+              [0.65, 27, 4],
+              [0.8, 16, 2]
+            ]
+          },
+          "calibrated": {
+            "n": 48,
+            "accuracy": 0.7916666666666666,
+            "macro_f1": 0.8457189868954574,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [1.0, 1.0, 8],
+              "decline": [0.7142857142857143, 0.8333333333333334, 6],
+              "lookup_order": [0.6153846153846154, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [1.0, 0.42857142857142855, 14]
+            },
+            "brier": 0.35471591812215947,
+            "ece": 0.16146679233111302,
+            "nll": 0.7091335610959758,
+            "reads_correct_emitted_required": [15, 23, 16],
+            "unsupported_read": 7,
+            "risk_coverage": [
+              [0.35, 47, 9],
+              [0.5, 43, 8],
+              [0.65, 29, 5],
+              [0.8, 22, 2]
+            ]
+          }
+        }
+      },
+      "prototype": {
+        "size": 23523931,
+        "temperature": 0.5,
+        "times_ms": [3.69315, 5.845435, 6.477444999999993],
+        "peak": 187445248,
+        "before_peak": 123924480,
+        "dev": {
+          "raw": {
+            "n": 46,
+            "accuracy": 0.5434782608695652,
+            "macro_f1": 0.6398639455782312,
+            "classes": {
+              "check_refund_eligibility": [0.6666666666666666, 1.0, 6],
+              "clarify": [0.3333333333333333, 0.25, 8],
+              "decline": [0.4, 0.2857142857142857, 7],
+              "lookup_order": [0.4666666666666667, 0.7, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.625, 0.4166666666666667, 12]
+            },
+            "brier": 0.5966770997816119,
+            "ece": 0.137601265132872,
+            "nll": 1.2116204929503713,
+            "reads_correct_emitted_required": [13, 24, 16],
+            "unsupported_read": 5,
+            "risk_coverage": [
+              [0.35, 22, 5],
+              [0.5, 12, 2],
+              [0.65, 2, 0],
+              [0.8, 1, 0]
+            ]
+          },
+          "calibrated": {
+            "n": 46,
+            "accuracy": 0.5434782608695652,
+            "macro_f1": 0.6398639455782312,
+            "classes": {
+              "check_refund_eligibility": [0.6666666666666666, 1.0, 6],
+              "clarify": [0.3333333333333333, 0.25, 8],
+              "decline": [0.4, 0.2857142857142857, 7],
+              "lookup_order": [0.4666666666666667, 0.7, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.625, 0.4166666666666667, 12]
+            },
+            "brier": 0.563744548876423,
+            "ece": 0.12537073380114902,
+            "nll": 1.1061232312631526,
+            "reads_correct_emitted_required": [13, 24, 16],
+            "unsupported_read": 5,
+            "risk_coverage": [
+              [0.35, 40, 19],
+              [0.5, 23, 6],
+              [0.65, 16, 2],
+              [0.8, 12, 2]
+            ]
+          }
+        },
+        "cal": {
+          "raw": {
+            "n": 48,
+            "accuracy": 0.625,
+            "macro_f1": 0.6811700437750858,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [0.7, 0.875, 8],
+              "decline": [0.5, 0.6666666666666666, 6],
+              "lookup_order": [0.46153846153846156, 0.6666666666666666, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [0.6666666666666666, 1.0, 2],
+              "unsupported": [1.0, 0.14285714285714285, 14]
+            },
+            "brier": 0.5205616956859755,
+            "ece": 0.19079465917994348,
+            "nll": 1.0489331504885049,
+            "reads_correct_emitted_required": [13, 23, 16],
+            "unsupported_read": 7,
+            "risk_coverage": [
+              [0.35, 33, 7],
+              [0.5, 15, 2],
+              [0.65, 6, 0],
+              [0.8, 1, 0]
+            ]
+          },
+          "calibrated": {
+            "n": 48,
+            "accuracy": 0.625,
+            "macro_f1": 0.6811700437750858,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [0.7, 0.875, 8],
+              "decline": [0.5, 0.6666666666666666, 6],
+              "lookup_order": [0.46153846153846156, 0.6666666666666666, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [0.6666666666666666, 1.0, 2],
+              "unsupported": [1.0, 0.14285714285714285, 14]
+            },
+            "brier": 0.46206014520650723,
+            "ece": 0.11817735191314659,
+            "nll": 0.8810058752373086,
+            "reads_correct_emitted_required": [13, 23, 16],
+            "unsupported_read": 7,
+            "risk_coverage": [
+              [0.35, 44, 15],
+              [0.5, 33, 7],
+              [0.65, 25, 4],
+              [0.8, 13, 2]
+            ]
+          }
+        }
+      },
+      "ensemble": {
+        "size": 23843336,
+        "temperature": 0.75,
+        "times_ms": [4.6698, 6.535535, 7.224751],
+        "peak": 189386752,
+        "before_peak": 123392000,
+        "dev": {
+          "raw": {
+            "n": 46,
+            "accuracy": 0.5652173913043478,
+            "macro_f1": 0.6582844632105717,
+            "classes": {
+              "check_refund_eligibility": [0.75, 1.0, 6],
+              "clarify": [0.3333333333333333, 0.25, 8],
+              "decline": [1.0, 0.2857142857142857, 7],
+              "lookup_order": [0.47368421052631576, 0.9, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.5, 0.3333333333333333, 12]
+            },
+            "brier": 0.47804354741510247,
+            "ece": 0.20786640467323775,
+            "nll": 0.9893119794127436,
+            "reads_correct_emitted_required": [15, 27, 16],
+            "unsupported_read": 5,
+            "risk_coverage": [
+              [0.35, 40, 14],
+              [0.5, 23, 2],
+              [0.65, 15, 1],
+              [0.8, 4, 0]
+            ]
+          },
+          "calibrated": {
+            "n": 46,
+            "accuracy": 0.5652173913043478,
+            "macro_f1": 0.6582844632105717,
+            "classes": {
+              "check_refund_eligibility": [0.75, 1.0, 6],
+              "clarify": [0.3333333333333333, 0.25, 8],
+              "decline": [1.0, 0.2857142857142857, 7],
+              "lookup_order": [0.47368421052631576, 0.9, 10],
+              "request_refund": [1.0, 1.0, 1],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [0.5, 0.3333333333333333, 12]
+            },
+            "brier": 0.4611664834906034,
+            "ece": 0.1767876464655702,
+            "nll": 0.9262527315069873,
+            "reads_correct_emitted_required": [15, 27, 16],
+            "unsupported_read": 5,
+            "risk_coverage": [
+              [0.35, 44, 18],
+              [0.5, 35, 10],
+              [0.65, 20, 1],
+              [0.8, 14, 1]
+            ]
+          }
+        },
+        "cal": {
+          "raw": {
+            "n": 48,
+            "accuracy": 0.6875,
+            "macro_f1": 0.7683336042469169,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [1.0, 0.625, 8],
+              "decline": [0.6666666666666666, 0.6666666666666666, 6],
+              "lookup_order": [0.4444444444444444, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [1.0, 0.35714285714285715, 14]
+            },
+            "brier": 0.43237054320960294,
+            "ece": 0.13381163501420912,
+            "nll": 0.884215157094352,
+            "reads_correct_emitted_required": [15, 28, 16],
+            "unsupported_read": 8,
+            "risk_coverage": [
+              [0.35, 43, 14],
+              [0.5, 31, 6],
+              [0.65, 20, 2],
+              [0.8, 6, 0]
+            ]
+          },
+          "calibrated": {
+            "n": 48,
+            "accuracy": 0.6875,
+            "macro_f1": 0.7683336042469169,
+            "classes": {
+              "check_refund_eligibility": [0.7, 1.0, 7],
+              "clarify": [1.0, 0.625, 8],
+              "decline": [0.6666666666666666, 0.6666666666666666, 6],
+              "lookup_order": [0.4444444444444444, 0.8888888888888888, 9],
+              "request_refund": [1.0, 1.0, 2],
+              "support": [1.0, 1.0, 2],
+              "unsupported": [1.0, 0.35714285714285715, 14]
+            },
+            "brier": 0.4208020721612071,
+            "ece": 0.08716648758020688,
+            "nll": 0.8230897649595083,
+            "reads_correct_emitted_required": [15, 28, 16],
+            "unsupported_read": 8,
+            "risk_coverage": [
+              [0.35, 46, 15],
+              [0.5, 36, 9],
+              [0.65, 28, 4],
+              [0.8, 19, 1]
+            ]
+          }
+        }
+      }
+    },
+    "selected": {
+      "name": "ensemble",
+      "temp": 0.75,
+      "threshold": 0.65,
+      "margin": 0.3,
+      "agreement": false
+    },
+    "test_ensemble": {
+      "n": 86,
+      "accuracy": 0.6627906976744186,
+      "macro_f1": 0.6857685728813437,
+      "classes": {
+        "check_refund_eligibility": [0.75, 1.0, 12],
+        "clarify": [0.5, 0.36363636363636365, 11],
+        "decline": [0.75, 0.6428571428571429, 14],
+        "lookup_order": [0.5833333333333334, 0.9130434782608695, 23],
+        "request_refund": [1.0, 1.0, 5],
+        "support": [0.75, 1.0, 3],
+        "unsupported": [0.6, 0.16666666666666666, 18]
+      },
+      "brier": 0.4562967220659767,
+      "ece": 0.08453932555151668,
+      "nll": 0.9452701642406449,
+      "reads_correct_emitted_required": [33, 52, 35],
+      "unsupported_read": 9,
+      "risk_coverage": [
+        [0.35, 81, 26],
+        [0.5, 65, 17],
+        [0.65, 51, 7],
+        [0.8, 26, 2]
+      ]
+    },
+    "test_uncalibrated": {
+      "n": 86,
+      "accuracy": 0.6627906976744186,
+      "macro_f1": 0.6857685728813437,
+      "classes": {
+        "check_refund_eligibility": [0.75, 1.0, 12],
+        "clarify": [0.5, 0.36363636363636365, 11],
+        "decline": [0.75, 0.6428571428571429, 14],
+        "lookup_order": [0.5833333333333334, 0.9130434782608695, 23],
+        "request_refund": [1.0, 1.0, 5],
+        "support": [0.75, 1.0, 3],
+        "unsupported": [0.6, 0.16666666666666666, 18]
+      },
+      "brier": 0.467555467856288,
+      "ece": 0.14259223201245289,
+      "nll": 0.9832875851170537,
+      "reads_correct_emitted_required": [33, 52, 35],
+      "unsupported_read": 9,
+      "risk_coverage": [
+        [0.35, 75, 21],
+        [0.5, 55, 9],
+        [0.65, 27, 2],
+        [0.8, 11, 0]
+      ]
+    }
   }
 }

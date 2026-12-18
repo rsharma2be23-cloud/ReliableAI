@@ -1,5 +1,58 @@
 # Reproducing the agent evaluations
 
+## Phase 27C · staged adapter
+
+The [offline action study](PHASE27C_RESULTS.md) is complete. The following adapter implements the previously reviewed schedule. No live run has been authorized. Do not execute the live commands merely to validate local routing.
+
+**Offline check** in the security checkout using PowerShell 7.3+ and the existing project environment.
+
+```powershell
+Set-Location -LiteralPath 'E:\projects\ReliableAI-Phase26'
+. .\scripts\dev-storage.ps1
+$env:PYTHONPATH = "$PWD\backend\src"
+$py = "$PWD\.venv\Scripts\python.exe"
+& $py -m pytest scripts/test_phase27c_live.py -q
+```
+
+Mock transport completed two smoke tasks, twelve pilot tasks and 82 historical decisions with 160 synthetic HTTP exchanges. Both simulated arms scored 1/1, 4/6 and 41/41. Generic direct help missed the pilot clarification and refusal wording. This deliberately records the misses. These counts validate adapter behavior only. The first mock run reached its daily ceiling. An interruption exercise then exposed a partial-case risk. The adapter now checks the remaining daily allowance for a whole case and preserves every attempted reservation. Tests simulate the passage of a rolling day.
+
+**Future live use only after approval.** Require fresh evidence of a Rayan-owned Groq Free organization with no paid fallback or automatic billing, separately approved stage and revision, current [account limits](https://console.groq.com/docs/rate-limits), no other organization activity for a full rolling day before the first run, and exclusive use while running. Do not reset the ledger to resume. The adapter cannot inspect plan or charges. Standard [on-demand service](https://console.groq.com/docs/service-tiers) alone cannot guarantee zero cost. No API key belongs in a command, file or report. Use an authenticated terminal with RAI_EVAL_KEY_GROQ already set only in that process.
+
+After the offline setup above, check the exact reviewed SHA and use the following shared arguments. Lower any ceiling before initialization if the account requires it. Optional input_tpm and output_tpm fields are supported. The JSON argument uses PowerShell 7.3+ native argument passing.
+
+```powershell
+$reviewed = git rev-parse HEAD
+Write-Output $reviewed
+$limits = '{"rpm":10,"rpd":100,"tpm":8000,"tpd":200000}'
+$common = @('scripts/phase27c_live.py','--revision',$reviewed,'--free-only','--limits',$limits)
+```
+
+Only when A has been authorized and the printed commit from review matches the current clean checkout, run the smoke stage.
+
+```powershell
+& $py @common --authorize-stage A-smoke
+```
+
+After verifying both smoke responses and obtaining pilot approval, release B separately.
+
+```powershell
+& $py @common --authorize-stage B-pilot --reviewed-prior A-smoke
+```
+
+After inspecting every pilot outcome, tool, structured response, authorization result, failed wording contract and usage record and obtaining explicit panel approval, release C separately.
+
+```powershell
+& $py @common --authorize-stage C-provider --reviewed-prior B-pilot
+```
+
+The adapter uses only the seven verified fictional pilot inputs and the original provider-driven v2 cases. HINT3 is excluded. The full paired scorer is unchanged. A requires a two-exchange successful read. B blocks incompatible structure, unexpected calls or incorrect effects. A wording miss remains a miss for operator review. Security events block progression. D stays local and has no dispatch switch.
+
+The private location is artifacts/phase27c/future-groq under this worktree. A single exclusive staged.sqlite3 ledger binds the revision, model configuration, operator limits and schedule for both arms. A command stops at stage completion, limits or error. Read the timestamped report before resuming the same command. A stale lock after a crash requires verification that no process still owns the ledger. Do not delete a ledger. Daily limits cause a pause before the next case. An ambiguous in-flight reservation cannot be replayed automatically. Only on C, after specific approval, append `--acknowledge-unavailable N` with the recorded last attempt number to count the interrupted case as failed and continue without repeating it. Model identity, credential, billing or invalid usage stops require separate investigation. No alternate model, account or automatic paid route is permitted.
+
+### Reproducing the offline action study
+
+Use the pinned private inputs in [the data notes](DATASET.md). Work in a fresh replica only to reproduce the freeze. Versioned tools create exclusive outputs under artifacts/phase27c. Run scripts/phase27c_data.py with the original prescoring historical inventory. Compare all four hashes. Run scripts/phase27c_model.py once per tfidf, minilm, prototype and ensemble in the existing Phase 25 interpreter with PYTHONPATH pointing to the candidate backend/src. Then run scripts/evaluate_phase27c.py for provider, lexical and select. The phase27 arm needs 242116e backend/src first in a separate process. Use scripts/check_phase27c.py for the selected historical contracts. The frozen command refuses an existing paired.json. Treat the completed test as historical. Never overwrite the original private outputs.
+
 ## Phase 27B offline evaluation and proposed live stages
 
 [Results](PHASE27B_RESULTS.md) · [Data protocol](PHASE27B_PROTOCOL.md). This supersedes the old 286-slot plan below. Neither script authorizes inference. No key or network is required to generate the plan.

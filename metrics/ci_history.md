@@ -1,5 +1,11 @@
 # Hosted verification history
 
+## Phase 27C · serving path and selected research arm
+
+At 0e6391bf6bb328bd8a0240804e754d2a4c8a2fab, [CI 50252015419](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50252015419) passed backend, frontend, security and Docker. The Ubuntu backend logged 209 passes and one skipped public-session test. PostgreSQL 16 writer races ran there. Local PostgreSQL 18 included the public-session test and omitted the CI-only parameter for 209 passes. Frontend logged 18 passes, Docker six Chromium/axe journeys and successful restart and restore. Gitleaks, pip-audit and npm audit passed. The exact tokenizer hash finding is pinned in .gitleaksignore after comparison to the archived public asset.
+
+[Image 50252015498](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50252015498/job/154989424167) passed both no-network capped checks. Serving peak Python RSS was 141,312 KiB and the isolated research process peaked at 229,848 KiB while also holding the serving model. The latter reproduced 39/41, 30/30, 42/44 execution, 44/44 proposal and 44/44 state checks. No external deployment.
+
 ## Phase 27B candidate
 
 At 5808710fdf518e486720fc3803681b077fe34540, [CI 50139036018](https://github.com/rsharma2be23-cloud/ReliableAI/actions/runs/50139036018) passed all four jobs. Backend logged 208 passed and one skipped with PostgreSQL 16 writer tests. Local PostgreSQL 18 ran the separate public-session fixture, without the CI-only writer parameter, for 208 passes. Frontend logged 18 passes. Docker verified Compose, SQLite replay, six Chromium/axe journeys and PostgreSQL restart and restore. The security job reported no leaks or known Python dependency vulnerabilities.

@@ -1,5 +1,9 @@
 # ReliableAI
 
+[Phase 27C research](docs/PHASE27C_RESULTS.md) · [Action model card](docs/ACTION_ROUTER_MODEL_CARD.md) · [Reproduction and staged evaluation](docs/AGENT_EVALUATION.md)
+
+A conditional action model improved frozen offline success from 51/86 to 63/86. It completed 17/35 reads, below the promotion gate. The application retains lexical routing and the tested HTTP tracing optimization.
+
 [Phase 27 engineering evidence](docs/PHASE27_RESULTS.md) · [Live failure analysis](docs/PHASE27_BASELINE.md)
 
 [Phase 27B results](docs/PHASE27B_RESULTS.md) compare two offline routing policies on a frozen set of 109 requests. Strict successes rose from 48 to 84. Only 17 of 38 difficult reads passed. The branch remains under review and the [public demo](https://reliableai-demo.onrender.com) remains on Phase 26. No new live inference has run.

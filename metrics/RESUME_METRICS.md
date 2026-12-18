@@ -1,5 +1,13 @@
 # ReliableAI résumé metrics
 
+## Phase 27C · bounded, reproducible achievements
+
+- **Applied NLP** — Trained and compared four seven-class action classifiers. A calibrated, policy-gated ensemble raised offline task success from 51/86 to 63/86 and completed 17/35 required reads versus 5/35, with zero unnecessary tools on 46 direct cases.
+- **Backend engineering** — Replaced HTTP middleware task handoffs with direct ASGI tracing and measured an 8.53% lower repeated-request p95 and 17.70% higher serial throughput on authenticated loopback tests spanning three processes per arm.
+- **AI reliability** — Built a resumable two-model evaluation adapter with shared quota accounting. Exercised 96 mocked cases, including a paired historical panel and separate rate-limit, recovery and identity checks. Verified a 224.46 MiB Python peak in a 512 MiB container with serving and research models.
+
+[Evidence and scope](../docs/PHASE27C_RESULTS.md). The ensemble is research-only. Do not describe fixture results as production traffic or live-model accuracy.
+
 ## Phase 27B · defensible offline results
 
 - **AI engineering** — Built a policy-controlled support agent and improved strict task completion from 48/109 to 84/109 on a frozen, mixed public and synthetic offline suite. Completed 17/38 difficult reads with zero unnecessary tool executions on 64 direct-response cases.

@@ -572,5 +572,16 @@
         "tokens": 0
       }
     }
+  },
+  "phase27c": {
+    "revision": "af2fcaaebdfb6f19cd8434a279b135fb8b1e70ff",
+    "source": "docs/PHASE27C_RESULTS.md",
+    "status": "CONDITIONAL. Keep lexical serving and the ASGI optimization. Ensemble research only.",
+    "fresh_strict_of_86": [51, 63],
+    "reads_of_35": [5, 17],
+    "public_adapted_of_16": [9, 10],
+    "additional_spend_inr": 0,
+    "live_requests": 0,
+    "staged_mock_requests_for_complete_panel": 160
   }
 }
