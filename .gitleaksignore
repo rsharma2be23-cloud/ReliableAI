@@ -3,3 +3,6 @@
 
 # Historical Phase 25 tokenizer SHA-256, recomputed from the archived public model tokenizer.
 15553058b2b8283cf32566e07320133cd58216b5:metrics/ml_evaluation.json:generic-api-key:28541
+
+# Same verified public MiniLM tokenizer SHA-256 in the research asset integrity check.
+10865215a6d5251f8fde56bbdae66844f405449d:scripts/phase27c_model.py:generic-api-key:24
